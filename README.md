@@ -51,7 +51,6 @@ Supplementary Information (SI).
 | `data-raw/09_CHOPIN_HBCDD_isomer_bounds.R` | Computes censoring-bound analyses for HBCDD isomers. |
 | `data-raw/10_CHOPIN_postrun_provenance.R` | Checks the provenance and consistency of regenerated outputs. |
 | `data-raw/11_CHOPIN_reproductibility_manifest.R` | Records R/package versions, SHA-256 fingerprints of source files, and local Git provenance. |
-| `data-raw/12_CHOPIN_checked_submission_snapshot.R` | Creates an optional dated submission snapshot outside the project folder after verification. |
 | `manuscript/Article.Rmd`, `manuscript/Article_SI.Rmd` | Main article and SI source documents. |
 | `manuscript/tables/`, `manuscript/figures/` | Generated tables and figures used by the manuscripts. |
 | `results/` | Intermediate results, scenario comparisons, sensitivity analyses, and audit outputs. |
@@ -129,8 +128,13 @@ source repository**, rather than relying on this installation alone.
 
 ### 1. Obtain and open the source repository
 
-Clone it with Git (or download the repository ZIP from GitHub), then
-open `chopin.BMF.Rproj` in RStudio:
+To reproduce the published analyses, download the archived version of
+`chopin.BMF` identified by the version-specific DOI provided in the
+Citation and availability section. The complete source repository,
+including its original directory structure, is required.
+
+For development purposes, the GitHub repository can also be cloned using
+the following commands:
 
 ``` bash
 git clone https://github.com/FlorenceMounier/chopin.BMF.git
@@ -160,13 +164,17 @@ regenerate relevant objects in `data/`.
 source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
 ```
 
-This launcher executes preflight, scripts **01, 02, 03, 03b and 04–09**
-in order, and then runs `10_CHOPIN_postrun_provenance.R` and
-`11_CHOPIN_reproductibility_manifest.R`. Each script is sourced in its
-own environment. With the final call set to
-`run_all(include_snapshot = FALSE)`, a routine rebuild **does not**
-create a submission snapshot; the optional script 12 is run explicitly
-only after final validation.
+This launcher executes the preflight checks, scripts **01, 02, 03, 03b
+and 04–09** in order, followed by `10_CHOPIN_postrun_provenance.R` and
+`11_CHOPIN_reproducibility_manifest.R`. Each script is sourced in its
+own environment to minimise unintended dependencies on previously
+created R objects.
+
+The pipeline regenerates the analytical outputs, derived package
+datasets, manuscript tables and figures, and reproducibility records.
+The versioned source repository is archived separately in a permanent
+repository to preserve the complete project structure and ensure
+long-term accessibility.
 
 The main intermediate results include:
 
@@ -219,10 +227,14 @@ figure cannot be found during knitting, inspect its path relative to
 The workflow reconstructs dietary chemical denominators using measured
 concentrations of chemically characterised prey and dietary weights
 estimated from stomach contents and literature-derived individual
-masses. Chemical concentrations for PCB and HBCDD are lipid-normalised,
-while PFAS follow their respective analytical normalisation. Diet
-weighting does not turn these normalised concentrations into a physical
-reconstructed meal.
+masses. PCB and HBCDD concentrations are expressed on a lipid-weight
+basis (ng/g lipid weight), whereas PFAS concentrations are expressed on
+a dry-weight basis (ng/g dry weight). Sample-specific HBCDD limits of
+quantification and PFAS limits of quantification are expressed on the
+same mass basis as their corresponding concentrations. All PCB
+concentrations are quantified and require no treatment of left-censored
+observations. Diet weighting does not turn these normalised
+concentrations into a physical reconstructed meal.
 
 Sensitivity assessments examine alternative treatment of censored
 values, diet weighting, prey-mass Q25/median/Q75 assumptions, omission
@@ -270,31 +282,85 @@ changes: inspect `git_dirty` in the manifest. A successful provenance
 check is not a substitute for an independently verified
 clean-environment rebuild.
 
-Once the analyses and manuscripts have been reviewed, the optional
-snapshot can be created:
+## Archival and release procedure
 
-``` r
-# Run once after all analyses and both Word documents have been checked:
-source("data-raw/12_CHOPIN_checked_submission_snapshot.R")
-```
+For each version associated with a manuscript submission or publication:
 
-The routine launcher should end with
-`run_all(include_snapshot = FALSE)`. Script 12 creates a dated archive
-under `CHOPIN_submission_snapshots/` in the **parent directory** of the
-project, and refuses to overwrite an existing archive of the same date.
-It is deliberately not run during normal analyses.
+- Rebuild the analytical pipeline from a clean R session.
+
+- Check the regenerated datasets, analytical results, supplementary
+  tables, and figures.
+
+- Render the Supplementary Information and main manuscript, in that
+  order.
+
+- Regenerate the reproducibility manifest after all source files have
+  been finalised.
+
+- Commit the validated source files and outputs to Git.
+
+- Create a versioned release corresponding to the validated analysis.
+
+- Archive the complete source repository, preserving its original
+  directory structure, in Zenodo.
+
+The archived release provides the complete analytical workflow, derived
+datasets, methodological sensitivity analyses, and manuscript source
+files. The manuscript and its Supplementary Information are submitted
+separately to the journal.
+
+The version-specific DOI identifies the exact archived release used to
+produce the submitted results. Subsequent revisions should be archived
+as new versions without replacing previously archived releases.
 
 ## Citation and availability
 
-The manuscript and associated data publication are in preparation. Add
-the **final article citation, data-paper citation, permanent archive
-DOI, and exact software release/tag** once they are available. Do not
-cite the repository’s current `main` branch as a fixed archival version.
+### Analysis code and derived data
 
-**Repository:** <https://github.com/FlorenceMounier/chopin.BMF>\
-**Source-data repository:**
-<https://github.com/FlorenceMounier/chopin.data>
+The complete analytical workflow and derived datasets supporting this
+study are available in the chopin.BMF R research package.
+
+- Development repository:
+  <https://github.com/FlorenceMounier/chopin.BMF>
+
+- Archived release: \[VERSION\]
+
+- Version-specific DOI: \[DOI\]
+
+The archived release contains the complete source repository, including
+analysis scripts, generated datasets, methodological sensitivity
+analyses, reproducibility records, and manuscript source files.
+
+### Source observations
+
+The underlying observations from the CHOPIN project are provided in the
+chopin.data R data package.
+
+- Development repository:
+  <https://github.com/FlorenceMounier/chopin.data>
+
+- Source-data version: \[VERSION\]
+
+- Version-specific DOI: \[DOI\]
+
+The exact source-data commit required to reproduce the analyses is
+pinned in the Remotes field of DESCRIPTION and recorded in the
+reproducibility manifest.
+
+### Associated publications
+
+- Research article: \[ARTICLE REFERENCE AND DOI\]
+
+- CHOPIN data descriptor: \[DATA PAPER REFERENCE AND DOI\]
+
+When reproducing or citing the analyses, please refer to the
+version-specific archived releases rather than the current GitHub
+development branches.
 
 ## License
 
-MIT License; see `LICENSE`.
+The analysis code is distributed under the MIT License; see `LICENSE`.
+
+Source observations provided by `chopin.data` and third-party datasets
+used in the analytical workflow remain subject to their respective
+licensing and attribution requirements.

@@ -43,15 +43,3 @@ run_all <- function(include_snapshot = FALSE) {
     echo = FALSE
   )
   message("<<< Reproducibility manifest generated")
-
-# Optional submission snapshot
-  if (isTRUE(include_snapshot)) {
-    message("\n>>> Creating submission snapshot")
-    source("data-raw/12_CHOPIN_checked_submission_snapshot.R",
-           local = new.env(parent = globalenv()), echo = FALSE)
-  }
-  message("\nCHOPIN pipeline completed. Inspect results/, data/, and manuscript/.")
-  invisible(TRUE)
-}
-
-run_all(include_snapshot = FALSE)  # Routine run; create snapshot via script 12 explicitly.
