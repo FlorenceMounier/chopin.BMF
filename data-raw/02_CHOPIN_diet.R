@@ -28,6 +28,10 @@ MIN_FISH_PER_TAXON <- 3L
 OUTPUT_DIR <- "results"
 FIGURE_DIR <- "manuscript/figures"
 source("data-raw/00_CHOPIN_config.R", local = TRUE)
+if (!identical(SOLE_SEASON, "autumn")) {
+  stop("Script 02 reconstructs only the autumn age-0 diet. ",
+       "Set SOLE_SEASON = 'autumn' or implement and validate a separate spring diet.")
+}
 for (d in c(OUTPUT_DIR, FIGURE_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 stopifnot(file.exists(GOGINA_FILE), file.exists(file.path(OUTPUT_DIR, "prey.rds")))
 for (nm in c("soles_contam", "soles_stomach", "species_classif")) {
@@ -74,12 +78,29 @@ soles_contam_biometrics <- soles_contam |>
 # ---- 2. Age-0 digestive tract records ---------------------------
 
 soles_stomach_filtered <- soles_stomach |>
-  mutate(month = lubridate::month(date),
-         season = if_else(month %in% 8:12, "autumn", "spring"),
-         N_tract = as.numeric(N_tract),
-         mass_tract_content_g = mass_stomach_content_g + mass_gut_content_g) |>
-  filter(class == "G0", season == "autumn", !is.na(N_tract), N_tract > 0) |>
-  select(sample_TAG, N_tract, mass_tract_content_g, species, observations)
+  mutate(
+    month = lubridate::month(date),
+    season = if_else(month %in% 8:12, "autumn", "spring")
+  ) |>
+  filter(
+    class == "G0",
+    season == "autumn"
+  ) |>
+  mutate(
+    N_tract = as.numeric(
+      na_if(trimws(as.character(N_tract)), "NA")
+    ),
+    mass_tract_content_g =
+      mass_stomach_content_g + mass_gut_content_g
+  ) |>
+  filter(
+    !is.na(N_tract),
+    N_tract > 0
+  ) |>
+  select(
+    sample_TAG, N_tract, mass_tract_content_g,
+    species, observations
+  )
 
 soles_stomach_filtered |>  distinct(sample_TAG) |> dim()
 
@@ -120,7 +141,7 @@ mass_MWTL <- MWTL$density |>
             n_measurements = n(), .groups = "drop") |>
   mutate(source = "{Btrait} package v 1.0.1")
 
-mass_gogina <- read_excel(GOGINA_FILE, skip = 3) |>
+mass_gogina <- read_excel(GOGINA_FILE, skip = 3, col_types = "text") |>
   clean_names() |>
   transmute(reference_species = taxa,
             n_individuals = suppressWarnings(as.numeric(number_of_ind)),

@@ -19,10 +19,10 @@ author:
       email: pierre.labadie@u-bordeaux.fr
       institute: [EPOC]
 institute:
-  - inrae: INRAE, UR EABX, 50 avenue de Verdun, F-33612, Cestas Cedex, France
+  - inrae: INRAE, UR EABX, 50 avenue de Verdun, Cestas, France
   - EPOC: Université de Bordeaux, UMR 5805 CNRS, EPOC, LPTC Research Group, Talence, France
   - LBCN: Ifremer, LBCN, Plouzané, France
-  - LBCO: Ifremer, LBCO, Nantes, France 76600, France
+  - LBCO: Ifremer, LBCO, Nantes, France
 output: 
   officedown::rdocx_document:
     reference_docx: template.docx
@@ -62,7 +62,7 @@ knitr::opts_chunk$set(
 
 # Cross-document SI references are calculated from the SI chunk inventory.
 # These are plain text refreshed on knit, NOT Word REF fields between documents.
-source("SI_crossrefs.R", local = TRUE)
+source("SI_crossrefs.R", local = TRUE, chdir = TRUE)
 ```
 
 ```{r packages}
@@ -77,17 +77,18 @@ library(flextable)
 
 ##### Abstract
 
-Field-based biomagnification factors (BMFs) are often estimated from predator–prey concentration ratios, although these may not represent a physically reconstructed diet or directly measure trophic transfer. We assessed how dietary reconstruction, prey-mass assumptions and left-censored data influence operational BMF estimates for polychlorinated biphenyls (PCBs), hexabromocyclododecane (HBCDD) isomers and per- and polyfluoroalkyl substances (PFASs) in age-0 common sole (*Solea solea*) from the Seine estuary (France).
+Field-based biomagnification factors (BMFs) derived from predator–prey concentration ratios can be sensitive to dietary reconstruction and treatment of left-censored measurements. We evaluated these sensitivities for polychlorinated biphenyls (PCBs), hexabromocyclododecane (HBCDD) isomers and per- and polyfluoroalkyl substances (PFASs) in age-0 common sole (*Solea solea*) from the Seine estuary (France).
 
-Contaminant measurements in juvenile sole pools and 16 benthic species were combined with stomach-content observations. We compared prey-specific ratios with diet-based estimates using equal, numerical or biomass weighting; censored observations were treated as zero, half the quantification limit, the quantification limit or by gamma maximum-likelihood imputation, with lognormal fitting as a sensitivity analysis. We also examined literature-derived prey masses, chemical prey coverage and HBCDD censoring bounds.
+Contaminant data from ten whole-body sole pools and 50 benthic pools representing 16 species were combined with stomach-content observations. We compared prey-specific and reconstructed diet-based ratios under equal, numerical and biomass-based weighting, four censoring treatments, alternative literature-derived prey masses and chemical prey-coverage scenarios. Gamma maximum-likelihood imputation, with LOQ/2 fallback where fitting was infeasible, defined the reference scenario.
 
-Annelids contributed 52.4% of prey individuals but 65.4% of estimated biomass; molluscs contributed 15.3% and 1.9%, respectively. Under biomass weighting and gamma-based imputation, median BMFs were 0.719 (PCBs), 0.987 (PFASs) and 0.011 (HBCDDs). Three of 32 compounds crossed BMF = 1 across prey-mass scenarios. The three HBCDD isomers had analytical upper bounds below one despite extensive predator censoring for β- and γ-HBCDD. Removing chemically represented prey species or restricting prey chemistry to seasonal subsets also affected classification for some compounds.
+Under biomass weighting, median ratios were 0.719 for PCBs, 0.987 for PFASs and 0.011 for HBCDDs. Three of 32 retained compounds crossed unity across Q25–median–Q75 prey-mass scenarios. Leave-one-chemically-analysed-prey-species-out tests and season-restricted prey chemistry also changed classifications for some compounds. Analytical upper bounds for all three HBCDD isomers remained below unity under the fixed reference diet.
 
-These results demonstrate compound-dependent sensitivity to dietary representation and analytical treatment. Because predator and prey samples were not fully matched and the dietary denominator averaged normalised concentrations rather than measured contaminant masses, the reported BMFs should be interpreted as operational field-based concentration ratios, not direct estimates of contaminant intake or trophic-transfer efficiency.
+The sensitivity was compound dependent and reflected limitations in chemical prey coverage, taxonomic correspondence and censoring. Because predator, diet and prey samples were not fully matched and the denominator averaged normalised prey concentrations rather than measured contaminant masses, these BMFs are operational field-based concentration ratios, not direct estimates of dietary contaminant intake or trophic-transfer efficiency.
+
 
 ##### Keywords
 
-Seine estuary; juvenile common sole; nursery habitat; PCBs; HBCDD; PFAS; dietary reconstruction; left-censored data
+Seine estuary; juvenile common sole; field-based biomagnification; diet reconstruction; chemical prey coverage; left-censored data
 
 ##### Highlights
 
@@ -137,19 +138,19 @@ knitr::include_graphics(
 
 The CHOPIN datasets, sampling protocols, analytical procedures and quality assurance are described in **Mounier et al. (in preparation)** and distributed in `chopin.data` (**version 0.0.1**). We used `soles_contam` (chemical concentrations in age-0 whole-body sole pools), `benthos_contam` (benthic chemistry) and `soles_stomach` (digestive tract contents), complemented by biological, taxonomic and compound metadata.
 
-The analytical inventory comprised ten autumn sole pools and 50 pooled benthic samples from 16 species (nine bivalves, five polychaetes and two crustaceans; `r si_ref("tab-benthos-species", "tab")`). Chemical sample availability differed by compound and family (`r si_ref("tab-censor-audit", "tab")`). Autumn stomach contents came from 124 sole sample identifiers distinct from those analysed chemically. Benthic chemical samples were collected in spring and autumn to improve analytical and taxonomic coverage, whereas sole chemistry and stomach contents were restricted to autumn. Predator and prey chemistry were therefore not necessarily contemporaneous (`r si_ref("tab-sampling-inventory", "tab")`). Benthic species had been selected partly on earlier sole-diet information @riusRepartitionRessourcesAlimentaires2009 and the availability of sufficient material.
+The analytical inventory comprised ten autumn whole-body sole pools and 50 pooled benthic samples representing 16 species (nine bivalves, five polychaetes and two crustaceans; `r si_ref("tab-benthos-species", "tab")`). The 124 distinct age-0 sole identifiers used for autumn digestive-tract observations were different from the fish contributing to the chemical pools. Benthic chemistry included spring and autumn campaigns, while predator chemistry and diet observations were restricted to autumn (`r si_ref("tab-sampling-inventory", "tab")`). Sample availability varied among compounds and families (`r si_ref("tab-censor-audit", "tab")`). Predator, diet and prey chemistry thus did not represent individual or necessarily contemporaneous matched observations. Chemical prey species were selected partly using previous dietary information @riusRepartitionRessourcesAlimentaires2009 and the availability of sufficient biological material.
 
 Sole pools provided the predator concentration measurements, whereas stomach-content individuals informed dietary weights; these observations do not represent paired measurements on the same fish. Sampling sectors, availability of precise collection dates and analytical family coverage are documented in the sample inventory. Species-level phylum assignments, ecological traits and chemical metadata were retained for reproducibility, but formal comparisons among benthic trait categories were not attempted because of unbalanced sampling.
 
 ## Contaminant concentrations and censored data
 
-The analytical dataset comprised 19 PCB congeners, α-, β- and γ-HBCDD, and 29 PFAS compounds. Sample extraction and instrumental methods are documented in **Mounier et al. (in preparation)**. PCB and HBCDD concentrations were normalised to measured total lipids (ng g⁻¹ lipid weight), while PFAS concentrations were expressed on a dry-weight basis (ng g⁻¹ dry weight), given their different partitioning behaviour [@conderUseTrophicMagnification2012; @fremlinGuidanceMeasuringEvaluating2025a]. Protein and polar-lipid measurements required for alternative PFAS normalisation were unavailable.
+The chemical inventory comprised 19 PCB congeners, α-, β- and γ-HBCDD, and 29 PFAS compounds. Chemical extraction, recovery and instrumental quality assurance are documented in the CHOPIN data descriptor (Mounier et al., in preparation); the corresponding final reference will be supplied at submission. PCB and HBCDD concentrations were normalised to measured total lipid content (ng g⁻¹ lipid weight), whereas PFAS concentrations were expressed per unit dry mass (ng g⁻¹ dry weight) because the available measurements did not support protein- or polar-lipid-based normalisation [@conderUseTrophicMagnification2012; @fremlinGuidanceMeasuringEvaluating2025a]. Each predator–diet ratio compares the same analyte on the same within-family normalisation basis; ratios from different families were not interpreted as measures of a shared partitioning mechanism.
 
 Chemical protocols used compound- and matrix-specific extraction and purification, including methanol-based extraction for PFASs and organic solvents for PCBs and HBCDDs. Concentrations were compared only within a common compound and normalisation basis; estimates from different chemical families were not interpreted as directly comparable measures of tissue partitioning.
 
-Observations below compound-specific limits of quantification (LOQs) were treated as left-censored. Compounds with at least 80% censored measurements in either sole pools or the pooled benthic dataset were excluded from the main PCB and PFAS comparisons. All three HBCDD isomers were retained for a separate exploratory analysis despite extensive censoring, motivated by previous evidence of isomer-dependent accumulation and transformation in other fish species [@lawHBCDBioisomerization2006; @duHBCDBioisomerization2012].
+Observations below compound- and matrix-specific limits of quantification (LOQs) were treated as left-censored. As an operational screening rule, PCB and PFAS compounds were excluded from the reference comparisons when at least 80% of observations were censored in either the sole or the pooled-benthos compartment. This threshold was chosen to limit reference ratios dominated by substituted values; it is not a universal criterion for biological relevance. All three HBCDD isomers were retained as predefined exploratory exceptions despite extensive censoring because isomer-specific accumulation and transformation have been reported in other fishes [@lawHBCDBioisomerization2006; @duHBCDBioisomerization2012]. No excluded PFAS is used to infer the family-wide distribution of BMFs. For HBCDD, sample-specific LOQs were expressed on the same lipid-weight basis as the corresponding concentrations. For PFAS, both concentrations and LOQs were expressed on a dry-weight basis. All PCB concentrations were quantified and required no treatment of left-censored observations.
 
-We compared four censoring treatments: substituting zero, LOQ/2 or LOQ, and maximum-likelihood-based imputation (MLE) @borgaTrophicMagnificationFactors2012. Quantified values were never altered. The reference MLE used a gamma distribution fitted separately for each compound and biological group (sole pools or a benthic prey species), with lognormal MLE as a sensitivity analysis. The gamma family was a pragmatic model for positive skewed data, not an assumption verified for every compound [@gilliom_estimation_1986; @shoari_estimating_2015]. A fit required at least three observations, including two quantified positive values; each censored observation was assigned the fitted conditional mean below its own LOQ. Otherwise, LOQ/2 was used as a documented fallback. Model diagnostics, fallback reasons and the group-level imputation audit are supplied in Supplementary Dataset S1.
+We compared four censoring treatments: substituting zero, LOQ/2 or LOQ, and maximum-likelihood-based imputation (MLE) @borgaTrophicMagnificationFactors2012. Quantified values were never altered. The reference MLE used a gamma distribution fitted separately for each compound and biological group (sole pools or a benthic prey species), with lognormal MLE as a sensitivity analysis. The gamma family was a pragmatic model for positive skewed data, not an assumption verified for every compound [@gilliom_estimation_1986; @shoari_estimating_2015]. A fit required at least three observations, including two quantified positive values; each censored observation was assigned the fitted conditional mean below its own LOQ. Otherwise, LOQ/2 was used as a documented fallback.
 
 ## Dietary composition and prey biomass estimation
 
@@ -189,14 +190,14 @@ where each term is the arithmetic mean concentration within the relevant biologi
 
 ### Diet-based BMFs
 
-Within a chemical scenario, concentrations were averaged first within each benthic species, then equally across analysed species belonging to each phylum. The diet-based denominator for compound $c$ was
+Within each analytical scenario, concentrations were first averaged among analysed pools for each prey species and then averaged with equal weights across the chemically characterised species belonging to each phylum. This convention avoids assigning unmeasured, species-specific concentrations to taxa observed only in stomach contents; it does not imply equal ecological importance or consumption of the analysed species within a phylum.
 
 $$
 C_{\mathrm{diet},c}=\sum_{p}w_p\overline C_{p,c},\qquad
 \mathrm{BMF}_{\mathrm{diet},c}=\frac{\overline C_{\mathrm{sole},c}}{C_{\mathrm{diet},c}},
 $$
 
-where $w_p$ denotes equal, numerical or biomass-based phylum weights (normalised across the chemically represented phyla), and $\overline C_{p,c}$ is the mean of available species-level concentrations within phylum $p$. The denominator is a weighted average of normalised concentrations, **not a physically reconstructed mixture of ingested prey tissues**, because the weights are not derived from measured lipid or dry-matter masses of consumed prey. We therefore interpret the estimates as operational concentration ratios rather than ingested contaminant doses or transfer efficiencies.
+where $w_p$ denotes equal, numerical or estimated-biomass phylum weights, renormalised across phyla represented by chemical measurements, and $\overline C_{p,c}$ is the unweighted mean of the available species-level concentrations within phylum $p$. The denominator is therefore a weighted mean of normalised concentrations, not a physical mixture of consumed tissues with measured contaminant masses. We interpret these values as operational predator-to-reference concentration ratios, not dietary doses or transfer efficiencies. The dependence of this convention on chemical species coverage was evaluated using the leave-one-species-out analysis.
 
 ### Comparison of methods and sensitivity analyses
 
@@ -254,9 +255,9 @@ The scenario inventory, group-level censoring decisions, eligibility for the log
 
 ## Dietary composition and biomass weighting
 
-Annelids dominated the reconstructed age-0 sole diet: 52.4% of prey individuals and 65.4% of estimated biomass (Fig. \@ref(fig:fig-prey-contributions)). Arthropods contributed 32.1% numerically and 32.6% by biomass, whereas molluscs decreased from 15.3% numerically to 1.9% by biomass. Cnidarians represented less than 0.3%. Biomass weighting particularly increased the contributions of *Nephtys* spp., Nereididae, *Lanice conchilega* and *Hediste diversicolor*, while decreasing that of numerically abundant *Polydora ciliata*.
+Annelids dominated the estimated age-0 sole dietary composition: 52.4% of prey individuals and 65.4% of estimated dietary biomass (Fig. \@ref(fig:fig-prey-contributions)). Arthropods contributed 32.1% numerically and 32.6% by biomass, whereas molluscs decreased from 15.3% numerically to 1.9% by biomass. Cnidarians represented less than 0.3%. Biomass weighting particularly increased the contributions of *Nephtys* spp., Nereididae, *Lanice conchilega* and *Hediste diversicolor*, while decreasing that of numerically abundant *Polydora ciliata*.
 
-Taxonomic correspondence with the chemically analysed benthos was incomplete (`r si_ref("tab-diet-matching", "tab")`). Identically designated taxa represented 62.3% of estimated dietary biomass (36.3 percentage points from annelids and 26.0 from arthropods). In annelids, 29.0% of total dietary biomass was associated with categories lacking an identical designation in the chemical dataset. This incomplete correspondence motivated the phylum-level chemical reconstruction and the leave-one-out diagnostic.
+Taxonomic correspondence between stomach-content designations and the chemically analysed benthos was incomplete (`r si_ref("tab-diet-matching", "tab")`). Identically designated taxa accounted for 62.3% of estimated dietary biomass (36.3 percentage points from annelids and 26.0 from arthropods), while 29.0 percentage points of total dietary biomass in annelids had no identical designation in the chemical dataset. This proportion measures taxonomic name correspondence, not the percentage of ingested contaminant mass directly measured. Incomplete correspondence motivated aggregation at phylum level and the leave-one-chemically-characterised-species-out diagnostic.
 
 Although the chemical data included nine bivalves, five polychaetes and two crustaceans, these taxa did not constitute a complete inventory of organisms observed in the digestive tracts. A direct name match could be absent when digested prey could be assigned only to a higher taxonomic rank. The matching metric is therefore a measure of correspondence between recorded designations and available measurements, not an estimate of the proportion of prey for which contamination was necessarily unknown.
 
@@ -273,7 +274,7 @@ Prey-specific concentration ratios varied markedly across benthic species, somet
 
 Under equal weighting, all chemically represented phyla contributed identically to the denominator irrespective of their observed dietary abundance. Numerical and biomass weighting instead reflected distinct ecological assumptions about prey contributions. The extent and direction of the resulting BMF changes consequently depended on whether the more heavily weighted phyla had relatively high or low normalised concentrations for the compound considered. The generally limited PCB sensitivity contrasted with the larger variation among HBCDD reconstructions.
 
-Under reference biomass weighting and gamma-MLE censoring treatment, median BMFs were 0.719 for PCBs (range 0.104–1.017; 1/19 above unity), 0.987 for PFASs (0.267–2.281; 5/10 above unity), and 0.011 for HBCDD isomers (0.003–0.122; none above unity). These values are normalised concentration ratios, not measured trophic transfer efficiencies.
+Under reference biomass weighting and gamma-MLE censoring treatment, median BMFs were 0.719 for PCBs (range 0.104–1.017; 1/19 above unity), 0.987 for PFASs (0.267–2.281; 5/10 above unity), and 0.011 for HBCDD isomers (0.003–0.122; none above unity). These values are operational within-compound normalised concentration ratios, not trophic transfer efficiencies; medians across differently normalised chemical families should not be ranked as intrinsic biomagnification potentials.
 
 Most reference PCB and all HBCDD ratios therefore remained below unity, while five of ten retained PFAS ratios exceeded it. Importantly, this threshold classification describes the position of a particular reconstructed ratio; the analysis was not designed to test whether dietary uptake caused the observed predator concentrations. The distributions of individual prey ratios further show that a change in the chemical reference alone can shift a compound's apparent position.
 
@@ -307,7 +308,7 @@ The logarithmic sensitivity hierarchy included 19 PCBs, ten PFASs and two HBCDD 
 
 Because the PCB censoring contrast was identically absent in this dataset, the relative ranking of diet and censoring sensitivity for PCBs should not be extrapolated to studies with higher analytical limits. Similarly, the large HBCDD diet fold range includes comparisons involving equal phylum weights and should not be attributed solely to replacing numerical prey counts with biomass weights. The bounded $D$ index complements rather than rescales these logarithmic fold ranges.
 
-With Q25, median and Q75 prey masses, three of 32 compounds changed classification relative to unity (CB118, PFNA and PFTeDA); the largest fold range was 5.55 for γ-HBCDD. Median family fold ranges were 1.19 (PCBs), 4.81 (HBCDDs) and 1.55 (PFASs) (`r si_ref("tab-bmf-mass", "tab")`; `r si_ref("fig-bmf-mass-ranges", "fig")`; `r si_ref("fig-bmf-mass-crossings", "fig")`). The extrema were not necessarily associated with the Q25 and Q75 scenarios, respectively.
+Alternative individual prey-mass assumptions modified the estimated biomass contributions of the major prey phyla (`r si_ref("fig-diet-mass-quantiles", "fig")`), thereby altering the dietary concentration denominator used to calculate BMFs. With Q25, median and Q75 prey masses, three of 32 compounds changed classification relative to unity (CB118, PFNA and PFTeDA); the largest fold range was 5.55 for γ-HBCDD. Median family fold ranges were 1.19 (PCBs), 4.81 (HBCDDs) and 1.55 (PFASs) (`r si_ref("tab-bmf-mass", "tab")`; `r si_ref("fig-bmf-mass-ranges", "fig")`; `r si_ref("fig-bmf-mass-crossings", "fig")`). The extrema were not necessarily associated with the Q25 and Q75 scenarios, respectively.
 
 For a given phylum, changing every taxon's assumed mass can alter its share of the total reconstructed biomass in a non-monotone way, especially when several taxa contribute different amounts. The mass-scenario results therefore demonstrate an effect of the relative allocation of dietary weights, rather than a simple positive or negative relationship between prey size and BMF.
 
@@ -330,13 +331,13 @@ knitr::include_graphics(
 
 The central result is that field-based BMF estimates depend on the choice and representation of prey. Individual benthic species yielded widely different predator–prey concentration ratios, consistent with differences in exposure, ecology and physiology @schaferBioaccumulationAquaticSystems2015. Benthic suspension and deposit feeders may encounter different contaminant pathways, but these categories do not establish uptake mechanisms. The elevated PCB concentrations recorded for *Limecola balthica* relative to some other deposit-feeding bivalves (`r si_ref("fig-contamination-levels", "fig")`) might reflect species-specific processes, spatial variability or sampling differences. Previous studies describe substantial estuarine heterogeneity in persistent pollutants [@olisahStatePersistentOrganic2021; @vanaelPersistentOrganicPollutants2012], while habitat differences can confound species comparisons @pitaccoHabitatHeterogeneityConfounding2021. Neither a taxonomic nor a feeding-mode effect could be isolated in our unevenly sampled dataset.
 
-This makes the selection of a reference prey particularly consequential. A single benthic taxon is rarely a complete proxy for the diet of a generalist juvenile fish, even if that taxon is common or easily sampled. Conversely, averaging available prey concentrations can introduce its own bias when chemical coverage overrepresents particular species or feeding habitats. The broad dispersion of prey-specific ratios in our results is therefore best understood as both a biological signal and a warning about reference selection.
+Reference selection is consequently a major source of sensitivity. A single chemically analysed prey species cannot represent the complete diet of a generalist juvenile fish, but aggregation can also distort the denominator when available chemical measurements overrepresent particular taxa, habitats or sampling windows. The dispersion of prey-specific ratios illustrates this trade-off, rather than identifying a uniquely correct dietary reference.
 
 Diet reconstruction explicitly incorporates prey composition but introduces assumptions about the meaning of dietary weights. Numerical counts overrepresent small abundant prey relative to their biomass contributions; the shift from molluscs to annelids in this study shows why weighting matters. Nevertheless, biomass estimates came from reference datasets rather than the ingested prey, and a universal bivalve siphon correction approximated tissue actually consumed. Although varying that correction had a limited effect, changing individual taxon masses across their literature quartiles altered BMF classification for three compounds. Because all masses were varied simultaneously, Q25–median–Q75 ranges describe deterministic methodological sensitivity rather than confidence or credible intervals, and do not represent covariance or probabilities of prey-mass combinations.
 
 Greater dietary realism is useful only when contaminant measurements represent the prey consumed. Identically designated stomach and chemical taxa accounted for 62.3% of dietary biomass, and phylum averages give equal weight to sampled chemical species, regardless of how frequently they were actually eaten. The leave-one-out analysis therefore identifies leverage arising from the **chemical representation** of taxa, not uncertainty in stomach-content identification or feeding behaviour. The particularly strong influence of *Corophium volutator* illustrates this point. Directly matching dietary and chemically analysed prey would reduce this source of sensitivity.
 
-The leave-one-out design deliberately held dietary biomass proportions fixed; it did not re-estimate stomach contents or impute alternative taxonomic identities. It should thus not be interpreted as measuring uncertainty in actual feeding behaviour. A future design that combines individual-level diet data with contamination measurements on the same prey taxa would permit these two dimensions of uncertainty—diet composition and chemical coverage—to be assessed separately. Ecologically informed diet reconstruction remains preferable to selecting an arbitrary single reference prey, but is not intrinsically an unbiased measure of contaminant intake [@gobasMechanismBiomagnificationFish1999; @mounierDietaryBioaccumulationPersistent2020]. Digestibility, bioaccessibility and food composition also influence assimilation @liuInfluenceDietAssimilation2010.
+The leave-one-species-out diagnostic held stomach-derived phylum weights fixed and therefore isolated the leverage of chemical species representation on the denominator. It did not estimate uncertainty in prey occurrence, dietary counts or taxonomic identification. Future studies combining individual diet observations with contemporaneous chemical analyses of dominant prey would be able to separate these dimensions of uncertainty; assimilation and tissue-specific exposure would still require direct measurement or modelling [@gobasMechanismBiomagnificationFish1999; @mounierDietaryBioaccumulationPersistent2020; @liuInfluenceDietAssimilation2010].
 
 This distinction is especially relevant when contrasting numerical and biomass weighting. More realistic prey mass estimates can improve the representation of how much biological material might be consumed, but they do not identify which tissue fractions enter the gut or how efficiently compounds are absorbed. For lipophilic contaminants, feeding-related accumulation can be influenced by diet composition and physiological processing in addition to nominal contaminant concentrations [@gobasMechanismBiomagnificationFish1999; @mounierDietaryBioaccumulationPersistent2020].
 
@@ -364,19 +365,48 @@ A useful future sampling design would include predator and prey chemistry collec
 
 A second limitation concerns the physical meaning of the dietary denominator. We averaged **normalised prey concentrations** using numerical or AFDW-based diet weights, rather than calculating the contaminant mass in a measured prey mixture relative to that mixture's lipid or dry mass. Physical reconstruction would require prey-taxon contaminant masses and compatible tissue-composition measurements. Lipid contents were available for 13 of 16 chemically analysed benthic species (1.12–3.69% of dry weight), but not all prey taxa; literature AFDW is also not directly interchangeable with measured dry tissue mass. Consequently, the reported ratios permit comparisons among methodological assumptions but should not be interpreted as consumed doses, trophic-transfer efficiencies or direct proof of biomagnification when they exceed one.
 
-This distinction does not make the ratios uninformative: when concentration measurements and normalisation rules are applied consistently, they provide a useful common scale for comparing analytical treatments, dietary reconstructions and contaminants. It does, however, limit their use for mechanistic inference. A future physical-mixture approach would need compatible prey-tissue mass fractions and, ideally, the composition of tissue actually eaten rather than a single phylum-wide normalisation assumption.
+These ratios nevertheless remain useful for testing how explicit choices of reference prey, chemical coverage and analytical treatment affect compound-level classification. The generalisable result is the separation of robust conclusions—unchanged across predefined scenarios—from classifications that are contingent on particular reconstruction assumptions.
 
 These uncertainties reinforce recommendations for representative prey sampling, explicit normalisation and careful interpretation of field-based trophic concentration ratios [@borgaTrophicMagnificationFactors2012; @conderUseTrophicMagnification2012; @kimEvaluatingRolesBiotransformation2016; @arnot_weight_2023; @fremlinGuidanceMeasuringEvaluating2025a]. Future studies should jointly characterise stomach contents, prey masses, tissue composition and chemical concentrations across comparable times and sites, with sufficient analytical sensitivity to reduce left-censoring. Such designs would better separate biological processes from the effects of dietary reconstruction and incomplete chemical coverage.
 
-They would also allow the sensitivity framework developed here to be tested on more representative predator–prey samples, potentially linking operational ratios to mechanistic bioaccumulation models without treating the current scenarios as formal confidence limits.
+The proposed workflow can be applied to other field-based predator–diet datasets, provided that every sensitivity range is linked to its underlying assumption and is not reported as a sampling-based confidence interval. Mechanistic inference will additionally require measured food composition, matched exposure windows and independently parameterised uptake or elimination processes.
 
 # Conclusion
 
-Field-based BMF estimates for juvenile sole in the Seine estuary were sensitive to how prey were represented, how censored concentrations were treated and which individual prey masses were assumed. These effects differed among compounds: three of 32 ratios crossed unity under alternative prey-mass scenarios, while leaving out chemically analysed prey species or restricting seasonal chemical coverage generated additional classification changes. HBCDD analytical bounds remained below unity under fixed reference dietary weights despite extensive censoring; contrasting isomer profiles do not demonstrate bioisomerisation in common sole.
+In juvenile common sole from the Seine estuary, operational predator-to-diet concentration ratios depended on prey representation, treatment of non-quantified concentrations and literature-based individual prey masses. Three of 32 retained compounds crossed unity across prey-mass scenarios; removing a chemically represented prey species or restricting the prey-chemistry subset caused further compound-specific classification changes. Under fixed reference dietary weights, analytical upper bounds remained below unity for all HBCDD isomers despite substantial predator censoring; the observed isomeric patterns cannot establish bioisomerisation in sole.
 
-These findings support combining dietary observations, transparent censoring treatment and compound-specific sensitivity analyses. More closely matched predator–prey sampling, better taxonomic chemical coverage and measured prey tissue composition would improve interpretation. Until then, the estimates are most appropriately regarded as operational normalised concentration ratios, not direct measurements of contaminant intake or trophic-transfer efficiency.
+The transferable contribution is a transparent workflow for identifying which concentration-ratio classifications remain stable across stated analytical and ecological conventions. Better temporal matching, chemical characterisation of dominant prey taxa and measurement of consumed tissue composition are needed before these ratios can be linked to contaminant intake or mechanistic trophic transfer.
 
-The principal value of this approach is to identify which assumptions change the scientific interpretation of a compound and which conclusions remain stable across explicitly documented scenarios.
+
+
+##### Data availability
+The analysis code and derived datasets supporting this study are available in the versioned chopin.BMF repository (version [VERSION], DOI: [DOI]). The underlying CHOPIN observations are available through the chopin.data R data package (version [VERSION], DOI: [DOI]).
+
+##### Declaration of competing interests
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+##### Funding
+This work was supported by GIP Seine-Aval and its funding partners through the CHOPIN project.
+The funders had no role in the study design, data analysis, interpretation of results, manuscript preparation, or decision to submit the article for publication.
+
+##### CRediT author statement
+
+Florence Mounier: Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Visualization, Writing – original draft, Writing – review & editing.
+
+Jérémy Lobry (deceased): Conceptualization, Investigation, Supervision.
+
+Véronique Loizeau: Data curation, Validation, Writing – review & editing.
+
+Catherine Munschy: Data curation, Validation, Writing – review & editing.
+
+Hélène Budzinski: Validation, Writing – review & editing.
+
+Pierre Labadie: Data curation, Project administration, Supervision, Validation, Writing – review & editing.
+
+##### Acknowledgements
+
+We thank Yann Aminot (LBCO, Ifremer), Juliette Champagnat (UMR MARBEC), Bastien Chouquet (CSLN), Jérôme Couteau (TOXEM Cie), Léa Douchet (IRD), Sylvain Duhamel (GIP Seine-Aval), Marine Gallien (LASEM), Florent Grasso (DYNECO, Ifremer), Jean-Baptiste Lecomte (UMR DECOD), Olivier Le Pape (UMR DECOD), Nathan Martin (ECOBIO UMR 6553 UR1-CNRS), and Etienne Rivot (UMR DECOD) for their contributions to the CHOPIN project, including field sampling, laboratory analyses, and technical support.
+
 
 
 ##### References

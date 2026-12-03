@@ -12,13 +12,20 @@ writeLines(
 )
 
 # Exact source file fingerprints
-files_to_hash <- c(
+files_to_hash <- sort(unique(c(
+  "DESCRIPTION", "README.Rmd", "README.md",
+  "data-raw/source_checksums.csv",
   "inst/extdata/Gogina_data-2021-0002-01.xlsx",
-  "DESCRIPTION",
-  "data-raw/00_RUN_ALL_FROM_SCRATCH.R",
-  "manuscript/Article.Rmd",
-  "manuscript/Article_SI.Rmd"
-)
+  list.files("data-raw", pattern = "\\.R$", full.names = TRUE),
+  list.files("R", pattern = "\\.R$", full.names = TRUE),
+  "manuscript/Article.Rmd", "manuscript/Article_SI.Rmd",
+  "manuscript/SI_crossrefs.R", "manuscript/references.bib",
+  "manuscript/aquatic-living-resources.csl",
+  "manuscript/author-info-blocks.lua",
+  "manuscript/scholarly-metadata.lua",
+  "manuscript/template.docx", "manuscript/template_SI.docx"
+)))
+
 
 stopifnot(all(file.exists(files_to_hash)))
 

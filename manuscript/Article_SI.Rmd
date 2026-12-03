@@ -13,10 +13,6 @@ author:
       institute: [LBCN]
   - Catherine Munschy:
       institute: [LBCO]
-  - Yann Aminot:
-      institute: [LBCO]
-  - Bastien Chouquet:
-      institute: [CSLN]
   - Hélène Budzinski:
       institute: [EPOC]
   - Pierre Labadie:
@@ -27,7 +23,6 @@ institute:
   - EPOC: Université de Bordeaux, UMR 5805 CNRS, EPOC, LPTC Research Group, Talence, France
   - LBCN: Ifremer, LBCN, Plouzané, France
   - LBCO: Ifremer, LBCO, Nantes, France
-  - CSLN: Cellule de Suivi du Littoral Normand, CSLN, Le Havre 76600, France
 output: 
   officedown::rdocx_document:
     reference_docx: template_SI.docx
@@ -35,12 +30,12 @@ output:
       tab.lp: "tab:"
       caption:
         style: "Supplementary Table Caption"
-        pre: "Supplementary Table S"
+        pre: "Supplementary Table"
         sep: ": "
     plots:
       caption:
         style: "Supplementary Figure caption"
-        pre: "Supplementary Figure S"
+        pre: "Supplementary Figure"
         sep: ": "
     pandoc_args:
       - '--lua-filter=scholarly-metadata.lua'
@@ -188,7 +183,6 @@ normalize_compound <- function(x) {
     "L-PFOS" = "L.PFOS",
     "Br-PFOS" = "Br.PFOS",
     "HFPO-DA" = "HFPO.DA",
-    "PFDoDA" = "PFDoA",
     "4:2-FTS" = "4.2_FTSA",
     "6:2-FTS" = "6.2_FTSA",
     "8:2-FTS" = "8.2_FTSA",
@@ -269,12 +263,18 @@ unassessed <- contaminants_info |>
   filter(selection_status == "not_assessed") |>
   select(Family, Acronym, compound_name, CAS)
 
-if (nrow(unassessed)) {
-  message(
-    "Inventory compounds without a current decision: ",
-    paste(unassessed$Acronym, collapse = ", ")
-  )
+if (nrow(unassessed) > 0L) {
+  stop("Chemical inventory contains compounds without a selection decision: ",
+       paste(unassessed$Acronym, collapse = ", "))
 }
+if (nrow(contaminants_info) != nrow(compound_decisions_table)) {
+  stop("Chemical inventory and current decision table have different row counts.")
+}
+if (!setequal(
+  paste(contaminants_info$Family, contaminants_info$compound_name),
+  paste(compound_decisions_table$family, compound_decisions_table$compound_name)
+)) stop("Chemical inventory differs from the analytical compound list.")
+
 
 # 5. Build Word table.
 
@@ -305,7 +305,7 @@ ft_contaminants <- contaminants_info |>
   width(j = "Common_name", width = 3.05) |>
   width(j = "CAS", width = 1.10) |>
   valign(valign = "center", part = "all") |>
-  add_footer_lines("* Compound excluded from the BMF analyses.") |>
+  add_footer_lines("* Excluded from the reference BMF analyses under the stated 80% censoring criterion; all HBCDD isomers were retained as predefined exploratory exceptions.") |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
   flextable::paginate(init = FALSE, hdr_ftr = TRUE)
 
@@ -318,11 +318,9 @@ ft_contaminants
 
 ## Sampling inventory
 
-All stomach-content samples and juvenile sole pools used for chemical analyses were collected in autumn, whereas benthic prey samples used for chemical analyses originated from both spring and autumn campaigns. Both seasons were included for benthic chemistry to improve sample availability and taxonomic coverage.
+The source inventory includes autumn age-0 sole chemical pools and autumn digestive-tract observations, whereas benthic chemical pools were collected during spring and autumn campaigns. Both prey-chemistry seasons were retained in the reference analyses to improve the number of analytical pools and the chemical representation of benthic taxa; this decision does not establish temporal matching with the autumn sole samples.
 
-Supplementary Table \@ref(tab:tab-sampling-inventory) summarises the sampling inventory by analysis type and season, including the availability of sampling dates and the chemical families analysed. Exact sampling dates were available for sole chemistry and stomach-content samples, but not for individual benthic chemistry records. Consequently, the inventory does not establish direct temporal matching between predator and prey samples.
-
-The complete sample-level inventory, including individual sample identifiers and available metadata, is provided as a separate CSV file in the accompanying data and code repository.
+The sampling inventory is summarised in Supplementary Table \@ref(tab:tab-sampling-inventory) by analysis type and season, including the availability of collection dates and analytical-family coverage. Exact dates were available for the source sole and stomach datasets, but not for individual benthic chemical records; therefore, no inference about direct temporal matching between predator and prey pools is possible.
 
 ```{r tbl-sampling-inventory, tab.id="tab-sampling-inventory", tab.cap="Summary of source sample identifiers used for dietary reconstruction and contaminant analyses, grouped by analysis type and sampling season. Date availability indicates the number of identifiers with a recorded sampling date. Chemical-family counts indicate sample identifiers with that family listed in the analytical inventory; families may overlap and these counts do not represent quantification frequencies.", echo=FALSE}
 
@@ -487,17 +485,17 @@ knitr::include_graphics(
   )
 ```
 
-The HBCDD censoring treatments and analytical bounds are reported in Supplementary Table S\@ref(tab:tab-hbcdd-bounds).
+HBCDD censoring treatments and analytical bounds are presented in Supplementary Table \@ref(tab:tab-hbcdd-bounds).
 
 <!---BLOCK_LANDSCAPE_START--->
 ## Best available taxonomic matching of prey in stomach content
 
-```{r tbl-prey-masses, tab.id="tab-prey-masses", tab.cap="Taxonomic matching, data sources, and estimated individual ash-free dry weight (AFDW) of prey taxa identified in juvenile common sole (Solea solea) digestive tracts. Individual prey masses (mg ind⁻¹) were estimated using the {Btrait} package (v1.0.1) and Gogina et al. (2022). The number of reference taxa used for mass estimation is indicated by n. Match quality describes the level of supporting evidence for each estimate, while shared rank indicates the lowest taxonomic rank shared between the observed prey taxon and the reference taxa. Median, Q25 and Q75 represent the estimated median individual AFDW and its 25th and 75th percentiles, respectively.", fig.show='hold'}
+```{r tbl-prey-masses, tab.id="tab-prey-masses", tab.cap="Taxonomic matching, data sources, and estimated individual ash-free dry weight (AFDW) of prey taxa identified in juvenile common sole (Solea solea) digestive tracts. Individual prey masses (mg ind⁻¹) were estimated using the {Btrait} package (v1.0.1) and Gogina et al. (2022). The number of reference taxa used for mass estimation is indicated by n. Match quality describes the level of supporting evidence for each estimate, while shared rank indicates the lowest taxonomic rank shared between the observed prey taxon and the reference taxa. Median, Q25 and Q75 refer to source-derived mass summaries propagated as deterministic alternative assumptions; they are not uncertainty intervals for prey actually ingested by the sampled soles.", fig.show='hold'}
 mass_stats_matches |> 
   mutate(
-    median = round(mass_median, digits = 2),
-    Q25 = round(mass_minq25, digits = 2),
-    Q75 = round(mass_maxq75, digits = 2)
+    median = round(mass_median, digits = 3),
+    Q25 = round(mass_minq25, digits = 3),
+    Q75 = round(mass_maxq75, digits = 3)
     ) |> 
   rename("Observed species" = observed_species, 
          n = n_species, 
@@ -533,7 +531,7 @@ flextable() |>
 
 ## Assessment of taxonomic correspondence between dietary prey and chemically analysed taxa
 
-To evaluate the taxonomic representativeness of the benthic organisms analysed for contaminants, prey taxa identified in the digestive tracts of age-0 common sole (Solea solea) were compared with those included in the chemical dataset. Taxonomic correspondence was assessed using the recorded taxon names. Prey were classified as directly matched when an identical taxonomic designation was present in both datasets, or as unmatched when no identical designation was available. Because digestion frequently prevented prey identification to species level, identical taxonomic designations were not necessarily equivalent to species-level matches. Conversely, the absence of a direct match did not necessarily indicate that the corresponding organisms were absent from the chemically analysed assemblage.
+To assess taxonomic correspondence, prey designations recorded in age-0 sole digestive tracts were compared with the names of benthic taxa measured chemically. A designation was classified as Direct only when the recorded name was identical across datasets; otherwise it was classified as No specific match. Direct therefore denotes identical labels rather than verified individual-, species- or tissue-level matching. Because some digested prey could be identified only to higher ranks, the absence of an identical label does not prove that the corresponding organism was absent from the chemically sampled assemblage.
 
 For each dietary taxon, numerical contribution was calculated as its abundance relative to the total number of prey individuals recorded in digestive tracts. Biomass contribution was estimated by multiplying prey abundance by the corresponding literature-derived median individual mass, including the reference siphonal mass correction for bivalves, and dividing by the summed estimated biomass across dietary taxa with available mass estimates. Numerical and biomass contributions were then aggregated by phylum and taxonomic correspondence category. Coverage was expressed both as a percentage of the total reconstructed diet and as a percentage of the numerical or biomass contribution within each phylum.
 
@@ -566,7 +564,7 @@ knitr::include_graphics(
   )
 ```
 
-## Sensitivity of BMF estimates to numerical versus biomass weighting.
+## Sensitivity of BMF estimates to numerical versus biomass weighting
 
 ```{r fig-diet-weighting-delta, fig.cap="Effect of numerical versus biomass weighting on BMF estimates. Relative differences between biomass-weighted and numerically weighted biomagnification factor (BMF) estimates for individual PCB congeners, HBCDD isomers, and PFAS compounds. Differences are expressed as percentages relative to numerically weighted BMFs, calculated as 100 × (BMF_biomass / BMF_numeric − 1). Positive values indicate higher BMFs under biomass weighting, whereas negative values indicate higher BMFs under numerical weighting. Results correspond to the gamma-MLE scenario for censored concentrations.", fig.show='hold'}
 knitr::include_graphics(
@@ -585,9 +583,10 @@ knitr::include_graphics(
 
 ## Censoring audit
 
-The censoring audit documented compound- and biological-group-specific censoring frequencies, limits of quantification, exclusion decisions and imputation outcomes. The 80% exclusion rule applied to PCB and PFAS compounds only; all three HBCDD isomers were retained as exploratory, biologically motivated exceptions, including those with 90–100% censored sole measurements. For retained compounds, gamma-based maximum-likelihood fitting was attempted separately for each compound and biological group when at least three observations, including two uncensored measurements, were available. Censored concentrations were imputed using their conditional expected values below the corresponding LOQs. When these data requirements were not met or model fitting failed, LOQ/2 substitution was applied as a fallback.
+The censoring audit reports group- and compound-level quantification frequencies, LOQs, exclusion decisions and imputation outcomes. The operational 80% screening rule was applied to PCB and PFAS compounds only; all three HBCDD isomers were retained as predefined exploratory exceptions, including isomers with 90–100% censored sole measurements. For the retained compounds, gamma maximum-likelihood fitting was attempted within each compound-by-biological-group stratum with at least three observations, including two quantified positive values. Censored measurements were replaced with the fitted conditional mean below the respective LOQ when fitting succeeded; otherwise, LOQ/2 was used as the documented fallback.
 
-Of the 480 retained compound-by-biological-group combinations, 79 contained at least one censored observation. Gamma-based MLE fitting was successful for 36 combinations, whereas 43 required LOQ/2 fallback (21 with fewer than three observations and 22 with fewer than two uncensored measurements). The complete group-specific censoring and imputation audit, including model fitting diagnostics and imputed values, is provided in Supplementary Dataset S1.
+Among 480 retained compound-by-biological-group combinations, 79 contained at least one censored observation. Gamma maximum-likelihood fits succeeded in 36 combinations, while 43 required LOQ/2 fallback (21 with fewer than three observations and 22 with fewer than two quantified values).
+
 
 ```{r tbl-censor-audit, tab.id="tab-censor-audit", tab.cap="Compound-level left-censoring summary for autumn age-0 soles and benthic prey, including the documented HBCDD exception to the 80% exclusion criterion."}
 source_table <- readr::read_csv("tables/Table_Sx_Censoring_summary.csv", show_col_types = FALSE)
@@ -664,7 +663,7 @@ knitr::include_graphics("figures/Fig.S_HBCDD_detection_rates.png")
 knitr::include_graphics("figures/Fig.S_HBCDD_BMF_analytical_bounds.png")
 ```
 
-Supplementary Fig. S\@ref(fig:fig-hbcdd-bounds) places each BMF range relative to unity. Because the analytical bounds for all three HBCDD isomers are much smaller than one, their horizontal segments are difficult to distinguish on that scale. Supplementary Fig. S\@ref(fig:fig-hbcdd-bounds-zoom) displays the **same calculations**, with separate horizontal scales for each isomer. The intervals are derived from the minimum sole concentration divided by the maximum reconstructed dietary concentration, and the maximum sole concentration divided by the minimum reconstructed dietary concentration. They describe analytical censoring only, not confidence intervals. The reference values and exact bounds are provided in Supplementary Table S\@ref(tab:tab-hbcdd-bounds).
+Supplementary Fig. \@ref(fig:fig-hbcdd-bounds) displays analytical lower and upper BMF bounds relative to unity. Because all values are much smaller than one, Supplementary Fig. \@ref(fig:fig-hbcdd-bounds-zoom) shows the same results using a separate horizontal scale for each isomer. The zoom improves within-isomer readability but does not permit direct comparison of segment lengths across panels. Numerical estimates are provided in Supplementary Table \@ref(tab:tab-hbcdd-bounds). These intervals capture analytical left-censoring under fixed dietary assumptions, not statistical uncertainty.
 
 ```{r fig-hbcdd-bounds-zoom, fig.cap="Zoomed representation of censoring-derived analytical BMF bounds for α-, β- and γ-HBCDD under equal, numerical and biomass-based dietary weighting. Points represent gamma-MLE estimates, including LOQ/2 fallback where model fitting was not feasible. Horizontal segments represent the range between the lower BMF bound (minimum predator concentration divided by maximum reconstructed dietary concentration) and the upper BMF bound (maximum predator concentration divided by minimum reconstructed dietary concentration). The horizontal scale differs among isomers to improve the visibility of these ranges; segment lengths should therefore not be compared visually across panels. The corresponding numerical values are reported in the HBCDD bounds table. Analytical bounds do not represent statistical confidence intervals.", echo=FALSE, out.width='100%'}
 knitr::include_graphics("figures/Fig.S_HBCDD_BMF_analytical_bounds_ZOOM.png")
@@ -675,7 +674,7 @@ knitr::include_graphics("figures/Fig.S_HBCDD_BMF_analytical_bounds_ZOOM.png")
 ```{r tbl-bmf-mass, tab.id="tab-bmf-mass", tab.cap="Sensitivity of biomass-weighted field-based normalised predator-to-diet concentration ratios to Q25, median and Q75 individual prey-mass estimates. Minimum and maximum BMF values were calculated across the three dietary reconstructions, without assuming a monotonic relationship between prey masses and BMFs. Multiplicative sensitivity ranges and changes in classification relative to unity are also reported. These values quantify deterministic sensitivity to alternative mass assumptions and should not be interpreted as confidence or credible intervals."}
 mass_table <- readr::read_csv("tables/Table_Sx_BMF_mass_quantiles.csv", show_col_types = FALSE)
 mass_table |>
-  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  mutate(across(where(is.numeric), ~ signif(.x, digits = 3))) |>
   flextable::flextable() |>
   flextable::theme_booktabs() |>
   flextable::set_table_properties(layout = "fixed") |> 
@@ -804,6 +803,16 @@ season_table |>
 ```
 
 
+## Sensitivity of dietary biomass composition to prey-mass assumptions
+
+To assess how uncertainty in reference individual prey masses affects reconstructed dietary composition, prey biomass contributions were recalculated using the Q25, median and Q75 mass estimates. The same mass scenario was applied simultaneously to all prey taxa. These deterministic scenarios illustrate how assumptions about individual prey masses modify the relative contributions of the major prey phyla, thereby affecting the dietary concentration denominator used to estimate BMFs.
+
+```{r fig-diet-mass-quantiles, fig.cap="Sensitivity of the estimated dietary biomass composition of age-0 common sole (Solea solea) to alternative individual prey-mass assumptions. Lines represent the relative biomass contributions of major prey phyla under Q25, median and Q75 reference mass scenarios. Each scenario applies the corresponding mass estimate simultaneously to all prey taxa. These scenarios represent deterministic sensitivity analyses rather than confidence intervals."}
+knitr::include_graphics(
+  "figures/Fig.S_diet_mass_quantiles.png"
+)
+```
+
 ## BMF sensitivity ranges arising from prey masses
 
 ```{r fig-bmf-mass-ranges, fig.cap="Sensitivity of biomass-weighted field-based normalised predator-to-diet concentration ratios (operational BMF estimates) to alternative individual prey-mass assumptions. Points represent BMF estimates obtained using median reference masses, whereas horizontal segments extend from the minimum to the maximum values obtained across the Q25, median and Q75 dietary reconstructions. These extrema do not necessarily correspond to the Q25 and Q75 mass scenarios, respectively. The dashed vertical line indicates a concentration ratio of one. The segments represent deterministic sensitivity ranges, not confidence or credible intervals."}
@@ -812,7 +821,7 @@ knitr::include_graphics("figures/Fig.S_mass_quantile_BMF_ranges.png")
 
 ## Threshold-sensitive compounds under prey-mass assumptions
 
-```{r fig-bmf-mass-crossings, fig.cap="Variation in biomass-weighted field-based normalised predator-to-diet concentration ratios across Q25, median and Q75 individual prey-mass scenarios for compounds whose estimated ratios cross unity. Each scenario applies the corresponding mass estimates simultaneously across prey taxa. The dashed horizontal line indicates a concentration ratio of one. These scenario-based differences do not represent statistical confidence or credible intervals.", eval=file.exists("figures/Fig.S_mass_quantile_threshold_sensitive.png")}
+```{r fig-bmf-mass-crossings, fig.cap="Variation in biomass-weighted field-based normalised predator-to-diet concentration ratios across Q25, median and Q75 individual prey-mass scenarios for compounds whose estimated ratios cross unity. Each scenario applies the corresponding mass estimates simultaneously across prey taxa. The dashed horizontal line indicates a concentration ratio of one. These scenario-based differences do not represent statistical confidence or credible intervals."}
 path <- "figures/Fig.S_mass_quantile_threshold_sensitive.png"
 knitr::include_graphics(path)
 ```

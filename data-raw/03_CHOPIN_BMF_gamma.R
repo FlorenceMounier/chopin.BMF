@@ -675,42 +675,7 @@ ggsave(file.path(FIGURE_DIR, "Fig.5_methodological_sensitivity_hierarchy.png"),
        p_hierarchy, width = 11, height = 5.5, dpi = 300)
 
 
-# ---- 8E. Family-level methodological hierarchy ----
-p_family <- family_sensitivity |>
-  select(family, median_S_diet, median_S_censor) |>
-  pivot_longer(-family, names_to = "Source", values_to = "Sensitivity") |>
-  mutate(Source = recode(Source,
-                         median_S_diet = "Diet weighting",
-                         median_S_censor = "Censoring treatment")) |>
-  ggplot(aes(x = family, y = Sensitivity, fill = Source)) +
-  geom_col(position = position_dodge(width = .7), width = .6) +
-  scale_fill_manual(values = c("Diet weighting" = "#275662",
-                               "Censoring treatment" = "#D95F02")) +
-  labs(x = "Contaminant family", y = "Median sensitivity (log2 fold range)",
-       fill = "Methodological factor") +
-  theme_bw() + theme(legend.position = "bottom")
-ggsave(file.path(FIGURE_DIR, "Fig.S4_methodological_sensitivity_hierarchy_family.png"),
-       p_family, width = 8, height = 5, dpi = 300)
-
-
-# ---- 8F. Bivalve siphon factor: BMF (%) relative to 3.75% ----
-p_siphon_delta <- bmf_siphon |>
-  filter(is.finite(delta_pct)) |>
-  ggplot(aes(x = 100 * factor_siphon, y = delta_pct,
-             group = compound_name)) +
-  geom_hline(yintercept = 0, linetype = 2, color = "grey50") +
-  geom_vline(xintercept = 100 * REFERENCE_SIPHON,
-             linetype = 3, color = "grey60") +
-  geom_line(alpha = .7) + geom_point(size = 1.5) +
-  facet_wrap(~ family, scales = "free_y") +
-  labs(x = "Assumed bivalve siphon mass (%)",
-       y = "Change in biomass-weighted BMF relative to 3.75% (%)") +
-  theme_bw()
-ggsave(file.path(FIGURE_DIR, "Fig.S2_siphon_sensitivity.png"),
-       p_siphon_delta, width = 11, height = 6, dpi = 300)
-
-
-# ---- 8G. Bivalve siphon factor: absolute BMFs ----
+# ---- 8E. Bivalve siphon factor: absolute BMFs ----
 # Labels for the three HBCDD isomers
 labels_hbcdd <- bmf_siphon |>
   filter(
@@ -825,7 +790,7 @@ ggsave(file.path(FIGURE_DIR, "Fig.S3_siphon_sensitivity_bmf.png"),
        p_siphon_bmf, width = 11, height = 6, dpi = 300)
 
 
-# ---- 8H. Sensitivity to numeric vs biomass diet weighting ----
+# ---- 8F. Sensitivity to numeric vs biomass diet weighting ----
 p_numeric_biomass <- sensitivity_numeric_biomass |>
   mutate(
     # Convert log2 sensitivity into multiplicative difference
@@ -889,9 +854,15 @@ ggsave(
   dpi = 300
 )
 
-cat("\n03 completed |", n_distinct(bmf_compare$compound_name),
-    "compounds;", sum(completeness$complete),
-    "have complete 12-scenario grids.\n")
+cat(
+  "\n03 completed |",
+  n_distinct(bmf_compare$compound_name),
+  "compounds;",
+  sum(completeness$complete_nonnegative),
+  "have complete nonnegative 12-scenario grids;",
+  sum(completeness$complete_positive),
+  "have complete strictly positive 12-scenario grids.\n"
+)
 cat("Reference factor check: maximum abs difference = ",
     max(siphon_check$abs_diff), "\n", sep = "")
 cat("Outputs: ", OUTPUT_DIR, " and ", FIGURE_DIR, "\n", sep = "")

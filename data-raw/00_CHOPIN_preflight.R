@@ -93,7 +93,7 @@ required_packages <- c(
   "flextable",
 
   # Package data creation
-  "usethis", "digest"
+  "usethis", "digest", "zip"
 )
 
 missing_packages <- required_packages[
@@ -129,6 +129,49 @@ for (nm in c("soles_contam", "benthos_contam", "soles_stomach",
     stop("Missing SOURCE dataset in chopin.data: ", nm)
   }
 }
+
+# ---- Verify pinned chopin.data commit ----
+
+remote <- read.dcf("DESCRIPTION", fields = "Remotes")[1, 1]
+
+expected_sha <- sub("^.*@", "", remote)
+installed_sha <- utils::packageDescription("chopin.data")$RemoteSha
+
+# Normalize SHA values (remove attributes and whitespace)
+normalize_sha <- function(x) {
+  tolower(trimws(unname(as.character(x))))
+}
+
+expected_sha <- normalize_sha(expected_sha)
+installed_sha <- normalize_sha(installed_sha)
+
+# Check that the installed SHA is available
+if (length(installed_sha) != 1L ||
+    is.na(installed_sha) ||
+    !nzchar(installed_sha)) {
+  stop(
+    "Cannot verify chopin.data RemoteSha; ",
+    "reinstall from the pinned Remotes entry."
+  )
+}
+
+# Check SHA format and equality
+if (length(expected_sha) != 1L ||
+    is.na(expected_sha) ||
+    !grepl("^[0-9a-f]{40}$", expected_sha)) {
+  stop("Invalid chopin.data SHA in DESCRIPTION.")
+}
+
+if (installed_sha != expected_sha) {
+  stop(
+    "chopin.data SHA mismatch: expected ", expected_sha,
+    "; installed ", installed_sha
+  )
+}
+
+message("chopin.data SHA verified: ", installed_sha)
+
+
 e <- new.env(parent = emptyenv())
 utils::data("soles_contam", package = "chopin.data", envir = e)
 sole_seasons <- e$soles_contam |>

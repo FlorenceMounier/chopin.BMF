@@ -76,7 +76,7 @@ install.packages(c(
   "tidyverse", "readxl", "janitor", "usethis", "digest",
   "ggrepel", "scales", "tidytext", "lubridate",
   "flextable", "officer", "officedown", "knitr", "rmarkdown",
-  "writexl", "pak"
+  "writexl", "zip", "pak"
 ))
 
 # Install Btrait from its appropriate source if not already installed.

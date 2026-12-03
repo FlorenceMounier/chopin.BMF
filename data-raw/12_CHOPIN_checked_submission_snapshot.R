@@ -286,15 +286,19 @@ if (dir.exists(OUT)) {
 # Paths are relative to the project root.
 
 essential_paths <- c(
-  "DESCRIPTION",
-  "README.md",
-  "manuscript/Article.Rmd",
-  "manuscript/Article_SI.Rmd",
-  "manuscript/references.bib",
-  "manuscript/template.docx",
-  "manuscript/template_SI.docx",
+  "DESCRIPTION", "NAMESPACE", "LICENSE", "LICENSE.md",
+  "README.md", "README.Rmd", ".Rbuildignore",
+  "manuscript/Article.Rmd", "manuscript/Article_SI.Rmd",
+  "manuscript/Article.docx", "manuscript/Article_SI.docx",
+  "manuscript/SI_crossrefs.R", "manuscript/references.bib",
+  "manuscript/aquatic-living-resources.csl",
+  "manuscript/author-info-blocks.lua",
+  "manuscript/scholarly-metadata.lua",
+  "manuscript/template.docx", "manuscript/template_SI.docx",
+  "data-raw/source_checksums.csv",
   "inst/extdata/Gogina_data-2021-0002-01.xlsx"
 )
+
 
 # Verify that every essential file is available.
 #
@@ -324,6 +328,8 @@ if (length(missing_essential) > 0L) {
 
 paths <- unique(c(
   essential_paths,
+  list.files("R", recursive = TRUE, full.names = TRUE),
+  list.files("man", recursive = TRUE, full.names = TRUE),
 
   list.files(
     "data-raw",
@@ -510,17 +516,14 @@ message(
 # STEP 12 - Create a ZIP archive of the validated snapshot
 # =============================================================================
 
+if (!requireNamespace("zip", quietly = TRUE)) {
+  stop("Package 'zip' is required for the submission snapshot.")
+}
 zip_file <- paste0(OUT, ".zip")
-
 zip::zipr(
   zipfile = zip_file,
-  files = list.files(
-    OUT,
-    recursive = TRUE,
-    full.names = TRUE,
-    all.files = TRUE,
-    no.. = TRUE
-  ),
+  files = list.files(OUT, recursive = TRUE, full.names = TRUE,
+                     all.files = TRUE, no.. = TRUE),
   root = OUT
 )
 
