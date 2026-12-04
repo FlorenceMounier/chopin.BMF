@@ -161,6 +161,99 @@ writeLines(
 devtools::document()
 ```
 
+# Documentation check
+
+```{r}
+files <- list.files(
+  "data", "\\.rda$", full.names = TRUE
+)
+
+documentation_check <- map_dfr(files, function(f) {
+
+  id <- tools::file_path_sans_ext(basename(f))
+
+  e <- new.env()
+  loaded <- load(f, envir = e)
+  obj <- e[[id]]
+
+  rd <- readLines(
+    file.path("man", paste0(id, ".Rd")),
+    warn = FALSE
+  )
+
+  # ---- Documented dimensions ----
+
+  fmt <- grep(
+    "A data frame with [0-9]+ rows? and [0-9]+ columns",
+    rd, value = TRUE
+  )
+
+  dims <- if (length(fmt) == 1L) {
+    as.integer(
+      sub(
+        ".*with ([0-9]+) rows? and ([0-9]+) columns.*",
+        "\\1 \\2", fmt
+      ) |>
+        strsplit(" ") |>
+        unlist()
+    )
+  } else {
+    c(NA_integer_, NA_integer_)
+  }
+
+  # ---- Documented columns ----
+
+  cols <- stringr::str_match_all(
+    paste(rd, collapse = "\n"),
+    r"(\\item\s*\{\s*\\code\s*\{([^}]+)\})"
+  )[[1]][, 2]
+
+  cols <- gsub("\\%", "%", cols, fixed = TRUE)
+  cols <- trimws(cols)
+
+  # ---- Compare data and documentation ----
+
+  tibble(
+    dataset = id,
+    rows_actual = nrow(obj),
+    rows_documented = dims[1],
+    cols_actual = ncol(obj),
+    cols_documented = dims[2],
+    missing_in_doc = paste(
+      setdiff(names(obj), cols),
+      collapse = ", "
+    ),
+    obsolete_in_doc = paste(
+      setdiff(cols, names(obj)),
+      collapse = ", "
+    ),
+    object_name_ok = identical(loaded, id),
+    dimensions_ok = identical(
+      as.integer(dim(obj)), dims
+    ),
+    columns_ok = setequal(names(obj), cols)
+  )
+}) |>
+  mutate(
+    status = if_else(
+      object_name_ok & dimensions_ok & columns_ok,
+      "OK",
+      "CHECK"
+    )
+  )
+
+# ---- Overall results ----
+
+documentation_check |>
+  count(status)
+
+# ---- Remaining discrepancies ----
+
+documentation_check |>
+  filter(status != "OK") |>
+  print(n = Inf, width = Inf)
+```
+
 # Update Git version
 
 - README l. 81 pak::pak() + knit()
