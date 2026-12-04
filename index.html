@@ -89,6 +89,7 @@ Architecture of the chopin.BMF package
 </figcaption></figure><p><em>Figure 2. Architecture of the chopin.BMF package, from version-controlled inputs to analytical outputs, scientific reporting, and reproducible archiving.</em></p>
 <p>The complete source repository provides the code, derived datasets, methodological sensitivity analyses, provenance records, and manuscript source files required to reproduce the CHOPIN analyses.</p>
 <p>The package can therefore be used both to explore the documented analytical datasets and to rebuild the complete scientific workflow from the original source observations.</p>
+<p>N.B. Both conceptual diagrams are generated programmatically using R. The source script (dev/01_CHOPIN_conceptual_diagrams.R) is provided to support reproducibility, modification, and reuse of the illustrations. The diagrams are conceptual representations of the analytical framework and do not display measured data.</p>
 </div>
 </div>
 <div class="section level2">
@@ -201,6 +202,10 @@ Architecture of the chopin.BMF package
 <tr>
 <td align="left"><code>dev/0-dev_history.Rmd</code></td>
 <td align="left">Internal package maintenance, validation and release procedures.</td>
+</tr>
+<tr>
+<td align="left"><code>dev/01_CHOPIN_conceptual_diagrams.R</code></td>
+<td align="left">Generates the scientific and package architecture diagrams in PNG, SVG, and PDF formats.</td>
 </tr>
 </tbody>
 </table>

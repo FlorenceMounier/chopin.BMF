@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="970" viewBox="0 0 1600 970" font-family="Arial, Liberation Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#173646"/></marker></defs>
+<rect x="0" y="0" width="1600" height="970" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="33" width="8" height="66" rx="4" fill="#126D75" stroke="none" stroke-width="1.5"/>
+<text x="70" y="62" font-size="39" fill="#173646" font-weight="700" text-anchor="start">chopin.BMF / Package architecture</text>
+<text x="70" y="96" font-size="23" fill="#4B626E" font-weight="400" text-anchor="start">From version-controlled source observations to documented analyses and scientific archiving</text>
+<rect x="48" y="117" width="1504" height="54" rx="10" fill="#E8F0F3" stroke="none" stroke-width="1.5"/>
+<text x="800" y="151" font-size="23" fill="#173646" font-weight="700" text-anchor="middle">00_RUN_ALL_FROM_SCRATCH.R  •  Central configuration and sequential analytical rebuild</text>
+<rect x="48" y="198" width="320" height="560" rx="14" fill="#EEF5FA" stroke="#CBD7DD" stroke-width="1.5"/>
+<rect x="48" y="198" width="320" height="54" rx="12" fill="#286487" stroke="none" stroke-width="1.5"/>
+<text x="64" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">01  Inputs</text>
+<rect x="400" y="198" width="464" height="560" rx="14" fill="#EEF7F6" stroke="#CBD7DD" stroke-width="1.5"/>
+<rect x="400" y="198" width="464" height="54" rx="12" fill="#126D75" stroke="none" stroke-width="1.5"/>
+<text x="416" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">02  Analytical pipeline</text>
+<rect x="896" y="198" width="320" height="560" rx="14" fill="#F1EFF7" stroke="#CBD7DD" stroke-width="1.5"/>
+<rect x="896" y="198" width="320" height="54" rx="12" fill="#67578D" stroke="none" stroke-width="1.5"/>
+<text x="912" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">03  Outputs</text>
+<rect x="1248" y="198" width="304" height="560" rx="14" fill="#FFF5E9" stroke="#CBD7DD" stroke-width="1.5"/>
+<rect x="1248" y="198" width="304" height="54" rx="12" fill="#9C5C20" stroke="none" stroke-width="1.5"/>
+<text x="1264" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">04  Reporting</text>
+<path d="M 371 470 H 394" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 867 470 H 890" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 1219 470 H 1242" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="62" y="270" width="292" height="116" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="76" y="298" font-size="22" fill="#286487" font-weight="700" text-anchor="start">chopin.data</text>
+<text x="76" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Chemistry, stomach contents</text>
+<text x="76" y="349" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">and sample metadata</text>
+<rect x="62" y="400" width="292" height="116" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="76" y="428" font-size="22" fill="#286487" font-weight="700" text-anchor="start">Prey-mass references</text>
+<text x="76" y="454" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Btrait (pinned commit)</text>
+<text x="76" y="479" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Gogina workbook (SHA-256)</text>
+<rect x="62" y="530" width="292" height="104" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="76" y="558" font-size="22" fill="#286487" font-weight="700" text-anchor="start">Configuration</text>
+<text x="76" y="584" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Pinned dependencies</text>
+<text x="76" y="609" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Analysis settings</text>
+<rect x="414" y="270" width="436" height="86" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="428" y="298" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">00  Preflight</text>
+<text x="428" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Environment, inputs and dependency checks</text>
+<rect x="414" y="366" width="436" height="132" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="428" y="394" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">01–03  Main analyses</text>
+<text x="428" y="420" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Contaminant processing and censoring</text>
+<text x="428" y="445" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Diet reconstruction</text>
+<text x="428" y="470" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Operational BMF estimation</text>
+<rect x="414" y="508" width="436" height="142" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="428" y="536" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">03b–09  Supporting analyses</text>
+<text x="428" y="562" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Zero-safe and distribution comparisons</text>
+<text x="428" y="587" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Sample inventory, prey-mass quantiles</text>
+<text x="428" y="612" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Prey exclusion, season and HBCDD bounds</text>
+<rect x="414" y="660" width="436" height="84" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="428" y="688" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">10–11  Provenance</text>
+<text x="428" y="714" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Post-run checks and reproducibility manifest</text>
+<rect x="910" y="270" width="292" height="102" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="924" y="298" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">data/</text>
+<text x="924" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Documented R datasets</text>
+<rect x="910" y="384" width="292" height="103" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="924" y="412" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">results/</text>
+<text x="924" y="438" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Analyses, audits and</text>
+<text x="924" y="463" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">sensitivity results</text>
+<rect x="910" y="499" width="292" height="103" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="924" y="527" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">manuscript/</text>
+<text x="924" y="553" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Generated figures</text>
+<text x="924" y="578" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">and tables</text>
+<rect x="910" y="614" width="292" height="130" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="924" y="642" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">results/provenance/</text>
+<text x="924" y="668" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Source fingerprints</text>
+<text x="924" y="693" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Dependency and R versions</text>
+<text x="924" y="718" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Git state at generation</text>
+<rect x="1262" y="270" width="276" height="95" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="1276" y="298" font-size="22" fill="#9C5C20" font-weight="700" text-anchor="start">Supplementary material</text>
+<text x="1276" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Article_SI.Rmd</text>
+<path d="M 1400 365 V 378" fill="none" stroke="#9C5C20" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1262" y="386" width="276" height="95" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="1276" y="414" font-size="22" fill="#9C5C20" font-weight="700" text-anchor="start">Main manuscript</text>
+<text x="1276" y="440" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Article.Rmd</text>
+<rect x="1262" y="494" width="276" height="95" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="1276" y="522" font-size="22" fill="#9C5C20" font-weight="700" text-anchor="start">README</text>
+<text x="1276" y="548" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Documentation and guide</text>
+<rect x="1262" y="602" width="276" height="142" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
+<text x="1276" y="630" font-size="22" fill="#9C5C20" font-weight="700" text-anchor="start">GitHub + Zenodo</text>
+<text x="1276" y="656" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Tagged source archive</text>
+<text x="1276" y="681" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Version-specific DOI</text>
+<text x="1276" y="706" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">(when deposited)</text>
+<rect x="48" y="785" width="1504" height="125" rx="14" fill="#E9F1F3" stroke="#C4D5DC" stroke-width="1.5"/>
+<text x="72" y="821" font-size="26" fill="#173646" font-weight="700" text-anchor="start">Reproducibility and validation</text>
+<text x="72" y="858" font-size="21" fill="#126D75" font-weight="700" text-anchor="start">Pinned inputs</text>
+<text x="72" y="887" font-size="17" fill="#4B626E" font-weight="400" text-anchor="start">Git commits and workbook checksum</text>
+<text x="452" y="858" font-size="21" fill="#126D75" font-weight="700" text-anchor="start">Scripted rebuild</text>
+<text x="452" y="887" font-size="17" fill="#4B626E" font-weight="400" text-anchor="start">Preflight and post-run checks</text>
+<text x="832" y="858" font-size="21" fill="#126D75" font-weight="700" text-anchor="start">Package checks</text>
+<text x="832" y="887" font-size="17" fill="#4B626E" font-weight="400" text-anchor="start">R CMD check and GitHub Actions</text>
+<text x="1212" y="858" font-size="21" fill="#126D75" font-weight="700" text-anchor="start">Versioned release</text>
+<text x="1212" y="887" font-size="17" fill="#4B626E" font-weight="400" text-anchor="start">Tagged source and DOI</text>
+<text x="48" y="947" font-size="17" fill="#4B626E" font-weight="400" text-anchor="start">Documentation diagram — release and archive identifiers are assigned when a version is formally deposited.</text>
+</svg>

@@ -104,6 +104,12 @@ The package can therefore be used both to explore the documented
 analytical datasets and to rebuild the complete scientific workflow from
 the original source observations.
 
+N.B. Both conceptual diagrams are generated programmatically using R.
+The source script (dev/01_CHOPIN_conceptual_diagrams.R) is provided to
+support reproducibility, modification, and reuse of the illustrations.
+The diagrams are conceptual representations of the analytical framework
+and do not display measured data.
+
 ## Repository contents
 
 | Path | Purpose |
@@ -131,6 +137,7 @@ the original source observations.
 | `manuscript/SI_crossrefs.R` | Generates supplementary table and figure references used in the main manuscript. |
 | `man/figures/` | Scientific and architectural diagrams used in the README. |
 | `dev/0-dev_history.Rmd` | Internal package maintenance, validation and release procedures. |
+| `dev/01_CHOPIN_conceptual_diagrams.R` | Generates the scientific and package architecture diagrams in PNG, SVG, and PDF formats. |
 
 The source scripts in `data-raw/` are needed to reproduce the study;
 they are **not** included in a standard built-package installation
