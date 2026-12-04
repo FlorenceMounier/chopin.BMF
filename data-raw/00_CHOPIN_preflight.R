@@ -93,7 +93,7 @@ required_packages <- c(
   "flextable",
 
   # Package data creation
-  "usethis", "digest", "zip"
+  "usethis", "digest"
 )
 
 missing_packages <- required_packages[

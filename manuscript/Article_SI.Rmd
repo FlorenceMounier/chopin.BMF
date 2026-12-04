@@ -30,12 +30,12 @@ output:
       tab.lp: "tab:"
       caption:
         style: "Supplementary Table Caption"
-        pre: "Supplementary Table"
-        sep: ": "
+        pre: "Supplementary Table S"
+        sep: ":"
     plots:
       caption:
         style: "Supplementary Figure caption"
-        pre: "Supplementary Figure"
+        pre: "Supplementary Figure S"
         sep: ": "
     pandoc_args:
       - '--lua-filter=scholarly-metadata.lua'
@@ -70,6 +70,24 @@ library(chopin.BMF)
 library(officer)
 library(tidyverse)
 library(flextable)
+
+# Custom supplementary table captions without extra spaces
+
+si_table_caption <- function(ft) {
+
+  flextable::set_caption(
+    ft,
+    caption = knitr::opts_current$get("tab.cap"),
+    style = "Supplementary Table Caption",
+    autonum = officer::run_autonum(
+      seq_id = "tab",
+      pre_label = "Supplementary Table S",
+      post_label = ": ",
+      bkm = knitr::opts_current$get("tab.id"),
+      bkm_all = FALSE
+    )
+  )
+}
 ```
 
 ##### Supplementary materials
@@ -309,7 +327,8 @@ ft_contaminants <- contaminants_info |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
   flextable::paginate(init = FALSE, hdr_ftr = TRUE)
 
-ft_contaminants
+ft_contaminants |>
+  si_table_caption()
 ```
 
 
@@ -320,7 +339,7 @@ ft_contaminants
 
 The source inventory includes autumn age-0 sole chemical pools and autumn digestive-tract observations, whereas benthic chemical pools were collected during spring and autumn campaigns. Both prey-chemistry seasons were retained in the reference analyses to improve the number of analytical pools and the chemical representation of benthic taxa; this decision does not establish temporal matching with the autumn sole samples.
 
-The sampling inventory is summarised in Supplementary Table \@ref(tab:tab-sampling-inventory) by analysis type and season, including the availability of collection dates and analytical-family coverage. Exact dates were available for the source sole and stomach datasets, but not for individual benthic chemical records; therefore, no inference about direct temporal matching between predator and prey pools is possible.
+The sampling inventory is summarised in Supplementary Table S\@ref(tab:tab-sampling-inventory) by analysis type and season, including the availability of collection dates and analytical-family coverage. Exact dates were available for the source sole and stomach datasets, but not for individual benthic chemical records; therefore, no inference about direct temporal matching between predator and prey pools is possible.
 
 ```{r tbl-sampling-inventory, tab.id="tab-sampling-inventory", tab.cap="Summary of source sample identifiers used for dietary reconstruction and contaminant analyses, grouped by analysis type and sampling season. Date availability indicates the number of identifiers with a recorded sampling date. Chemical-family counts indicate sample identifiers with that family listed in the analytical inventory; families may overlap and these counts do not represent quantification frequencies.", echo=FALSE}
 
@@ -399,7 +418,8 @@ flextable(inventory_summary) |>
   padding(padding = 2, part = "all") |>
   bold(part = "header") |>
   align(j = "Sample IDs (n)", align = "center", part = "all") |>
-  valign(valign = "center", part = "all")
+  valign(valign = "center", part = "all") |>
+  si_table_caption()
 ```
 
 *Note.* Counts are numbers of distinct source sample identifiers, not necessarily independent biological replicates. Sole chemical samples are pooled samples, whereas stomach-content identifiers refer to the diet observations. Some benthic chemistry identifiers correspond to composite pools. All 50 benthic chemistry identifiers lack exact dates in the supplied inventory. Site or sector information is not provided in this CSV and therefore cannot be summarised without an additional source.
@@ -450,7 +470,8 @@ ft <- flextable(benthos_species) |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
   flextable::paginate(init = FALSE, hdr_ftr = TRUE)
 
-ft
+ft |>
+  si_table_caption()
 ```
 
 ## Soles G0 pools biometrics statistics
@@ -466,7 +487,8 @@ soles_G0_pools_biometrics |>
     ) |> 
 flextable() |>
   flextable::set_table_properties(layout = "fixed") |>  
-  bold(part = "header")
+  bold(part = "header") |>
+  si_table_caption()
 ```
 
 ## Contaminant concentrations in juvenile sole and benthic prey
@@ -485,12 +507,12 @@ knitr::include_graphics(
   )
 ```
 
-HBCDD censoring treatments and analytical bounds are presented in Supplementary Table \@ref(tab:tab-hbcdd-bounds).
+HBCDD censoring treatments and analytical bounds are presented in Supplementary Table S\@ref(tab:tab-hbcdd-bounds).
 
 <!---BLOCK_LANDSCAPE_START--->
 ## Best available taxonomic matching of prey in stomach content
 
-```{r tbl-prey-masses, tab.id="tab-prey-masses", tab.cap="Taxonomic matching, data sources, and estimated individual ash-free dry weight (AFDW) of prey taxa identified in juvenile common sole (Solea solea) digestive tracts. Individual prey masses (mg ind⁻¹) were estimated using the {Btrait} package (v1.0.1) and Gogina et al. (2022). The number of reference taxa used for mass estimation is indicated by n. Match quality describes the level of supporting evidence for each estimate, while shared rank indicates the lowest taxonomic rank shared between the observed prey taxon and the reference taxa. Median, Q25 and Q75 refer to source-derived mass summaries propagated as deterministic alternative assumptions; they are not uncertainty intervals for prey actually ingested by the sampled soles.", fig.show='hold'}
+```{r tbl-prey-masses, tab.id="tab-prey-masses", tab.cap="Taxonomic matching, data sources, and estimated individual ash-free dry weight (AFDW) of prey taxa identified in juvenile common sole (Solea solea) digestive tracts.Reference individual prey masses were derived from the {Btrait} package (v1.0.1) and the dataset described by Gogina et al. (2022). The number of reference taxa used for mass estimation is indicated by n. Match quality describes the level of supporting evidence for each estimate, while shared rank indicates the lowest taxonomic rank shared between the observed prey taxon and the reference taxa. Median, Q25 and Q75 refer to source-derived mass summaries propagated as deterministic alternative assumptions; they are not uncertainty intervals for prey actually ingested by the sampled soles.", fig.show='hold'}
 mass_stats_matches |> 
   mutate(
     median = round(mass_median, digits = 3),
@@ -524,7 +546,8 @@ flextable() |>
   padding(padding = 2, part = "all") |>
   bold(part = "header") |>
   italic(j = "Observed species", part = "body") |>
-  paginate(init = FALSE, hdr_ftr = TRUE)
+  paginate(init = FALSE, hdr_ftr = TRUE) |>
+  si_table_caption()
 
 ```
 <!---BLOCK_LANDSCAPE_STOP--->
@@ -545,7 +568,8 @@ flextable() |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
   flextable::fontsize(size = 8, part = "all") |>
   flextable::padding(padding = 2, part = "all") |>
-  flextable::paginate(init = FALSE, hdr_ftr = TRUE)
+  flextable::paginate(init = FALSE, hdr_ftr = TRUE) |>
+  si_table_caption()
 ```
 
 
@@ -585,7 +609,7 @@ knitr::include_graphics(
 
 The censoring audit reports group- and compound-level quantification frequencies, LOQs, exclusion decisions and imputation outcomes. The operational 80% screening rule was applied to PCB and PFAS compounds only; all three HBCDD isomers were retained as predefined exploratory exceptions, including isomers with 90–100% censored sole measurements. For the retained compounds, gamma maximum-likelihood fitting was attempted within each compound-by-biological-group stratum with at least three observations, including two quantified positive values. Censored measurements were replaced with the fitted conditional mean below the respective LOQ when fitting succeeded; otherwise, LOQ/2 was used as the documented fallback.
 
-Among 480 retained compound-by-biological-group combinations, 79 contained at least one censored observation. Gamma maximum-likelihood fits succeeded in 36 combinations, while 43 required LOQ/2 fallback (21 with fewer than three observations and 22 with fewer than two quantified values).
+The gamma audit covered 480 compound-by-biological-group combinations, of which 79 contained censored measurements. Gamma-MLE fits were obtained for 36 such groups; 43 used LOQ/2 fallback (21 with fewer than three observations and 22 with fewer than two quantified values).
 
 
 ```{r tbl-censor-audit, tab.id="tab-censor-audit", tab.cap="Compound-level left-censoring summary for autumn age-0 soles and benthic prey, including the documented HBCDD exception to the 80% exclusion criterion."}
@@ -596,7 +620,8 @@ flextable::flextable(source_table) |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
     fontsize(size = 8, part = "all") |>
   padding(padding = 2, part = "all") |>
-  flextable::paginate(init = FALSE, hdr_ftr = TRUE)
+  flextable::paginate(init = FALSE, hdr_ftr = TRUE) |>
+  si_table_caption()
 ```
 
 ## Sensitivity eligibility
@@ -618,7 +643,8 @@ sensitivity_family_eligibility |>
   ) |>
   flextable() |>
   theme_booktabs() |>
-  flextable::set_table_properties(layout = "fixed")
+  flextable::set_table_properties(layout = "fixed") |>
+  si_table_caption()
 ```
 
 
@@ -647,7 +673,8 @@ hbcdd_table |>
   autofit() |>
   fit_columns(max_width = 8.8) |>
   theme_booktabs() |>
-  fontsize(size = 7.5, part = "all")
+  fontsize(size = 7.5, part = "all") |>
+  si_table_caption()
 ```
 <!---BLOCK_LANDSCAPE_STOP--->
 
@@ -663,7 +690,7 @@ knitr::include_graphics("figures/Fig.S_HBCDD_detection_rates.png")
 knitr::include_graphics("figures/Fig.S_HBCDD_BMF_analytical_bounds.png")
 ```
 
-Supplementary Fig. \@ref(fig:fig-hbcdd-bounds) displays analytical lower and upper BMF bounds relative to unity. Because all values are much smaller than one, Supplementary Fig. \@ref(fig:fig-hbcdd-bounds-zoom) shows the same results using a separate horizontal scale for each isomer. The zoom improves within-isomer readability but does not permit direct comparison of segment lengths across panels. Numerical estimates are provided in Supplementary Table \@ref(tab:tab-hbcdd-bounds). These intervals capture analytical left-censoring under fixed dietary assumptions, not statistical uncertainty.
+Supplementary Fig. S\@ref(fig:fig-hbcdd-bounds) displays analytical lower and upper BMF bounds relative to unity. Because all values are much smaller than one, Supplementary Fig. S\@ref(fig:fig-hbcdd-bounds-zoom) shows the same results using a separate horizontal scale for each isomer. The zoom improves within-isomer readability but does not permit direct comparison of segment lengths across panels. Numerical estimates are provided in Supplementary Table S\@ref(tab:tab-hbcdd-bounds). These intervals capture analytical left-censoring under fixed dietary assumptions, not statistical uncertainty.
 
 ```{r fig-hbcdd-bounds-zoom, fig.cap="Zoomed representation of censoring-derived analytical BMF bounds for α-, β- and γ-HBCDD under equal, numerical and biomass-based dietary weighting. Points represent gamma-MLE estimates, including LOQ/2 fallback where model fitting was not feasible. Horizontal segments represent the range between the lower BMF bound (minimum predator concentration divided by maximum reconstructed dietary concentration) and the upper BMF bound (maximum predator concentration divided by minimum reconstructed dietary concentration). The horizontal scale differs among isomers to improve the visibility of these ranges; segment lengths should therefore not be compared visually across panels. The corresponding numerical values are reported in the HBCDD bounds table. Analytical bounds do not represent statistical confidence intervals.", echo=FALSE, out.width='100%'}
 knitr::include_graphics("figures/Fig.S_HBCDD_BMF_analytical_bounds_ZOOM.png")
@@ -681,7 +708,8 @@ mass_table |>
   flextable::set_table_properties(opts_word = list(split = TRUE, repeat_headers = TRUE)) |>
   flextable::fontsize(size = 8, part = "all") |>
   flextable::padding(padding = 2, part = "all") |>
-  flextable::paginate(init = FALSE, hdr_ftr = TRUE)
+  flextable::paginate(init = FALSE, hdr_ftr = TRUE) |>
+  si_table_caption()
 ```
 
 ## Leave-one-chemically-analysed-prey-species-out sensitivity
@@ -701,7 +729,8 @@ loo_family |>
   ) |>
   flextable::flextable() |>
   flextable::theme_booktabs() |>
-  flextable::set_table_properties(layout = "fixed")
+  flextable::set_table_properties(layout = "fixed") |>
+  si_table_caption()
 ```
 
 ```{r fig-loo-species, fig.cap="Influence of individual chemically characterised benthic prey species on biomass-weighted field-based normalised predator-to-diet concentration ratios. Bars indicate the number of compound-by-species deletion tests that changed the classification relative to a concentration ratio of one. This leave-one-out analysis addresses the influence of measured prey chemistry, not uncertainty in the identity of prey consumed.", out.width="95%"}
@@ -724,7 +753,8 @@ loo_phylum |>
   flextable::theme_booktabs() |>
   flextable::fontsize(size = 8, part = "all") |>
   flextable::padding(padding = 2, part = "all") |>
-  flextable::set_table_properties(layout = "fixed")
+  flextable::set_table_properties(layout = "fixed") |>
+  si_table_caption()
 ```
 
 Full compound-level and prey-species summaries are available in `Table_Sx_LOO_by_compound.csv` and `Table_Sx_LOO_species_influence.csv`, respectively, in the supplementary data package.
@@ -799,7 +829,8 @@ season_table |>
     j = c("Compounds", "Class changes", "Phyla"),
     align = "center",
     part = "all"
-  )
+  ) |>
+  si_table_caption()
 ```
 
 

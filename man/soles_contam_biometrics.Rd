@@ -9,7 +9,7 @@ A data frame with 1 rows and 6 columns.
 \describe{
 \item{\code{median_length}}{Median total length across autumn age-zero sole samples (cm).}
 \item{\code{min_length_68}}{Minimum over pools of length_TL_cm - length_TL_cm_sd (cm); descriptive source-value envelope, not a CI.}
-\item{\code{max_length_68}}{Maximum over pools of length_TL_cm - length_TL_cm_sd (cm).}
+\item{\code{max_length_68}}{Maximum over pools of length_TL_cm + length_TL_cm_sd (cm).}
 \item{\code{median_ww}}{Median total wet mass across autumn age-zero sole pools (g wet weight).}
 \item{\code{min_ww_68}}{Minimum over pools of mass_tot_gww - mass_tot_gww_sd (g wet weight).}
 \item{\code{max_ww_68}}{Maximum over pools of mass_tot_gww + mass_tot_gww_sd (g wet weight).}

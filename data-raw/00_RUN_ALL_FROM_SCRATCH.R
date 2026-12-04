@@ -20,7 +20,7 @@ steps <- c(
   "08_CHOPIN_prey_season_sensitivity.R",
   "09_CHOPIN_HBCDD_isomer_bounds.R"
 )
-run_all <- function(include_snapshot = FALSE) {
+run_all <- function() {
   for (step in steps) {
     path <- file.path("data-raw", step)
     if (!file.exists(path)) stop("Missing pipeline script: ", path)
@@ -43,3 +43,6 @@ run_all <- function(include_snapshot = FALSE) {
     echo = FALSE
   )
   message("<<< Reproducibility manifest generated")
+}
+
+run_all()
