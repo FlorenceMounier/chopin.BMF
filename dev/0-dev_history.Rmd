@@ -254,10 +254,32 @@ documentation_check |>
   print(n = Inf, width = Inf)
 ```
 
-# Update Git version
+# Update package after modifications + git commit
 
-- README l. 81 pak::pak() + knit()
-- 
+```{r}
+# Rebuild
+source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
+
+# Document, check, install
+devtools::document()
+devtools::check(document = FALSE)
+devtools::install(
+  upgrade = FALSE,
+  dependencies = FALSE,
+  build_vignettes = FALSE
+)
+
+# Compilation of Article_SI.Rmd then Article.Rmd
+
+# Push modifications to Git
+# git status
+# git add -A
+# git commit -m "Description des modifications"
+# git push
+# git status
+# git rev-parse HEAD
+```
+
 
 # Share the package
 
