@@ -36,7 +36,7 @@ loaded via a namespace (and not attached):
 [61] janeaustenr_1.0.0       generics_0.1.4          xopen_1.0.1             vroom_1.7.1             rprojroot_2.1.1        
 [66] hms_1.1.4               commonmark_2.0.0        glue_1.8.1              gdtools_0.5.1           tools_4.6.1            
 [71] data.table_1.18.6.1     tokenizers_0.3.0        fs_2.1.0                officedown_0.4.1        grid_4.6.1             
-[76] devtools_2.5.2          cli_3.6.6               textshaping_1.0.5       rvg_0.4.2               rcmdcheck_1.4.0        
-[81] fontBitstreamVera_0.1.1 gtable_0.3.6            digest_0.6.39           fontquiver_0.2.1        farver_2.1.2           
-[86] memoise_2.0.1           htmltools_0.5.9         lifecycle_1.0.5         here_1.0.2              fontLiberation_0.1.0   
-[91] openssl_2.4.2           bit64_4.8.6            
+[76] devtools_2.5.2          cli_3.6.6               textshaping_1.0.5       rvg_0.4.2               rsvg_2.7.0             
+[81] rcmdcheck_1.4.0         fontBitstreamVera_0.1.1 gtable_0.3.6            digest_0.6.39           fontquiver_0.2.1       
+[86] farver_2.1.2            memoise_2.0.1           htmltools_0.5.9         lifecycle_1.0.5         here_1.0.2             
+[91] fontLiberation_0.1.0    openssl_2.4.2           bit64_4.8.6            
