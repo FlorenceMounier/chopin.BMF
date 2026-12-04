@@ -10,26 +10,111 @@
 
 ## Overview
 
-`chopin.BMF` is a reproducible R research package for assessing
-**field-based predator-to-diet contaminant concentration ratios**
-(operational biomagnification factors, BMFs) in juvenile common sole
-(*Solea solea*) and benthic prey from the Seine estuary, France.
+`chopin.BMF` is a reproducible R research package developed within the
+CHOPIN study to assess **field-based predator-to-diet contaminant
+concentration ratios** (operational biomagnification factors, BMFs) in
+juvenile common sole (*Solea solea*) and benthic prey from the Seine
+estuary, France.
 
-The analysis covers polychlorinated biphenyls (PCBs),
-hexabromocyclododecane (HBCDD) isomers, and per- and polyfluoroalkyl
-substances (PFAS). It combines juvenile sole chemistry, benthic prey
-chemistry, stomach-content information, and literature-derived
-individual prey masses to reconstruct diet-based concentration
-denominators and investigate methodological sensitivity.
+The analysis focuses on three families of organic contaminants:
+
+- Polychlorinated biphenyls (PCBs);
+- Hexabromocyclododecane (HBCDD) isomers;
+- Per- and polyfluoroalkyl substances (PFAS).
+
+The package integrates contaminant concentrations in juvenile sole and
+benthic macrofauna, stomach-content observations, and literature-derived
+individual prey masses to reconstruct diet-weighted concentration
+denominators, estimate BMFs, and assess their methodological
+sensitivity.
+
+### Scientific framework
+
+The scientific framework combines chemical, biological, and ecological
+information to characterise predator-to-diet contaminant concentration
+ratios under field conditions.
+
+The analytical approach involves four main components:
+
+1.  **Contaminant concentration processing:** harmonisation of biotic
+    contaminant concentrations, compound selection, and handling of
+    left-censored observations.
+
+2.  **Diet reconstruction:** estimation of dietary mass proportions by
+    combining stomach-content observations with reference individual
+    prey masses.
+
+3.  **BMF estimation:** calculation of contaminant-specific ratios
+    between juvenile sole concentrations and diet-weighted prey
+    concentrations.
+
+4.  **Methodological sensitivity analyses:** assessment of the influence
+    of censoring assumptions, statistical distribution choice, prey-mass
+    estimates, individual prey contributions, seasonal composition of
+    prey-chemistry samples, and HBCDD isomer concentration bounds.
+
+<figure>
+<img src="man/figures/scientific_framework.png"
+alt="Scientific framework of the CHOPIN study" />
+<figcaption aria-hidden="true">Scientific framework of the CHOPIN
+study</figcaption>
+</figure>
+
+*Figure 1. Scientific framework for estimating field-based
+biomagnification factors in juvenile common sole and assessing their
+methodological sensitivity.*
 
 These BMFs are **field-based, concentration-normalised ratios**. They
 should not be interpreted as direct measurements of contaminant uptake,
 trophic transfer efficiency, or the physical contaminant concentration
 of a reconstructed meal.
 
-The repository contains the analyses, supplementary sensitivity
-assessments, and source files for the main manuscript and its
-Supplementary Information (SI).
+### Package architecture and reproducibility
+
+The package is structured as an integrated analytical and scientific
+reporting workflow, connecting source observations to documented
+datasets, analytical results, methodological sensitivity assessments,
+and manuscript outputs.
+
+The reproducibility framework relies on:
+
+- **Version-controlled inputs:** Git-pinned versions of `chopin.data`
+  and `Btrait`, together with a checksum-verified reference prey-mass
+  workbook from Gogina et al.
+
+- **Scripted analytical pipeline:** sequential R scripts covering data
+  preparation, diet reconstruction, BMF estimation, and methodological
+  sensitivity analyses.
+
+- **Documented outputs:** derived R datasets, analytical results, audit
+  tables, and manuscript figures and tables.
+
+- **Automated validation and provenance:** analytical preflight and
+  post-run checks, SHA-256 source fingerprints, R and package version
+  records, and GitHub Actions checks.
+
+- **Scientific reporting and archiving:** reproducible R Markdown source
+  documents for the main manuscript and Supplementary Information,
+  together with versioned GitHub releases and Zenodo archives.
+
+<figure>
+<img src="man/figures/conceptual_workflow.png"
+alt="Architecture of the chopin.BMF package" />
+<figcaption aria-hidden="true">Architecture of the chopin.BMF
+package</figcaption>
+</figure>
+
+*Figure 2. Architecture of the chopin.BMF package, from
+version-controlled inputs to analytical outputs, scientific reporting,
+and reproducible archiving.*
+
+The complete source repository provides the code, derived datasets,
+methodological sensitivity analyses, provenance records, and manuscript
+source files required to reproduce the CHOPIN analyses.
+
+The package can therefore be used both to explore the documented
+analytical datasets and to rebuild the complete scientific workflow from
+the original source observations.
 
 ## Repository contents
 
@@ -56,6 +141,7 @@ Supplementary Information (SI).
 | `results/` | Intermediate results, scenario comparisons, sensitivity analyses, and audit outputs. |
 | `inst/extdata/Gogina_data-2021-0002-01.xlsx` | Literature-derived prey-mass source workbook required for the analysis. |
 | `manuscript/SI_crossrefs.R` | Generates supplementary table and figure references used in the main manuscript. |
+| `man/figures/` | Scientific and architectural diagrams used in the README. |
 | `dev/0-dev_history.Rmd` | Internal package maintenance, validation and release procedures. |
 
 The source scripts in `data-raw/` are needed to reproduce the study;
