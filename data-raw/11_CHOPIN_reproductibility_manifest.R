@@ -5,6 +5,20 @@ dir.create("results/provenance",
            recursive = TRUE,
            showWarnings = FALSE)
 
+# Git version
+
+git_output <- function(args) {
+  tryCatch(
+    suppressWarnings(
+      system2("git", args = args, stdout = TRUE, stderr = TRUE)
+    ),
+    error = function(e) character(0)
+  )
+}
+git_status_before <- git_output(c("status", "--porcelain",
+                                  "--untracked-files=normal"))
+
+
 # R version and installed package versions
 writeLines(
   capture.output(sessionInfo()),
@@ -70,14 +84,7 @@ readr::write_csv(
 # Git provenance: record current commit and working tree status
 # ============================================================
 
-git_output <- function(args) {
-  tryCatch(
-    suppressWarnings(
-      system2("git", args = args, stdout = TRUE, stderr = TRUE)
-    ),
-    error = function(e) character(0)
-  )
-}
+
 
 # Check that we are inside a Git repository
 git_root <- git_output(c("rev-parse", "--show-toplevel"))
@@ -92,9 +99,7 @@ if (length(git_root) == 1L &&
   git_branch <- git_output(c("branch", "--show-current"))
 
   # Check whether tracked or untracked files have changed
-  git_status <- git_output(
-    c("status", "--porcelain", "--untracked-files=normal")
-  )
+  git_status <- git_status_before
 
   git_dirty <- length(git_status) > 0L
 
@@ -122,7 +127,9 @@ if (length(git_root) == 1L &&
   }
 
 } else {
-  warning(
-    "No Git repository detected. Git provenance was not recorded."
-  )
+  readr::write_csv(tibble::tibble(
+    git_commit = NA_character_, git_branch = NA_character_,
+    git_dirty = NA, generated_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S %z")
+  ), "results/provenance/git_provenance.csv")
+  message("No Git repository detected; local Git provenance unavailable.")
 }

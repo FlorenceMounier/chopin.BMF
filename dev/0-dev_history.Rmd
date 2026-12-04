@@ -254,34 +254,205 @@ documentation_check |>
   print(n = Inf, width = Inf)
 ```
 
-# Update package after modifications + git commit
 
-```{r}
-# Rebuild
+# Package maintenance and release workflow
+
+All commands must be executed from the project root.
+
+## 1. Routine package maintenance
+
+### Restart the R session
+
+Restart RStudio (Ctrl + Shift + F10) to ensure a clean R session before rebuilding the analyses.
+
+### Rebuild analytical outputs
+
+Required when analytical scripts, source data or analysis settings have changed.
+
+```{r rebuild, eval=FALSE}
 source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
+```
 
-# Document, check, install
+### Document, check and install the package
+
+```{r validate-package, eval=FALSE}
 devtools::document()
+
 devtools::check(document = FALSE)
-rmarkdown::render("README.Rmd")
-source("data-raw/11_CHOPIN_reproductibility_manifest.R")
+
 devtools::install(
   upgrade = FALSE,
   dependencies = FALSE,
   build_vignettes = FALSE
 )
-
-# Compilation of Article_SI.Rmd then Article.Rmd
-
-# Push modifications to Git
-# git status
-# git add -A
-# git commit -m "Description des modifications"
-# git push
-# git status
-# git rev-parse HEAD
 ```
 
+Expected check results:
+0 errors, 0 warnings, 0 notes.
+
+### Render the README
+
+Required if README.Rmd has been modified.
+
+```{r render-readme, eval=FALSE}
+rmarkdown::render(
+  "README.Rmd",
+  output_format = "github_document"
+)
+```
+
+### Render the manuscripts
+
+Required if manuscript sources or analytical
+outputs have changed.
+
+Always render the Supplementary Information first.
+
+```{r render-manuscripts, eval=FALSE}
+rmarkdown::render(
+  "manuscript/Article_SI.Rmd",
+  knit_root_dir = normalizePath("manuscript")
+)
+
+rmarkdown::render(
+  "manuscript/Article.Rmd",
+  knit_root_dir = normalizePath("manuscript")
+)
+```
+
+Open both Word documents, update all fields
+(Ctrl+A, F9), check captions, cross-references,
+tables and figures, and save the documents.
+
+### Generate the final reproducibility manifest
+
+Run after all source files have been finalised.
+
+```{r manifest, eval=FALSE}
+source("data-raw/11_CHOPIN_reproductibility_manifest.R")
+```
+
+### Verify source fingerprints
+
+```{r verify-hashes, eval=FALSE}
+h <- readr::read_csv(
+  "results/provenance/source_hashes.csv",
+  show_col_types = FALSE
+)
+
+stopifnot(
+  nrow(h) > 0L,
+  all(file.exists(h$file)),
+  !anyDuplicated(h$file),
+  !anyNA(h$sha256)
+)
+
+sha <- vapply(
+  h$file,
+  function(f) {
+    digest::digest(f, algo = "sha256", file = TRUE)
+  },
+  character(1)
+)
+
+stopifnot(all(unname(sha) == h$sha256))
+
+message(nrow(h), " source fingerprints verified.")
+
+print(
+  readr::read_csv(
+    "results/provenance/git_provenance.csv",
+    show_col_types = FALSE
+  )
+)
+```
+
+The Git provenance records the repository state at
+the time of manifest generation. The subsequent
+commit may therefore have a different SHA.
+
+### Commit and push validated modifications
+
+Review all modified and untracked files before
+staging them.
+
+```{bash commit, eval=FALSE}
+git status --short
+git diff --stat
+git add -A
+git diff --cached --stat
+git commit -m "Describe validated modifications"
+git push
+git status
+git rev-parse HEAD
+```
+
+Do not regenerate the manifest solely because a
+new Git commit has been created.
+
+
+## 2. Official submission or publication release
+
+Run this section only when preparing an official
+archived version, not after routine modifications.
+
+### Final validation
+
+- Complete the full analytical rebuild.
+- Validate all scientific results.
+- Validate the package and dataset documentation.
+- Finalise the manuscript and SI.
+- Complete data availability statements.
+- Verify source fingerprints.
+- Commit and push all validated modifications.
+- Confirm that the Git working tree is clean.
+
+### Merge the validated development branch
+
+```{bash merge, eval=FALSE}
+git switch main
+git pull --ff-only
+git merge --ff-only finalisation-mpb
+git status --short
+git push origin main
+```
+
+If the fast-forward merge fails, investigate the
+branch history before proceeding.
+
+### Create a versioned release tag
+
+The tag must match the package version declared
+in DESCRIPTION and must not already exist.
+
+```{bash tag, eval=FALSE}
+git tag -a v0.1.1 -m "CHOPIN submission version"
+git push origin v0.1.1
+git rev-parse "v0.1.1^{commit}"
+```
+
+### Create the source archive
+
+Archive the tagged release, preserving the
+original repository directory structure.
+
+```{bash archive, eval=FALSE}
+git archive --format=zip --prefix=chopin.BMF/ \
+  -o ../chopin.BMF-v0.1.1.zip v0.1.1
+```
+
+### Archive the release in Zenodo
+
+- Archive the tagged GitHub release or manually
+  deposit the corresponding source ZIP.
+- Verify the content of the archived repository.
+- Record the version-specific DOI.
+- Verify access to the archived files.
+- Cite the archived version in the manuscript.
+
+Submit the main manuscript, Supplementary
+Information and required editorial files separately
+to the journal.
 
 # Share the package
 

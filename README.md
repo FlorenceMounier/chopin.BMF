@@ -55,6 +55,8 @@ Supplementary Information (SI).
 | `manuscript/tables/`, `manuscript/figures/` | Generated tables and figures used by the manuscripts. |
 | `results/` | Intermediate results, scenario comparisons, sensitivity analyses, and audit outputs. |
 | `inst/extdata/Gogina_data-2021-0002-01.xlsx` | Literature-derived prey-mass source workbook required for the analysis. |
+| `manuscript/SI_crossrefs.R` | Generates supplementary table and figure references used in the main manuscript. |
+| `dev/0-dev_history.Rmd` | Internal package maintenance, validation and release procedures. |
 
 The source scripts in `data-raw/` are needed to reproduce the study;
 they are **not** included in a standard built-package installation
@@ -90,30 +92,34 @@ workbook’s integrity before running the analysis pipeline. This ensures
 that reconstructed dietary biomass contributions are calculated using
 the documented source file.
 
-### Install dependencies
+## Install dependencies
 
 ``` r
 install.packages(c(
   "tidyverse", "readxl", "janitor", "usethis", "digest",
-  "ggrepel", "scales", "tidytext", "lubridate",
+  "ggrepel", "scales", "tidytext", "lubridate", "devtools",
   "flextable", "officer", "officedown", "knitr", "rmarkdown",
   "writexl", "zip", "pak"
 ))
 
-# Install Btrait from its appropriate source if not already installed.
+# Install Btrait and chopin.data from its appropriate source if not already installed.
 # Keep a single source of truth: use the commit pinned in DESCRIPTION.
-remotes::install_github(
-  "EMODnet/Btrait@1a55ffb7ec9aee8c7092ef62c0ef42d3d23203b4",
-  upgrade = FALSE
-)
+remotes <- trimws(strsplit(
+  read.dcf("DESCRIPTION", fields = "Remotes")[1, 1], ",",
+  fixed = TRUE)[[1]])
+stopifnot(length(remotes) == 2L, all(nzchar(remotes)))
+pak::pak(remotes)
 ```
 
-The `Remotes` entry in `DESCRIPTION` pins `chopin.data` to a specific
-Git commit. Always update that entry to the **validated** source-data
-commit before rebuilding a release. The installation command above reads
-this field directly, avoiding a second, outdated SHA in this README.
-Confirm that the installed `chopin.data` version corresponds to the
-pinned commit.
+The `Remotes` field in `DESCRIPTION` pins both `chopin.data` and
+`Btrait` to specific Git commits. The installation command above reads
+these references directly, avoiding duplication of commit identifiers in
+this README. The analytical preflight checks verify that the installed
+packages match the pinned commits before rebuilding the analyses.
+
+The pinned references should only be changed when an updated dependency
+version has been intentionally selected and validated. Such a change
+requires rebuilding and revalidating the analytical outputs.
 
 A standard installation of the research package itself may be useful for
 inspecting package objects:
@@ -198,6 +204,18 @@ it does not need to be sourced separately.
 
 ### 4. Render the manuscript and Supplementary Information
 
+After rebuilding the analytical outputs, install the updated local
+package to ensure that manuscript compilation uses the regenerated
+package datasets.
+
+``` r
+devtools::install(
+  upgrade = FALSE,
+  dependencies = FALSE,
+  build_vignettes = FALSE
+)
+```
+
 The manuscript sources are `manuscript/Article.Rmd` and
 `manuscript/Article_SI.Rmd`. They produce Word documents using the
 project templates and bibliography.
@@ -217,6 +235,10 @@ rmarkdown::render(
   knit_root_dir = normalizePath("manuscript")
 )
 ```
+
+When using Microsoft Word, update all document fields (Ctrl+A followed
+by F9) and save both documents to ensure that captions and
+cross-references are correctly displayed.
 
 The manuscript is **not** rendered by `00_RUN_ALL_FROM_SCRATCH.R`: run
 the analytical scripts first, then render both documents. If a table or
@@ -275,44 +297,78 @@ readr::read_csv("results/provenance/chopin_data_version.csv", show_col_types = F
 readr::read_csv("results/provenance/git_provenance.csv", show_col_types = FALSE)
 ```
 
-For publication-grade reproducibility, verify that the `chopin.BMF` Git
-commit, the pinned and installed `chopin.data` commit, the workbook’s
-SHA-256 fingerprint, and R/package versions match the final validated
-analysis. A commit SHA does not fully identify uncommitted local
-changes: inspect `git_dirty` in the manifest. A successful provenance
-check is not a substitute for an independently verified
-clean-environment rebuild.
+For publication-grade reproducibility, the recorded source fingerprints,
+pinned and installed dependency commits, reference workbook checksum,
+and R/package versions should be verified against the validated
+analysis.
+
+The Git provenance records the repository state at the time of manifest
+generation. When generated outputs and provenance records are
+subsequently committed, the final release commit may differ from the
+commit recorded in the manifest. The SHA-256 source fingerprints
+identify the individual source files, whereas the Git release tag and
+version-specific archive DOI identify the final archived repository.
+
+Uncommitted source modifications are reported through the `git_dirty`
+field. A successful provenance check does not replace an independently
+verified clean-environment rebuild.
+
+``` r
+h <- readr::read_csv(
+  "results/provenance/source_hashes.csv",
+  show_col_types = FALSE
+)
+
+stopifnot(
+  nrow(h) > 0L,
+  all(file.exists(h$file)),
+  !anyDuplicated(h$file),
+  !anyNA(h$sha256)
+)
+
+sha <- vapply(
+  h$file,
+  function(f) {
+    digest::digest(f, algo = "sha256", file = TRUE)
+  },
+  character(1)
+)
+
+stopifnot(all(unname(sha) == h$sha256))
+
+message(nrow(h), " source fingerprints verified.")
+```
 
 ## Archival and release procedure
 
 For each version associated with a manuscript submission or publication:
 
-- Rebuild the analytical pipeline from a clean R session.
-
-- Check the regenerated datasets, analytical results, supplementary
-  tables, and figures.
-
-- Render the Supplementary Information and main manuscript, in that
-  order.
-
-- Regenerate the reproducibility manifest after all source files have
-  been finalised.
-
-- Commit the validated source files and outputs to Git.
-
-- Create a versioned release corresponding to the validated analysis.
-
-- Archive the complete source repository, preserving its original
-  directory structure, in Zenodo.
+1.  Rebuild the analytical pipeline from a clean R session.
+2.  Check the regenerated datasets, analytical results, supplementary
+    tables, and figures.
+3.  Validate the package documentation and install the updated local
+    package.
+4.  Render the Supplementary Information and main manuscript, in that
+    order.
+5.  Regenerate and verify the reproducibility manifest after all source
+    files have been finalised.
+6.  Commit the validated source files and outputs to Git.
+7.  Create a versioned Git release tag corresponding to the validated
+    analysis.
+8.  Archive the complete tagged source repository in Zenodo, preserving
+    its original directory structure.
 
 The archived release provides the complete analytical workflow, derived
-datasets, methodological sensitivity analyses, and manuscript source
-files. The manuscript and its Supplementary Information are submitted
-separately to the journal.
+datasets, methodological sensitivity analyses, reproducibility records,
+and manuscript source files. The manuscript and its Supplementary
+Information are submitted separately to the journal.
 
 The version-specific DOI identifies the exact archived release used to
 produce the submitted results. Subsequent revisions should be archived
 as new versions without replacing previously archived releases.
+
+Detailed internal package maintenance and release commands are
+documented in `dev/0-dev_history.Rmd`.
 
 ## Citation and availability
 
@@ -365,3 +421,11 @@ The analysis code is distributed under the MIT License; see `LICENSE`.
 Source observations provided by `chopin.data` and third-party datasets
 used in the analytical workflow remain subject to their respective
 licensing and attribution requirements.
+
+The third-party workbook Gogina_data-2021-0002-01.xlsx is reproduced
+from Gogina, Zettler and Zettler (2021), Dataset of weight-to-weight
+conversion factors for benthic macrofauna of the Baltic and the North
+Seas (Data release 1), <https://doi.org/10.12754/data-2021-0002>,
+licensed under CC BY 4.0
+(<https://creativecommons.org/licenses/by/4.0/>). The original workbook
+is retained without modification.
