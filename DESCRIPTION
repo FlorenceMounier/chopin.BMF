@@ -34,7 +34,8 @@ Suggests:
     usethis,
     writexl
 Remotes:
-    FlorenceMounier/chopin.data@f3565a31c9820819489cc2b51a119854f7f502e5
+    FlorenceMounier/chopin.data@f3565a31c9820819489cc2b51a119854f7f502e5,
+    EMODnet/Btrait@1a55ffb7ec9aee8c7092ef62c0ef42d3d23203b4
 Config/Needs/website: rmarkdown
 Config/roxygen2/version: 8.1.0
 Encoding: UTF-8

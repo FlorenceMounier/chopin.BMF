@@ -102,9 +102,10 @@ install.packages(c(
 
 # Install Btrait from its appropriate source if not already installed.
 # Keep a single source of truth: use the commit pinned in DESCRIPTION.
-source_remote <- read.dcf("DESCRIPTION", fields = "Remotes")[1, 1]
-stopifnot(!is.na(source_remote), nzchar(source_remote))
-pak::pak(source_remote)
+remotes::install_github(
+  "EMODnet/Btrait@1a55ffb7ec9aee8c7092ef62c0ef42d3d23203b4",
+  upgrade = FALSE
+)
 ```
 
 The `Remotes` entry in `DESCRIPTION` pins `chopin.data` to a specific

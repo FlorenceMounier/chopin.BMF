@@ -132,7 +132,19 @@ for (nm in c("soles_contam", "benthos_contam", "soles_stomach",
 
 # ---- Verify pinned chopin.data commit ----
 
-remote <- read.dcf("DESCRIPTION", fields = "Remotes")[1, 1]
+remotes <- trimws(strsplit(
+  read.dcf("DESCRIPTION", fields = "Remotes")[1, 1],
+  ",",
+  fixed = TRUE
+)[[1]])
+
+remote <- grep(
+  "^FlorenceMounier/chopin\\.data@",
+  remotes,
+  value = TRUE
+)
+
+stopifnot(length(remote) == 1L)
 
 expected_sha <- sub("^.*@", "", remote)
 installed_sha <- utils::packageDescription("chopin.data")$RemoteSha
@@ -170,6 +182,42 @@ if (installed_sha != expected_sha) {
 }
 
 message("chopin.data SHA verified: ", installed_sha)
+
+
+# ---- Verify pinned Btrait commit ----
+
+remote_btrait <- grep(
+  "^EMODnet/Btrait@",
+  remotes,
+  value = TRUE
+)
+
+stopifnot(length(remote_btrait) == 1L)
+
+expected_btrait_sha <- normalize_sha(
+  sub("^.*@", "", remote_btrait)
+)
+
+installed_btrait_sha <- normalize_sha(
+  utils::packageDescription("Btrait")$RemoteSha
+)
+
+if (length(installed_btrait_sha) != 1L ||
+    is.na(installed_btrait_sha) ||
+    !nzchar(installed_btrait_sha)) {
+  stop("Cannot verify Btrait RemoteSha.")
+}
+
+if (installed_btrait_sha != expected_btrait_sha) {
+  stop(
+    "Btrait SHA mismatch: expected ",
+    expected_btrait_sha,
+    "; installed ",
+    installed_btrait_sha
+  )
+}
+
+message("Btrait SHA verified: ", installed_btrait_sha)
 
 
 e <- new.env(parent = emptyenv())

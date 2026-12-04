@@ -263,6 +263,8 @@ source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
 # Document, check, install
 devtools::document()
 devtools::check(document = FALSE)
+rmarkdown::render("README.Rmd")
+source("data-raw/11_CHOPIN_reproducibility_manifest.R")
 devtools::install(
   upgrade = FALSE,
   dependencies = FALSE,
