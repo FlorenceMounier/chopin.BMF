@@ -254,6 +254,52 @@ documentation_check |>
   print(n = Inf, width = Inf)
 ```
 
+# Check source fingerprints before updating the manifest.
+
+```{r}
+library(dplyr)
+library(readr)
+library(digest)
+
+# Read recorded source fingerprints
+h <- read_csv(
+  "results/provenance/source_hashes.csv",
+  show_col_types = FALSE
+)
+
+# Compare recorded and current fingerprints
+hash_check <- h |>
+  mutate(
+    exists = file.exists(file),
+    current_sha256 = vapply(
+      file,
+      function(f) {
+        if (file.exists(f)) {
+          digest::digest(f, algo = "sha256", file = TRUE)
+        } else {
+          NA_character_
+        }
+      },
+      character(1)
+    ),
+    status = case_when(
+      !exists ~ "MISSING",
+      is.na(sha256) ~ "INVALID",
+      sha256 == current_sha256 ~ "OK",
+      TRUE ~ "MODIFIED"
+    )
+  )
+
+# Summary
+hash_check |>
+  count(status)
+
+# Display modified or missing files
+hash_check |>
+  filter(status != "OK") |>
+  select(file, status) |>
+  print(n = Inf)
+```
 
 # Package maintenance and release workflow
 
