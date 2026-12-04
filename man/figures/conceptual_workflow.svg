@@ -1,5 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="970" viewBox="0 0 1600 970" font-family="Arial, Liberation Sans, sans-serif">
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#173646"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="970" viewBox="0 0 1600 970" font-family="Arial, Liberation Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#173646"/></marker>
+
+<g id="sole" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M22 48 Q18 18 76 8 Q136 -3 174 38 Q190 54 176 69 Q137 104 76 89 Q28 83 22 56 L1 79 Q12 54 1 27 Z" fill="#bba37b" stroke="#625849" stroke-width="2.3"/>
+  <path d="M24 45 Q45 1 103 5 Q158 8 179 40 M25 60 Q58 102 111 92 Q159 86 178 65" fill="none" stroke="#77664d" stroke-width="3"/>
+  <path d="M38 31 Q66 14 114 17 M38 72 Q82 91 127 77" fill="none" stroke="#e9d7b4" stroke-width="2"/>
+  <path d="M12 37 L25 51 L12 69 M34 51 Q93 44 154 54" fill="none" stroke="#8c7658" stroke-width="1.7"/>
+  <path d="M132 45 Q125 59 141 66 L148 47" fill="#a18a69" stroke="#71634e" stroke-width="1.5"/>
+  <path d="M172 52 Q180 53 183 49" fill="none" stroke="#665847" stroke-width="1.7"/>
+  <g fill="#f2e7d0" stroke="#5d574b" stroke-width="1.4"><ellipse cx="158" cy="30" rx="6" ry="6"/><ellipse cx="170" cy="39" rx="6" ry="6"/></g><g fill="#263e43"><circle cx="160" cy="31" r="2.7"/><circle cx="172" cy="40" r="2.7"/></g>
+  <g fill="#927853" opacity=".8"><ellipse cx="54" cy="37" rx="5" ry="3"/><ellipse cx="72" cy="65" rx="4" ry="3"/><ellipse cx="86" cy="28" rx="5" ry="3"/><ellipse cx="104" cy="55" rx="6" ry="4"/><ellipse cx="121" cy="29" rx="4" ry="3"/><ellipse cx="121" cy="73" rx="5" ry="3"/><ellipse cx="48" cy="59" rx="3" ry="2"/><ellipse cx="91" cy="77" rx="3" ry="2"/><ellipse cx="143" cy="38" rx="3" ry="2"/></g>
+</g>
+<g id="shell" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M47 6 C17 6 1 34 3 55 C22 69 70 70 94 54 C95 28 72 6 47 6Z" fill="#e6c998" stroke="#94754e" stroke-width="2"/>
+  <g fill="none" stroke="#b08b5b" stroke-width="1.8"><path d="M47 8 Q14 30 10 54 M47 8 Q25 35 25 61 M47 8 Q39 38 40 65 M47 8 Q55 42 57 65 M47 8 Q70 34 74 61 M47 8 Q85 28 88 53 M10 44 Q48 58 86 44 M7 51 Q49 66 90 51"/></g>
+  <ellipse cx="47" cy="9" rx="6" ry="3" fill="#f7e1b5"/>
+</g>
+<g id="worm" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 49 C26 8 53 75 82 43 S119 9 143 31" fill="none" stroke="#8d5d4e" stroke-width="19"/>
+  <path d="M8 49 C26 8 53 75 82 43 S119 9 143 31" fill="none" stroke="#cf896e" stroke-width="14"/>
+  <g stroke="#996c56" stroke-width="1.5" fill="none"><path d="M14 39 l-8 -7 M20 33 l-3 -9 M29 34 l5 -9 M38 40 l7 -7 M46 46 l4 -8 M55 52 l3 -9 M65 53 l1 -9 M76 48 l-6 -8 M85 39 l-7 -7 M95 30 l-5 -8 M106 24 l-1 -9 M117 23 l2 -9 M128 25 l5 -8 M139 29 l7 -5 M19 45 l-3 10 M31 45 l-3 10 M43 53 l-2 10 M55 60 l1 9 M68 59 l4 8 M81 51 l7 7 M94 40 l7 7 M106 34 l5 9 M120 33 l1 9 M133 35 l-1 8"/></g>
+  <circle cx="143" cy="30" r="1.7" fill="#5b4036"/>
+</g>
+<g id="amphipod" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 45 Q11 17 44 9 Q90 -3 105 27 Q118 51 84 73 L75 62 Q95 47 84 36 Q66 20 44 32 L32 49Z" fill="#cbb38a" stroke="#806a50" stroke-width="2"/>
+  <g fill="none" stroke="#9b805b" stroke-width="1.8"><path d="M36 13 L45 31 M49 8 L55 28 M63 8 L65 27 M77 10 L75 30 M90 16 L82 34 M100 25 L87 41 M103 38 L88 46 M99 51 L83 53 M93 61 L78 61"/><path d="M39 32 l-2 16 -12 11 M49 31 l1 19 -12 16 M61 30 l4 17 -8 19 M74 32 l7 17 -5 16 M81 72 l-10 7 M86 72 l5 7"/><path d="M19 30 Q1 21 3 4 M20 34 Q4 34 0 23"/></g>
+  <circle cx="25" cy="27" r="3.5" fill="#34454b"/>
+</g>
+<g id="dish" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="68" cy="52" rx="65" ry="38" fill="#f5f8f6" stroke="#72958d" stroke-width="2.5"/><ellipse cx="68" cy="51" rx="53" ry="27" fill="#deece8" stroke="#a0c1b6" stroke-width="1.5"/>
+ <use xlink:href="#shell" x="12" y="10" transform="translate(12 18) scale(.43) translate(-12 -10)"/><use xlink:href="#amphipod" transform="translate(60 25) scale(.43)"/><use xlink:href="#worm" transform="translate(37 45) scale(.36)"/>
+</g>
+<g id="waves" fill="none" stroke="#82b8c2" stroke-width="2.2" stroke-linecap="round"><path d="M0 10 Q22 -2 44 10 T88 10 T132 10 T176 10 T220 10 T264 10 T308 10 T352 10 T396 10 M0 25 Q22 13 44 25 T88 25 T132 25 T176 25 T220 25 T264 25 T308 25 T352 25 T396 25"/></g>
+<g id="db" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="9" rx="16" ry="6"/><path d="M4 9 V31 C4 40 36 40 36 31 V9 M4 20 C4 29 36 29 36 20"/></g>
+<g id="code" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="37" height="32" rx="4"/><path d="M2 12 H39 M15 18 L9 23 L15 28 M25 18 L31 23 L25 28 M23 17 L18 29"/></g>
+<g id="chart" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4 V35 H39 M12 30 V21 H18 V30 M23 30 V12 H29 V30 M34 30 V6 H40 V30"/></g>
+<g id="doc" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 H25 L35 13 V37 H8 Z M25 3 V13 H35 M14 20 H29 M14 26 H29 M14 32 H24"/></g>
+<g id="lock" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="17" width="25" height="20" rx="3"/><path d="M13 17 V11 A7.5 7.5 0 0 1 28 11 V17 M20 25 V30"/></g>
+<g id="check" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><path d="M11 20 L17 26 L30 13"/></g>
+<g id="archive" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="31" height="9" rx="2"/><path d="M8 13 V35 H33 V13 M16 20 H25"/></g>
+
+</defs>
 <rect x="0" y="0" width="1600" height="970" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <rect x="48" y="33" width="8" height="66" rx="4" fill="#126D75" stroke="none" stroke-width="1.5"/>
 <text x="70" y="62" font-size="39" fill="#173646" font-weight="700" text-anchor="start">chopin.BMF / Package architecture</text>
@@ -9,15 +50,19 @@
 <rect x="48" y="198" width="320" height="560" rx="14" fill="#EEF5FA" stroke="#CBD7DD" stroke-width="1.5"/>
 <rect x="48" y="198" width="320" height="54" rx="12" fill="#286487" stroke="none" stroke-width="1.5"/>
 <text x="64" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">01  Inputs</text>
+<use xlink:href="#db" transform="translate(314 208) scale(0.86)" color="#FFFFFF"/>
 <rect x="400" y="198" width="464" height="560" rx="14" fill="#EEF7F6" stroke="#CBD7DD" stroke-width="1.5"/>
 <rect x="400" y="198" width="464" height="54" rx="12" fill="#126D75" stroke="none" stroke-width="1.5"/>
 <text x="416" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">02  Analytical pipeline</text>
+<use xlink:href="#code" transform="translate(810 208) scale(0.86)" color="#FFFFFF"/>
 <rect x="896" y="198" width="320" height="560" rx="14" fill="#F1EFF7" stroke="#CBD7DD" stroke-width="1.5"/>
 <rect x="896" y="198" width="320" height="54" rx="12" fill="#67578D" stroke="none" stroke-width="1.5"/>
 <text x="912" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">03  Outputs</text>
+<use xlink:href="#chart" transform="translate(1162 207) scale(0.86)" color="#FFFFFF"/>
 <rect x="1248" y="198" width="304" height="560" rx="14" fill="#FFF5E9" stroke="#CBD7DD" stroke-width="1.5"/>
 <rect x="1248" y="198" width="304" height="54" rx="12" fill="#9C5C20" stroke="none" stroke-width="1.5"/>
 <text x="1264" y="233" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">04  Reporting</text>
+<use xlink:href="#doc" transform="translate(1498 208) scale(0.86)" color="#FFFFFF"/>
 <path d="M 371 470 H 394" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
 <path d="M 867 470 H 890" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
 <path d="M 1219 470 H 1242" fill="none" stroke="#173646" stroke-width="3" marker-end="url(#arrow)"/>
@@ -25,6 +70,7 @@
 <text x="76" y="298" font-size="22" fill="#286487" font-weight="700" text-anchor="start">chopin.data</text>
 <text x="76" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Chemistry, stomach contents</text>
 <text x="76" y="349" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">and sample metadata</text>
+<use xlink:href="#db" transform="translate(304 276) scale(0.85)" color="#286487"/>
 <rect x="62" y="400" width="292" height="116" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="76" y="428" font-size="22" fill="#286487" font-weight="700" text-anchor="start">Prey-mass references</text>
 <text x="76" y="454" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Btrait (pinned commit)</text>
@@ -33,38 +79,47 @@
 <text x="76" y="558" font-size="22" fill="#286487" font-weight="700" text-anchor="start">Configuration</text>
 <text x="76" y="584" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Pinned dependencies</text>
 <text x="76" y="609" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Analysis settings</text>
+<use xlink:href="#lock" transform="translate(304 536) scale(0.85)" color="#286487"/>
 <rect x="414" y="270" width="436" height="86" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="428" y="298" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">00  Preflight</text>
 <text x="428" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Environment, inputs and dependency checks</text>
+<use xlink:href="#check" transform="translate(801 276) scale(0.78)" color="#126D75"/>
 <rect x="414" y="366" width="436" height="132" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="428" y="394" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">01–03  Main analyses</text>
 <text x="428" y="420" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Contaminant processing and censoring</text>
 <text x="428" y="445" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Diet reconstruction</text>
 <text x="428" y="470" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Operational BMF estimation</text>
+<use xlink:href="#chart" transform="translate(801 372) scale(0.78)" color="#126D75"/>
 <rect x="414" y="508" width="436" height="142" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="428" y="536" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">03b–09  Supporting analyses</text>
 <text x="428" y="562" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Zero-safe and distribution comparisons</text>
 <text x="428" y="587" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Sample inventory, prey-mass quantiles</text>
 <text x="428" y="612" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Prey exclusion, season and HBCDD bounds</text>
+<use xlink:href="#code" transform="translate(801 514) scale(0.78)" color="#126D75"/>
 <rect x="414" y="660" width="436" height="84" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="428" y="688" font-size="22" fill="#126D75" font-weight="700" text-anchor="start">10–11  Provenance</text>
 <text x="428" y="714" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Post-run checks and reproducibility manifest</text>
+<use xlink:href="#lock" transform="translate(801 666) scale(0.78)" color="#126D75"/>
 <rect x="910" y="270" width="292" height="102" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="924" y="298" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">data/</text>
 <text x="924" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Documented R datasets</text>
+<use xlink:href="#db" transform="translate(1150 276) scale(0.85)" color="#67578D"/>
 <rect x="910" y="384" width="292" height="103" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="924" y="412" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">results/</text>
 <text x="924" y="438" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Analyses, audits and</text>
 <text x="924" y="463" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">sensitivity results</text>
+<use xlink:href="#chart" transform="translate(1150 390) scale(0.85)" color="#67578D"/>
 <rect x="910" y="499" width="292" height="103" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="924" y="527" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">manuscript/</text>
 <text x="924" y="553" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Generated figures</text>
 <text x="924" y="578" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">and tables</text>
+<use xlink:href="#doc" transform="translate(1150 505) scale(0.85)" color="#67578D"/>
 <rect x="910" y="614" width="292" height="130" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="924" y="642" font-size="22" fill="#67578D" font-weight="700" text-anchor="start">results/provenance/</text>
 <text x="924" y="668" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Source fingerprints</text>
 <text x="924" y="693" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Dependency and R versions</text>
 <text x="924" y="718" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Git state at generation</text>
+<use xlink:href="#lock" transform="translate(1150 620) scale(0.85)" color="#67578D"/>
 <rect x="1262" y="270" width="276" height="95" rx="10" fill="#FFFFFF" stroke="#D4DEE2" stroke-width="1.5"/>
 <text x="1276" y="298" font-size="22" fill="#9C5C20" font-weight="700" text-anchor="start">Supplementary material</text>
 <text x="1276" y="324" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Article_SI.Rmd</text>
@@ -80,6 +135,7 @@
 <text x="1276" y="656" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Tagged source archive</text>
 <text x="1276" y="681" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">Version-specific DOI</text>
 <text x="1276" y="706" font-size="19" fill="#263F49" font-weight="400" text-anchor="start">(when deposited)</text>
+<use xlink:href="#archive" transform="translate(1488 608) scale(0.85)" color="#9C5C20"/>
 <rect x="48" y="785" width="1504" height="125" rx="14" fill="#E9F1F3" stroke="#C4D5DC" stroke-width="1.5"/>
 <text x="72" y="821" font-size="26" fill="#173646" font-weight="700" text-anchor="start">Reproducibility and validation</text>
 <text x="72" y="858" font-size="21" fill="#126D75" font-weight="700" text-anchor="start">Pinned inputs</text>
