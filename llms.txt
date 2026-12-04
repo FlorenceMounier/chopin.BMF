@@ -125,6 +125,11 @@ pak::pak("FlorenceMounier/chopin.BMF")
 However, to rerun the full analysis, **clone or download the complete
 source repository**, rather than relying on this installation alone.
 
+**macOS users:** The `Btrait` dependency requires XQuartz through its
+graphical dependencies. If XQuartz is not already installed, download it
+from <https://www.xquartz.org/> or install it using Homebrew
+(`brew install --cask xquartz`) before installing the R dependencies.
+
 ## Full analytical rebuild
 
 ### 1. Obtain and open the source repository
