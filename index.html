@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">chopin.BMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,9 @@
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
       </ul>
-<ul class="navbar-nav"></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/FlorenceMounier/chopin.BMF/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
 </div>
 
 
@@ -49,7 +51,7 @@
 <p><code>chopin.BMF</code> is an R research package developed within the CHOPIN study to estimate field-based predator-to-diet contaminant concentration ratios (operational biomagnification factors, BMFs) and assess their sensitivity to analytical and dietary assumptions.</p>
 <p><a href="#scientific-framework">Scientific framework</a> · <a href="#explore-the-data">Explore the data</a> · <a href="#full-analytical-rebuild">Reproduce the study</a> · <a href="#validation-and-provenance">Validation</a> · <a href="#citation-and-availability">Citation</a></p>
 <blockquote>
-<p><strong>Development status — 0.2.0.9002.</strong> The developer confirmed successful local tests and R CMD check on 17 December 2026. A formal versioned publication release and its DOI are still pending. For a source-only checkout, rebuild the derived data before installing the package.</p>
+<p><strong>Publication version — 0.2.0.</strong> This version consolidates the validated analytical workflow associated with the CHOPIN biomagnification study, including scientific validation, reproducibility checks, publication figures and supplementary analyses.</p>
 </blockquote>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
@@ -165,7 +167,7 @@ Conceptual framework: predator chemistry, prey chemistry, dietary reconstruction
 </h2>
 <p>If you only need the documented analytical datasets, install a validated version containing the generated <code>.rda</code> objects. For a source-only development checkout, complete the <a href="#full-analytical-rebuild">analytical rebuild</a> first.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">chopin.BMF</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/FlorenceMounier/chopin.BMF" class="external-link">chopin.BMF</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Inspect the available package datasets.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"chopin.BMF"</span><span class="op">)</span></span>
@@ -566,25 +568,33 @@ Package workflow showing version-controlled inputs, analytical pipeline, outputs
 </colgroup>
 <thead><tr>
 <th align="left">Resource</th>
-<th align="left">Current availability</th>
+<th align="left">Availability</th>
 </tr></thead>
 <tbody>
 <tr>
 <td align="left">Analysis code and derived data</td>
-<td align="left"><a href="https://github.com/FlorenceMounier/chopin.BMF" class="external-link">chopin.BMF development repository</a></td>
+<td align="left"><a href="https://github.com/FlorenceMounier/chopin.BMF" class="external-link">chopin.BMF GitHub repository</a></td>
 </tr>
 <tr>
-<td align="left">Source observations</td>
+<td align="left">CHOPIN observational datasets</td>
+<td align="left"><a href="https://doi.org/10.57745/BWBTQ1" class="external-link">Recherche Data Gouv — DOI: 10.57745/BWBTQ1</a></td>
+</tr>
+<tr>
+<td align="left">Source-data R package</td>
 <td align="left">
-<a href="https://github.com/FlorenceMounier/chopin.data" class="external-link">chopin.data development repository</a>; validated version 0.1.0</td>
+<a href="https://github.com/FlorenceMounier/chopin.data" class="external-link">chopin.data GitHub repository</a>; validated version 0.1.0</td>
 </tr>
 <tr>
-<td align="left">Versioned analysis archive</td>
-<td align="left">Release tag and DOI to be assigned at formal deposit</td>
+<td align="left">Analysis software release</td>
+<td align="left">Version 0.2.0</td>
 </tr>
 <tr>
-<td align="left">Version-specific source-data archive</td>
-<td align="left">DOI to be confirmed for the validated source</td>
+<td align="left">Permanent source-code archive</td>
+<td align="left">Software Heritage identifier (SWHID) to be added after archival</td>
+</tr>
+<tr>
+<td align="left">Research software record</td>
+<td align="left">HAL INRAE identifier to be added after deposit</td>
 </tr>
 <tr>
 <td align="left">Research article and data descriptor</td>
@@ -592,7 +602,21 @@ Package workflow showing version-controlled inputs, analytical pipeline, outputs
 </tr>
 </tbody>
 </table>
-<p>When citing or reproducing the study, use the exact versioned releases and DOIs once available, rather than a moving development branch. The source-data pin and provenance records identify the input version used for this analysis.</p>
+<div class="section level3">
+<h3 id="citing-the-software">Citing the software<a class="anchor" aria-label="anchor" href="#citing-the-software"></a>
+</h3>
+<p>If you use <code>chopin.BMF</code> in your research, please cite the software version used to generate your results.</p>
+<p>The recommended software citation can be obtained directly from R:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"chopin.BMF"</span><span class="op">)</span></span></code></pre></div>
+<p>Citation metadata are also provided in the <a href="CITATION.cff">CITATION.cff</a> file.</p>
+</div>
+<div class="section level3">
+<h3 id="citing-the-source-data">Citing the source data<a class="anchor" aria-label="anchor" href="#citing-the-source-data"></a>
+</h3>
+<p>The underlying CHOPIN observational datasets should be cited separately from the analytical software, using their persistent DOI:</p>
+<p><a href="https://doi.org/10.57745/BWBTQ1" class="external-link uri">https://doi.org/10.57745/BWBTQ1</a></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
@@ -601,7 +625,15 @@ Package workflow showing version-controlled inputs, analytical pipeline, outputs
 <p>The unmodified reference workbook <code>Gogina_data-2021-0002-01.xlsx</code> is from Gogina, Zettler and Zettler (2021), *Dataset of weight-to-weight conversion factors for benthic macrofauna of the Baltic and the North Seas (Data release 2), <a href="https://doi.org/10.12754/data-2021-0002-01" class="external-link">doi:10.12754/data-2021-0002-01</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>.</p>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="license">
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/FlorenceMounier/chopin.BMF/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/FlorenceMounier/chopin.BMF/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
+<div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li><a href="LICENSE.html">Full license</a></li>
@@ -620,7 +652,7 @@ Package workflow showing version-controlled inputs, analytical pipeline, outputs
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Florence Mounier <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Florence Mounier <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0000-0001-8916-7007" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 </ul>
 </div>
 

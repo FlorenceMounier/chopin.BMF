@@ -1,7 +1,9 @@
 # Migration to chopin.data 0.1.0 — 17 December 2026
 
-> Historical migration notes for 0.2.0.9000. The current final-review
-> revision is 0.2.0.9002; see FINAL_REVIEW.md.
+> Historical migration notes for version 0.2.0.9000. The final review
+> was conducted in version 0.2.0.9002 (see FINAL_REVIEW.md). These
+> development versions were subsequently consolidated into the stable
+> publication version 0.2.0.
 
 **Development candidate 0.2.0.9000. This source project has not been
 executed in R.** No new RDA, BMF, figures or Word manuscript outputs are

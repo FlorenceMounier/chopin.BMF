@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">chopin.BMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,7 +17,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
-      </ul><ul class="navbar-nav"></ul></div>
+      </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://github.com/FlorenceMounier/chopin.BMF/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
 
 
   </div>
@@ -26,46 +27,101 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-
+      <small>Source: <a href="https://github.com/FlorenceMounier/chopin.BMF/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0.9002" id="chopinbmf-0209002-final-review-candidate">chopin.BMF 0.2.0.9002 (final-review candidate)<a class="anchor" aria-label="anchor" href="#chopinbmf-0209002-final-review-candidate"></a></h2>
-<ul><li>Organise internal functions and tests by scientific responsibility, with documented contracts.</li>
-<li>Generate the supplementary chemical inventory from current decisions, canonical compound identifiers and an explicit names/CAS lookup; include PFBA and correct the PFDS CAS transcription error.</li>
-<li>Export paired AIC summary and report it in the main manuscript and SI.</li>
-<li>Check all 384 BMFs and 1,344 sensitivity scenario values against the locally validated 0.2.0.9001 snapshot.</li>
-<li>Preserve previous rendered manuscripts and result fingerprints; no change to the G0 reference estimand.</li>
-</ul><div class="section level3">
-<h3 id="manuscript-and-publication-preparation-0-2-0-9002">Manuscript and publication preparation<a class="anchor" aria-label="anchor" href="#manuscript-and-publication-preparation-0-2-0-9002"></a></h3>
-<ul><li>Adapted the manuscript and supplementary information to Marine Pollution Bulletin requirements.</li>
-<li>Adopted the Elsevier Harvard citation style.</li>
-<li>Updated the abstract and quantitative highlights.</li>
-<li>Added a declaration of generative AI use.</li>
-<li>Added vector PDF exports of the main analytical figures.</li>
-<li>Added a reproducible graphical abstract based on compound-specific classification stability.</li>
-<li>Improved the schematic study-area map for publication, preserving the original source map.</li>
-<li>Extended reproducibility tracking to publication assets and graphical outputs.</li>
-<li>No changes to the scientific calculations or reference BMF estimates.</li>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="chopinbmf-020">chopin.BMF 0.2.0<a class="anchor" aria-label="anchor" href="#chopinbmf-020"></a></h2>
+<div class="section level3">
+<h3 id="publication-release-0-2-0">Publication release<a class="anchor" aria-label="anchor" href="#publication-release-0-2-0"></a></h3>
+<p>This release consolidates the validated development versions 0.2.0.9000, 0.2.0.9001 and 0.2.0.9002 and establishes the stable analytical framework associated with the CHOPIN biomagnification manuscript.</p>
+<p>It provides a reproducible workflow for estimating and assessing the methodological sensitivity of field-based biomagnification factors in juvenile common sole.</p>
+</div>
+<div class="section level3">
+<h3 id="scientific-workflow-0-2-0">Scientific workflow<a class="anchor" aria-label="anchor" href="#scientific-workflow-0-2-0"></a></h3>
+<ul><li>Consolidated the analytical workflow based on the canonical long-format chemical data and sample metadata provided by <code>chopin.data</code> 0.1.0.</li>
+<li>Retained age-0 juvenile common sole as the reference population for BMF estimation.</li>
+<li>Consolidated dietary reconstruction, prey-mass estimation, censored-data treatment and methodological sensitivity analyses.</li>
+<li>Generated the supplementary chemical inventory from current compound decisions, canonical identifiers and an explicit chemical names and CAS registry lookup.</li>
+<li>Included PFBA in the chemical inventory and corrected the PFDS CAS registry number transcription error.</li>
+<li>Exported paired AIC comparisons between gamma and lognormal distributions and incorporated their interpretation into the main manuscript and Supplementary Information.</li>
+<li>Preserved the reference G0 estimand and the scientific results of the validated 0.2.0.9001 analysis.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="code-architecture-and-documentation-0-2-0">Code architecture and documentation<a class="anchor" aria-label="anchor" href="#code-architecture-and-documentation-0-2-0"></a></h3>
+<ul><li>Organised internal functions and tests according to their scientific responsibilities.</li>
+<li>Clarified function contracts, analytical assumptions and responsibilities of individual processing stages.</li>
+<li>Improved package documentation and consistency between packaged datasets and their documented structures.</li>
+<li>Updated the README with the scientific framework, package architecture and reproducibility procedures.</li>
+<li>Reorganised the development history into an operational guide for package maintenance, validation and release preparation.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="validation-and-reproducibility-0-2-0">Validation and reproducibility<a class="anchor" aria-label="anchor" href="#validation-and-reproducibility-0-2-0"></a></h3>
+<ul><li>Verified all 384 BMF estimates and 1,344 separately evaluated sensitivity scenario values against the validated 0.2.0.9001 reference snapshot.</li>
+<li>Preserved historical analytical outputs, rendered manuscripts and reproducibility fingerprints.</li>
+<li>Consolidated source-data verification and fresh-run isolation.</li>
+<li>Extended SHA-256 fingerprinting to additional publication assets and generated graphical outputs.</li>
+<li>Improved Git provenance recording and validation procedures.</li>
+<li>Integrated graphical abstract generation into the complete analytical rebuild.</li>
+<li>Preserved the separation between analytical results and editorial or graphical modifications.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="manuscript-and-publication-materials-0-2-0">Manuscript and publication materials<a class="anchor" aria-label="anchor" href="#manuscript-and-publication-materials-0-2-0"></a></h3>
+<ul><li>Adapted the manuscript and Supplementary Information to the requirements of <em>Marine Pollution Bulletin</em>.</li>
+<li>Reorganised the Supplementary Information into thematic sections and improved its navigation.</li>
+<li>Adopted the Elsevier Harvard citation style.</li>
+<li>Improved the abstract and prepared quantitative highlights in a separate editable document.</li>
+<li>Updated dataset citations and data availability statements.</li>
+<li>Added a declaration of generative AI use.</li>
+<li>Added vector PDF exports of the main analytical figures while retaining raster exports for manuscript compilation.</li>
+<li>Added a reproducible graphical abstract based on compound-specific BMF classification stability.</li>
+<li>Improved the schematic study-area map for publication while preserving the original source map in <code>chopin.data</code>.</li>
+<li>Separated static publication assets from automatically generated figures.</li>
+<li>Removed obsolete files from version control and excluded locally compiled manuscript documents from Git tracking.</li>
+</ul><hr></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0.9001" id="chopinbmf-0209001">chopin.BMF 0.2.0.9001<a class="anchor" aria-label="anchor" href="#chopinbmf-0209001"></a></h2>
-<ul><li>Final review: individual G0 biometric summaries and empirical central 68% quantiles; chemical pools unchanged.</li>
-<li>Clarify dry matter percentage and censored-fit diagnostics, original-axis log-likelihood and AIC. Export audit dictionary and paired AIC comparisons.</li>
-<li>Correct dataset documentation and enable roxygen-managed NAMESPACE.</li>
-<li>Add cross-sensitivity summary, regression against the validated 0.2.0.9000 BMFs, update manuscript sources.</li>
-<li>Local R rebuild and checks required.</li>
+<div class="section level3">
+<h3 id="scientific-review-0-2-0-9001">Scientific review<a class="anchor" aria-label="anchor" href="#scientific-review-0-2-0-9001"></a></h3>
+<ul><li>Improved individual G0 biometric summaries, including empirical central 68% quantile ranges, without modifying the chemical pools.</li>
+<li>Clarified dry matter percentages and censored-distribution fitting diagnostics.</li>
+<li>Documented original-scale log-likelihood and AIC calculations.</li>
+<li>Added a dictionary describing the fit-audit variables and exported paired AIC comparisons.</li>
+<li>Added a cross-sensitivity summary combining the separately evaluated methodological scenarios.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="package-maintenance-and-validation-0-2-0-9001">Package maintenance and validation<a class="anchor" aria-label="anchor" href="#package-maintenance-and-validation-0-2-0-9001"></a></h3>
+<ul><li>Corrected dataset documentation to match the generated analytical objects.</li>
+<li>Enabled roxygen2-managed NAMESPACE generation.</li>
+<li>Added numerical regression checks against the validated 0.2.0.9000 BMF results.</li>
+<li>Updated the main manuscript and Supplementary Information.</li>
+</ul><hr></div>
+</div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0.9000" id="chopinbmf-0209000-development-candidate">chopin.BMF 0.2.0.9000 (development candidate)<a class="anchor" aria-label="anchor" href="#chopinbmf-0209000-development-candidate"></a></h2>
-<ul><li>Adapt analytical input to chopin.data 0.1.0 canonical long chemistry and sample metadata.</li>
-<li>Preserve analytical flags, missing records, original units, LOQs and provenance; use canonical normalization/substitution utilities.</li>
-<li>Correct G0 individual mass reference and apply eligible prey selection.</li>
-<li>Share the censored fit and BMF aggregation; reuse main gamma fit for HBCDD bounds.</li>
-<li>Add source snapshot checks, fresh-run isolation, isotope protocol inventory, historical comparison and testthat tests.</li>
-<li>Previous generated data and manuscript outputs archived, pending full R rebuild and validation.</li>
+<h2 class="pkg-version" data-toc-text="0.2.0.9000" id="chopinbmf-0209000">chopin.BMF 0.2.0.9000<a class="anchor" aria-label="anchor" href="#chopinbmf-0209000"></a></h2>
+<div class="section level3">
+<h3 id="migration-to-chopindata-0-2-0-9000">Migration to chopin.data 0.1.0<a class="anchor" aria-label="anchor" href="#migration-to-chopindata-0-2-0-9000"></a></h3>
+<ul><li>Adapted analytical inputs to the canonical long-format chemical architecture and separate sample metadata.</li>
+<li>Preserved analytical flags, missing records, reported values, original units, limits of quantification and provenance.</li>
+<li>Adopted the canonical concentration normalisation and substitution utilities provided by <code>chopin.data</code>.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="scientific-methods-0-2-0-9000">Scientific methods<a class="anchor" aria-label="anchor" href="#scientific-methods-0-2-0-9000"></a></h3>
+<ul><li>Corrected the individual mass reference for G0 juvenile sole.</li>
+<li>Applied explicit prey eligibility and taxonomic matching rules.</li>
+<li>Harmonised censored-distribution fitting and BMF aggregation.</li>
+<li>Reused the reference gamma fit in the analytical assessment of HBCDD bounds.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="reproducibility-and-validation-0-2-0-9000">Reproducibility and validation<a class="anchor" aria-label="anchor" href="#reproducibility-and-validation-0-2-0-9000"></a></h3>
+<ul><li>Added source snapshot and checksum verification.</li>
+<li>Implemented fresh-run isolation to prevent the reuse of outdated analytical outputs.</li>
+<li>Added an isotope protocol inventory, without incorporating isotopic data into BMF calculations.</li>
+<li>Added historical comparisons and testthat tests.</li>
+<li>Archived previous generated data and manuscript outputs to provide reference snapshots for subsequent validation.</li>
+</ul></div>
+</div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
