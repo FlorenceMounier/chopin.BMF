@@ -19,8 +19,10 @@ steps <- c(
   "07_CHOPIN_leave_one_prey_out.R",
   "08_CHOPIN_prey_season_sensitivity.R",
   "09_CHOPIN_HBCDD_isomer_bounds.R",
-  "13_CHOPIN_cross_sensitivity.R"
+  "13_CHOPIN_cross_sensitivity.R",
+  "14_CHOPIN_graphical_abstract.R"
 )
+
 run_all <- function() {
   source("data-raw/00_CHOPIN_config.R", local = TRUE)
   if (!isTRUE(SAVE_TO_PACKAGE)) stop("Full rebuild requires SAVE_TO_PACKAGE = TRUE")

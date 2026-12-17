@@ -593,8 +593,23 @@ p_diet <- mass_review |>
   labs(x = NULL, y = "Change in dietary contribution (percentage points)",
        title = "Effect of biomass weighting on prey contributions") +
   theme_bw()
-ggsave(file.path(FIGURE_DIR, "Fig.2_prey_contributions_compare.jpg"),
-       p_diet, width = 9, height = 7, dpi = 300)
+# Export for manuscript rendering
+ggsave(
+  file.path(FIGURE_DIR, "Fig.2_prey_contributions_compare.jpg"),
+  p_diet,
+  width = 9,
+  height = 7,
+  dpi = 300
+)
+
+# Vector export for journal submission
+ggsave(
+  file.path(FIGURE_DIR, "Fig.2_prey_contributions_compare.pdf"),
+  p_diet,
+  width = 9,
+  height = 7,
+  device = grDevices::cairo_pdf
+)
 
 p_diet_siphon <- diet_sensitivity |>
   ggplot(aes(x = 100 * factor_siphon, y = 100 * p_biomass, color = Phylum)) +

@@ -508,8 +508,23 @@ p_sensitivity <- ggplot(plot_sens, aes(x = scenario, y = bmf_biomass,
   labs(x = "Censoring scenario", y = "Biomass-weighted BMF",
        title = "Sensitivity of biomass-weighted BMFs to censoring treatment") +
   theme_bw() + theme(plot.margin = margin(5.5, 90, 5.5, 5.5))
-ggsave(file.path(FIGURE_DIR, "Fig.4_censor_sensitivity_biomass.png"),
-       p_sensitivity, width = 12, height = 6, dpi = 300)
+# PNG for manuscript rendering
+ggsave(
+  file.path(FIGURE_DIR, "Fig.4_censor_sensitivity_biomass.png"),
+  p_sensitivity,
+  width = 12,
+  height = 6,
+  dpi = 300
+)
+
+# Vector PDF for journal submission
+ggsave(
+  file.path(FIGURE_DIR, "Fig.4_censor_sensitivity_biomass.pdf"),
+  p_sensitivity,
+  width = 12,
+  height = 6,
+  device = grDevices::cairo_pdf
+)
 
 
 # ---- 8C. Predator-prey distributions and the three diet-BMF methods ----
@@ -542,8 +557,23 @@ p_pair_diet <- ggplot() +
        title = paste("Predator-prey versus diet-based BMFs:",
                      if (FOCUS_SCENARIO == "mle") "Gamma-MLE" else FOCUS_SCENARIO)) +
   theme_bw() + theme(legend.position = "bottom")
-ggsave(file.path(FIGURE_DIR, "Fig.3_predator_prey_vs_diet.png"),
-       p_pair_diet, width = 12, height = 9, dpi = 300)
+# PNG for manuscript rendering
+ggsave(
+  file.path(FIGURE_DIR, "Fig.3_predator_prey_vs_diet.png"),
+  p_pair_diet,
+  width = 12,
+  height = 9,
+  dpi = 300
+)
+
+# Vector PDF for journal submission
+ggsave(
+  file.path(FIGURE_DIR, "Fig.3_predator_prey_vs_diet.pdf"),
+  p_pair_diet,
+  width = 12,
+  height = 9,
+  device = grDevices::cairo_pdf
+)
 
 
 # ---- 8D. Compound-level methodological hierarchy ----
@@ -609,8 +639,23 @@ p_hierarchy <- ggplot(
 
 p_hierarchy
 
-ggsave(file.path(FIGURE_DIR, "Fig.5_methodological_sensitivity_hierarchy.png"),
-       p_hierarchy, width = 11, height = 5.5, dpi = 300)
+# PNG for manuscript rendering
+ggsave(
+  file.path(FIGURE_DIR, "Fig.5_methodological_sensitivity_hierarchy.png"),
+  p_hierarchy,
+  width = 11,
+  height = 5.5,
+  dpi = 300
+)
+
+# Vector PDF for journal submission
+ggsave(
+  file.path(FIGURE_DIR, "Fig.5_methodological_sensitivity_hierarchy.pdf"),
+  p_hierarchy,
+  width = 11,
+  height = 5.5,
+  device = grDevices::cairo_pdf
+)
 
 
 # ---- 8E. Bivalve siphon factor: absolute BMFs ----

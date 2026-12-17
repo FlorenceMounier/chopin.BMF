@@ -40,7 +40,7 @@ output:
       - '--lua-filter=author-info-blocks.lua'
 bibliography: references.bib
 number-sections: true
-csl: nature.csl
+csl: "elsevier-harvard.csl"
 editor: 
   markdown: 
     wrap: 72
@@ -81,9 +81,7 @@ knitr::opts_chunk$set(
 source("SI_crossrefs.R", local = TRUE, chdir = TRUE)
 ```
 
-**WORKING DRAFT — quantitative prose requires review against regenerated outputs before submission.**
-
-<!-- FINAL REVIEW: prose checked against the locally validated 0.2.0.9001 outputs; rerender and verify the regenerated candidate before submission. -->
+<!-- PRE-SUBMISSION CHECK: verify the rendered document against the final archived outputs and release identifiers before submission. -->
 ```{r packages}
 library(chopin.BMF)
 library(officer)
@@ -101,9 +99,9 @@ stopifnot(nrow(aic_summary) == 1L)
 
 Field-based biomagnification factors (BMFs) derived from predator–prey concentration ratios can be sensitive to dietary reconstruction and treatment of left-censored measurements. We evaluated these sensitivities for polychlorinated biphenyls (PCBs), hexabromocyclododecane (HBCDD) isomers and per- and polyfluoroalkyl substances (PFASs) in age-0 common sole (*Solea solea*) from the Seine estuary (France).
 
-Contaminant data from ten pooled eviscerated juvenile sole samples (including liver) and 50 benthic pools representing 16 species were combined with stomach-content observations. We compared prey-specific and reconstructed diet-based ratios under equal, numerical and biomass-based weighting, four censoring treatments, alternative literature-derived prey masses and chemical prey-coverage scenarios. Gamma maximum-likelihood imputation, with LOQ/2 fallback where fitting was infeasible, defined the reference scenario.
+Contaminant data from ten pooled eviscerated juvenile sole samples (including liver) and 50 benthic pools representing 16 species were combined with stomach-content observations. We compared prey-specific and reconstructed diet-based ratios under equal, numerical and biomass-based weighting, four censoring treatments, alternative literature-derived prey masses and chemical prey-coverage scenarios. Gamma maximum-likelihood imputation, with substitution by half the limit of quantification where fitting was infeasible, defined the reference scenario.
 
-Under biomass weighting, median ratios were 0.721 for PCBs, 0.980 for PFASs and 0.011 for HBCDDs. Three of 32 retained compounds crossed unity across Q25–median–Q75 prey-mass scenarios. Across 1,344 separately evaluated scenario values, three compounds consistently exceeded unity, seven consistently remained below it, and 22 changed classification. Analytical upper bounds for all three HBCDD isomers remained below unity under the fixed reference diet.
+Under biomass weighting, median ratios were 0.721 for PCBs, 0.980 for PFASs and 0.011 for HBCDDs. Three of 32 retained compounds crossed unity across prey-mass scenarios based on the 25th, 50th and 75th percentiles. Across 1,344 separately evaluated scenario values, three compounds consistently exceeded unity, seven consistently remained below it, and 22 changed classification. Analytical upper bounds for all three HBCDD isomers remained below unity under the fixed reference diet.
 
 The sensitivity was compound dependent and reflected limitations in chemical prey coverage, taxonomic correspondence and censoring. Because predator, diet and prey samples were not fully matched and the denominator averaged normalised prey concentrations rather than measured contaminant masses, these BMFs are operational field-based concentration ratios, not direct estimates of dietary contaminant intake or trophic-transfer efficiency.
 
@@ -112,11 +110,6 @@ The sensitivity was compound dependent and reflected limitations in chemical pre
 
 Seine estuary; juvenile common sole; field-based biomagnification; diet reconstruction; chemical prey coverage; left-censored data
 
-##### Highlights
-
-- Dietary weighting and prey coverage affect compound-specific BMF estimates.
-- HBCDD analytical bounds clarify conclusions under extensive censoring.
-- Prey-mass and chemical-coverage scenarios reveal classification sensitivity.
 
 \newpage
 
@@ -144,14 +137,9 @@ The study was conducted in the lower Seine estuary (Eastern English Channel, Fra
 
 The estuary drains a highly populated and industrialised watershed and has accumulated historical sediment-associated contaminants [@barrois_legacy_2026]. Pooling was an analytical choice motivated by sparse and uneven sampling, not evidence that exposure was spatially or seasonally homogeneous. Differences in local contamination and prey availability remain possible confounders.
 
-```{r fig-map, fig.cap="Location of the study area in the Seine estuary (Eastern English Channel, France), showing the three sampling sectors: Fosse Nord (FN), Fosse Sud (FS), and Embouchure (EM) and corresponding sampling stations.", fig.dim = c(6, 3), fig.show='hold'}
+```{r fig-map, fig.cap="Schematic map of the Seine estuary (Eastern English Channel, France), showing the three sampling sectors: Fosse Nord (FN), Fosse Sud (FS), and Embouchure (EM). Markers indicate approximate central locations of clusters of sediment and benthic sampling sites rather than individual sampling positions. The original map was visually enhanced using generative AI.", fig.dim=c(6, 3)}
 knitr::include_graphics(
-  system.file(
-    "extdata",
-    "map_seine.jpg",
-    package = "chopin.data",
-    mustWork = TRUE
-  )
+  "assets/map_seine_publication.png"
 )
 ```
 
@@ -162,7 +150,7 @@ The CHOPIN source datasets are deposited in Recherche Data Gouv
 [@chopin_data_2026] and distributed through the `chopin.data`
 R package (version 0.1.0). Sampling protocols, analytical procedures
 and quality assurance are described in the associated data descriptor
-(Mounier et al., in preparation).
+(Mounier et al., in preparation). The accompanying supplementary material provides detailed sampling inventories, analytical audits and sensitivity analyses.
 
 G0 concentrations were reported relative to whole-fish mass before dissection, with the digestive tract excluded from the analysed homogenate; lipid and dry-matter fractions from the homogenate were used for normalization. The analytical inventory comprised ten autumn pooled eviscerated juvenile sole samples (including liver) and 50 pooled benthic samples representing 16 species (nine bivalves, five polychaetes and two crustaceans; `r si_ref("tab-benthos-species", "tab")`). The 124 distinct age-0 sole identifiers used for autumn digestive-tract observations were analysed separately from the chemical pools; no individual predator chemistry–diet pairing was used. Benthic chemistry included spring and autumn campaigns, while predator chemistry and diet observations were restricted to autumn (`r si_ref("tab-sampling-inventory", "tab")`). Sample availability varied among compounds and families (`r si_ref("tab-censor-audit", "tab")`). Predator, diet and prey chemistry thus did not represent individual or necessarily contemporaneous matched observations. Chemical prey species were selected partly using previous dietary information @riusRepartitionRessourcesAlimentaires2009 and the availability of sufficient biological material.
 
@@ -421,7 +409,9 @@ Reference prey-mass data were obtained from the publicly available
 dataset of Gogina et al. [@gogina_data_2021].
 
 The analysis code and derived datasets supporting this study
-are provided in the versioned `chopin.BMF` repository.
+are provided in the versioned [`chopin.BMF` repository](https://github.com/FlorenceMounier/chopin.BMF).
+
+<!-- PRE-SUBMISSION: add the archived release version, its permanent DOI and the corresponding bibliographic citation once available. -->
 
 ##### Declaration of competing interests
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
@@ -450,7 +440,15 @@ We thank Yann Aminot (LBCO, Ifremer), Juliette Champagnat (UMR MARBEC), Bastien 
 
 
 
+##### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
+
+During the preparation of this work, the corresponding author used ChatGPT (OpenAI) to assist with manuscript organisation, language editing, code review, documentation and the development of reproducibility and validation procedures. The resulting content and analytical implementations were reviewed and validated by the corresponding author, who takes responsibility for the final content.
+
+<!-- PRE-SUBMISSION: confirm this declaration reflects the actual use of AI with the corresponding author and co-authors. -->
+
 ##### References
+
+<!-- PRE-SUBMISSION: check that the rendered dataset references contain the repository, version (where available), year and DOI; add the editorial [dataset] marker before each dataset reference in the submission version if the CSL does not supply it. -->
 
 ::: {#refs}
 :::

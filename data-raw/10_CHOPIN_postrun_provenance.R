@@ -76,7 +76,10 @@ write_csv(tibble(item = c("chemistry_records", "available_records", "retained_co
                  value = c(nrow(all_saved), nrow(expected$available), nrow(keep),
                            nrow(diet$retained), n_distinct(diet$retained$sample_TAG), nrow(bmf))),
           file.path(OUT, "03_validation_summary.csv"))
-writeLines(capture.output(sessionInfo()), file.path(OUT, "04_sessionInfo.txt"))
+writeLines(
+  sub("[ \t]+$", "", capture.output(sessionInfo())),
+  file.path(OUT, "04_sessionInfo.txt")
+)
 # New diagnostics must be complete and use the same reference groups.
 fit <- readRDS("results/fit_comparison.rds")
 fitted <- fit$fit_status == "fitted"

@@ -42,7 +42,7 @@ output:
       - '--lua-filter=author-info-blocks.lua'
 bibliography: references.bib
 number-sections: true
-csl: nature.csl
+csl: "elsevier-harvard.csl"
 editor: 
   markdown: 
     wrap: 72
@@ -80,9 +80,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-**WORKING DRAFT — quantitative prose requires review against regenerated outputs before submission.**
-
-<!-- FINAL REVIEW: prose checked against the locally validated 0.2.0.9001 outputs; rerender and verify the regenerated candidate before submission. -->
+<!-- PRE-SUBMISSION CHECK: verify the rendered document against the final archived outputs and release identifiers before submission. -->
 ```{r packages}
 library(chopin.data)
 library(chopin.BMF)

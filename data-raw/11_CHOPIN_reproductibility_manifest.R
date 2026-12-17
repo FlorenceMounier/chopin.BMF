@@ -21,7 +21,7 @@ git_status_before <- git_output(c("status", "--porcelain",
 
 # R version and installed package versions
 writeLines(
-  capture.output(sessionInfo()),
+  sub("[ \t]+$", "", capture.output(sessionInfo())),
   "results/provenance/sessionInfo.txt"
 )
 
@@ -45,7 +45,8 @@ files_to_hash <- sort(unique(c(
   "man/figures/scientific_framework_AI.png",
   "manuscript/Article.Rmd", "manuscript/Article_SI.Rmd",
   "manuscript/SI_crossrefs.R", "manuscript/references.bib",
-  list.files("manuscript", pattern = "\\.csl$", full.names = TRUE),
+  "manuscript/elsevier-harvard.csl",
+  "manuscript/assets/map_seine_publication.png",
   "manuscript/author-info-blocks.lua",
   "manuscript/scholarly-metadata.lua",
   "manuscript/template.docx", "manuscript/template_SI.docx"
