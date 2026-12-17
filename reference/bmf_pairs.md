@@ -12,7 +12,7 @@ bmf_pairs
 
 ## Format
 
-A data frame with 1792 rows and 13 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

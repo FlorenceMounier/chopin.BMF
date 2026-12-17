@@ -11,7 +11,7 @@ compound_decisions
 
 ## Format
 
-A data frame with 51 rows and 10 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `family`:
 

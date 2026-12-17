@@ -11,7 +11,7 @@ audit_supp
 
 ## Format
 
-A data frame with 51 rows and 7 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `Family`:
 

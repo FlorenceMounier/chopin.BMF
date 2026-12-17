@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">chopin.BMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,56 +45,321 @@
 </h1></div>
 <!-- badges: start -->
 
+<p><strong>Field-based biomagnification in juvenile common sole (<em>Solea solea</em>) — Seine estuary, France</strong></p>
+<p><code>chopin.BMF</code> is an R research package developed within the CHOPIN study to estimate field-based predator-to-diet contaminant concentration ratios (operational biomagnification factors, BMFs) and assess their sensitivity to analytical and dietary assumptions.</p>
+<p><a href="#scientific-framework">Scientific framework</a> · <a href="#explore-the-data">Explore the data</a> · <a href="#full-analytical-rebuild">Reproduce the study</a> · <a href="#validation-and-provenance">Validation</a> · <a href="#citation-and-availability">Citation</a></p>
+<blockquote>
+<p><strong>Development status — 0.2.0.9002.</strong> The developer confirmed successful local tests and R CMD check on 17 December 2026. A formal versioned publication release and its DOI are still pending. For a source-only checkout, rebuild the derived data before installing the package.</p>
+</blockquote>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p><code>chopin.BMF</code> is a reproducible R research package developed within the CHOPIN study to assess <strong>field-based predator-to-diet contaminant concentration ratios</strong> (operational biomagnification factors, BMFs) in juvenile common sole (<em>Solea solea</em>) and benthic prey from the Seine estuary, France.</p>
-<p>The analysis focuses on three families of organic contaminants:</p>
+<p>The package combines three complementary sources of information:</p>
 <ul>
-<li>Polychlorinated biphenyls (PCBs);</li>
-<li>Hexabromocyclododecane (HBCDD) isomers;</li>
-<li>Per- and polyfluoroalkyl substances (PFAS).</li>
+<li>
+<strong>Predator chemistry:</strong> autumn age-0 juvenile sole (G0).</li>
+<li>
+<strong>Prey chemistry:</strong> benthic macrofauna sampled in spring and autumn.</li>
+<li>
+<strong>Diet observations:</strong> autumn stomach contents and literature-derived individual prey masses.</li>
 </ul>
-<p>The package integrates contaminant concentrations in juvenile sole and benthic macrofauna, stomach-content observations, and literature-derived individual prey masses to reconstruct diet-weighted concentration denominators, estimate BMFs, and assess their methodological sensitivity.</p>
+<p>Three organic contaminant families are investigated: polychlorinated biphenyls (PCBs), hexabromocyclododecane (HBCDD) isomers, and per- and polyfluoroalkyl substances (PFAS).</p>
+<p>The source observations are distributed separately through <a href="https://github.com/FlorenceMounier/chopin.data" class="external-link"><code>chopin.data</code></a>. The BMF package provides the <strong>derived analytical datasets</strong>, calculation workflow, sensitivity analyses and manuscript sources.</p>
+<div class="section level3">
+<h3 id="reference-analysis-at-a-glance">Reference analysis at a glance<a class="anchor" aria-label="anchor" href="#reference-analysis-at-a-glance"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th align="left">Biological material</th>
+<th align="left">Chemical analysis</th>
+<th align="left">Methodological scenarios</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">10 autumn G0 sole chemistry pools</td>
+<td align="left">52 compounds in the inventory</td>
+<td align="left">4 censoring treatments</td>
+</tr>
+<tr>
+<td align="left">98 individual biometric observations</td>
+<td align="left">32 compounds retained</td>
+<td align="left">3 dietary weighting methods</td>
+</tr>
+<tr>
+<td align="left">50 benthic chemistry pools</td>
+<td align="left">19 PCB, 3 HBCDD, 10 PFAS</td>
+<td align="left">384 compound-by-method BMF estimates</td>
+</tr>
+<tr>
+<td align="left">124 retained digestive-tract identifiers</td>
+<td align="left">20 compounds excluded (PFAS)</td>
+<td align="left">1,344 separately tested sensitivity values</td>
+</tr>
+</tbody>
+</table>
+<p>These are reference counts for the validated analytical design, not numbers of independent replicates or confidence-interval simulations. G1/G2 soles and isotope measurements are not part of the BMF analysis.</p>
+</div>
 <div class="section level3">
 <h3 id="scientific-framework">Scientific framework<a class="anchor" aria-label="anchor" href="#scientific-framework"></a>
 </h3>
-<p>The scientific framework combines chemical, biological, and ecological information to characterise predator-to-diet contaminant concentration ratios under field conditions.</p>
-<p>The analytical approach involves four main components:</p>
+<figure><img src="reference/figures/scientific_framework.png" alt="Conceptual framework: predator chemistry, prey chemistry, dietary reconstruction and BMF estimation"><figcaption aria-hidden="true">
+Conceptual framework: predator chemistry, prey chemistry, dietary reconstruction and BMF estimation
+</figcaption></figure><p><em>Conceptual framework for estimating operational BMFs and assessing their methodological sensitivity. The diagram does not display observed data.</em></p>
+<p>The reference analysis proceeds in four steps:</p>
 <ol style="list-style-type: decimal">
-<li><p><strong>Contaminant concentration processing:</strong> harmonisation of biotic contaminant concentrations, compound selection, and handling of left-censored observations.</p></li>
-<li><p><strong>Diet reconstruction:</strong> estimation of dietary mass proportions by combining stomach-content observations with reference individual prey masses.</p></li>
-<li><p><strong>BMF estimation:</strong> calculation of contaminant-specific ratios between juvenile sole concentrations and diet-weighted prey concentrations.</p></li>
-<li><p><strong>Methodological sensitivity analyses:</strong> assessment of the influence of censoring assumptions, statistical distribution choice, prey-mass estimates, individual prey contributions, seasonal composition of prey-chemistry samples, and HBCDD isomer concentration bounds.</p></li>
+<li>
+<strong>Prepare chemical data</strong> — harmonise concentration units and LOQs, apply compound-selection rules and treat left-censored measurements.</li>
+<li>
+<strong>Reconstruct the diet</strong> — derive numerical and estimated biomass proportions from digestive observations and individual prey-mass references.</li>
+<li>
+<strong>Estimate BMFs</strong> — compare mean sole concentrations with chemically reconstructed diet concentrations.</li>
+<li>
+<strong>Assess sensitivity</strong> — vary censoring, weighting, prey-mass assumptions, chemically characterised prey species and temporal coverage.</li>
 </ol>
-<figure><img src="reference/figures/scientific_framework.png" alt="Scientific framework of the CHOPIN study"><figcaption aria-hidden="true">
-Scientific framework of the CHOPIN study
-</figcaption></figure><p><em>Figure 1. Scientific framework for estimating field-based biomagnification factors in juvenile common sole and assessing their methodological sensitivity.</em></p>
-<p>These BMFs are <strong>field-based, concentration-normalised ratios</strong>. They should not be interpreted as direct measurements of contaminant uptake, trophic transfer efficiency, or the physical contaminant concentration of a reconstructed meal.</p>
-</div>
-<div class="section level3">
-<h3 id="package-architecture-and-reproducibility">Package architecture and reproducibility<a class="anchor" aria-label="anchor" href="#package-architecture-and-reproducibility"></a>
-</h3>
-<p>The package is structured as an integrated analytical and scientific reporting workflow, connecting source observations to documented datasets, analytical results, methodological sensitivity assessments, and manuscript outputs.</p>
-<p>The reproducibility framework relies on:</p>
-<ul>
-<li><p><strong>Version-controlled inputs:</strong> Git-pinned versions of <code>chopin.data</code> and <code>Btrait</code>, together with a checksum-verified reference prey-mass workbook from Gogina et al.</p></li>
-<li><p><strong>Scripted analytical pipeline:</strong> sequential R scripts covering data preparation, diet reconstruction, BMF estimation, and methodological sensitivity analyses.</p></li>
-<li><p><strong>Documented outputs:</strong> derived R datasets, analytical results, audit tables, and manuscript figures and tables.</p></li>
-<li><p><strong>Automated validation and provenance:</strong> analytical preflight and post-run checks, SHA-256 source fingerprints, R and package version records, and GitHub Actions checks.</p></li>
-<li><p><strong>Scientific reporting and archiving:</strong> reproducible R Markdown source documents for the main manuscript and Supplementary Information, together with versioned GitHub releases and Zenodo archives.</p></li>
-</ul>
-<figure><img src="reference/figures/conceptual_workflow.png" alt="Architecture of the chopin.BMF package"><figcaption aria-hidden="true">
-Architecture of the chopin.BMF package
-</figcaption></figure><p><em>Figure 2. Architecture of the chopin.BMF package, from version-controlled inputs to analytical outputs, scientific reporting, and reproducible archiving.</em></p>
-<p>The complete source repository provides the code, derived datasets, methodological sensitivity analyses, provenance records, and manuscript source files required to reproduce the CHOPIN analyses.</p>
-<p>The package can therefore be used both to explore the documented analytical datasets and to rebuild the complete scientific workflow from the original source observations.</p>
-<p>N.B. Both conceptual diagrams are generated programmatically using R. The source script (dev/01_CHOPIN_conceptual_diagrams.R) is provided to support reproducibility, modification, and reuse of the illustrations. The diagrams are conceptual representations of the analytical framework and do not display measured data.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="repository-contents">Repository contents<a class="anchor" aria-label="anchor" href="#repository-contents"></a>
+<h2 id="methodological-scope-and-interpretation">Methodological scope and interpretation<a class="anchor" aria-label="anchor" href="#methodological-scope-and-interpretation"></a>
 </h2>
+<p>The operational BMF for a given compound is the ratio of the mean normalised sole concentration to a weighted mean of prey-phylum concentrations. Prey concentrations are first averaged by species, then across species within each phylum. Diet weights are renormalised over phyla with available chemical concentrations.</p>
+<table class="table">
+<thead><tr>
+<th align="left">Contaminant family</th>
+<th align="left">Concentration basis</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">PCB</td>
+<td align="left">ng/g total lipid weight</td>
+</tr>
+<tr>
+<td align="left">HBCDD</td>
+<td align="left">ng/g total lipid weight</td>
+</tr>
+<tr>
+<td align="left">PFAS</td>
+<td align="left">ng/g dry weight</td>
+</tr>
+</tbody>
+</table>
+<p>LOQs are converted to the same basis as the corresponding concentrations. The reference G0 chemical concentrations are reported relative to whole-fish mass before dissection; the analysed homogenate excludes the digestive tract. The normalisation uses measured dry-matter and lipid information from the homogenate, as appropriate.</p>
+<p>The main workflow compares equal, numerical and biomass-based dietary weighting and four treatments of censored values (zero, LOQ/2, LOQ and gamma-MLE with a documented LOQ/2 fallback). Model choice is assessed through paired gamma/lognormal comparisons. PCB concentrations in the reference dataset are quantified, so do not require censoring treatment.</p>
+<p><strong>Interpretation matters:</strong> these dimensionless ratios are field-based, concentration-normalised estimates. They are not direct measurements of contaminant uptake, trophic transfer efficiency, ingested dose or the physical contaminant concentration of a meal.</p>
+<p>Additional sensitivity analyses address:</p>
+<ul>
+<li>alternative bivalve siphon correction factors and individual prey masses (Q25, median and Q75);</li>
+<li>omission of individual chemically characterised prey species;</li>
+<li>spring-only versus autumn-only prey chemistry;</li>
+<li>zero-compatible sensitivity metrics and HBCDD-specific analytical bounds;</li>
+<li>compound-specific robustness relative to a ratio of one across the separately tested scenarios.</li>
+</ul>
+<p>Mass-quantile ranges, cross-scenario extrema and HBCDD analytical bounds are <strong>not statistical confidence intervals</strong>. Species omission tests chemical representation, not the identity of prey actually ingested. Seasonal scenarios do not establish causal seasonal effects; predator and prey pools are not individually paired. See the <a href="manuscript/Article.Rmd">article</a> and <a href="manuscript/Article_SI.Rmd">supplementary information</a> for the selection rules, assumptions and limitations.</p>
+</div>
+<div class="section level2">
+<h2 id="explore-the-data">Explore the data<a class="anchor" aria-label="anchor" href="#explore-the-data"></a>
+</h2>
+<p>If you only need the documented analytical datasets, install a validated version containing the generated <code>.rda</code> objects. For a source-only development checkout, complete the <a href="#full-analytical-rebuild">analytical rebuild</a> first.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">chopin.BMF</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Inspect the available package datasets.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"chopin.BMF"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compare BMFs and dietary weighting methods.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">chopin.BMF</span><span class="fu">::</span><span class="va"><a href="reference/bmf_compare.html">bmf_compare</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Extract the reference gamma-MLE, biomass-weighted estimates.</span></span>
+<span><span class="va">reference_bmf</span> <span class="op">&lt;-</span> <span class="fu">chopin.BMF</span><span class="fu">::</span><span class="va"><a href="reference/bmf_compare.html">bmf_compare</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">scenario</span> <span class="op">==</span> <span class="st">"mle"</span>, <span class="va">diet_method</span> <span class="op">==</span> <span class="st">"biomass"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">reference_bmf</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"family"</span>, <span class="st">"compound_name"</span>, <span class="st">"unit"</span>,</span>
+<span>                       <span class="st">"c_sole"</span>, <span class="st">"c_diet"</span>, <span class="st">"bmf"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Inspect reconstructed phylum-level diet weights.</span></span>
+<span><span class="fu">chopin.BMF</span><span class="fu">::</span><span class="va"><a href="reference/prop_diet.html">prop_diet</a></span></span></code></pre></div>
+<p>Selected documented datasets:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Dataset</th>
+<th align="left">Contents</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">
+<code>sole</code>, <code>prey</code>
+</td>
+<td align="left">Prepared chemical observations and associated provenance</td>
+</tr>
+<tr>
+<td align="left"><code>scenarios</code></td>
+<td align="left">Concentrations under the four censoring treatments</td>
+</tr>
+<tr>
+<td align="left"><code>compound_decisions</code></td>
+<td align="left">Compound-selection decisions</td>
+</tr>
+<tr>
+<td align="left"><code>fit_audit</code></td>
+<td align="left">Gamma-fit and imputation diagnostics</td>
+</tr>
+<tr>
+<td align="left"><code>mass_stats_matches</code></td>
+<td align="left">Reference prey-mass estimates and taxonomic matching</td>
+</tr>
+<tr>
+<td align="left"><code>prop_diet</code></td>
+<td align="left">Numerical and estimated biomass proportions by phylum</td>
+</tr>
+<tr>
+<td align="left"><code>bmf_compare</code></td>
+<td align="left">Compound-specific BMFs across censoring and weighting combinations</td>
+</tr>
+<tr>
+<td align="left">
+<code>bmf_threshold</code>, <code>family_sensitivity</code>
+</td>
+<td align="left">Threshold and methodological sensitivity summaries</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code><a href="reference/bmf_compare.html">help("bmf_compare", package = "chopin.BMF")</a></code> for descriptions of the variables, units and analytical conventions.</p>
+</div>
+<div class="section level2">
+<h2 id="requirements-and-source-data">Requirements and source data<a class="anchor" aria-label="anchor" href="#requirements-and-source-data"></a>
+</h2>
+<ul>
+<li>R <strong>&gt;= 4.1</strong> and <code>dplyr</code> <strong>&gt;= 1.1.1</strong>.</li>
+<li>Validated <code>chopin.data</code> <strong>0.1.0</strong>, supplying the original chemical, biological and taxonomic observations.</li>
+<li>The Git-pinned <code>Btrait</code> package and the supplied <a href="inst/extdata/Gogina_data-2021-0002-01.xlsx">Gogina reference workbook</a>.</li>
+<li>Pandoc and the declared R packages for Word manuscript generation.</li>
+</ul>
+<p>The <code>Remotes</code> field in <a href="DESCRIPTION">DESCRIPTION</a> records the required Git commits. The preflight verifies the installed source package versions and the SHA-256 checksum of the reference workbook. A matching version number alone does not establish source-data identity.</p>
+</div>
+<div class="section level2">
+<h2 id="full-analytical-rebuild">Full analytical rebuild<a class="anchor" aria-label="anchor" href="#full-analytical-rebuild"></a>
+</h2>
+<p>The full workflow requires the <strong>complete source repository</strong>, not just an installed R package. The build scripts, reference inputs and manuscript sources are not all included in a standard package installation.</p>
+<div class="section level3">
+<h3 id="id_1-obtain-the-source-repository">1. Obtain the source repository<a class="anchor" aria-label="anchor" href="#id_1-obtain-the-source-repository"></a>
+</h3>
+<p>Use the versioned source archive associated with the study once it is published. For development, clone the repository or extract the supplied source ZIP.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/FlorenceMounier/chopin.BMF.git</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="bu">cd</span> chopin.BMF</span></code></pre></div>
+<p>Open <code>chopin.BMF.Rproj</code> and run the following commands from the project root (the directory containing <code>DESCRIPTION</code> and <code>data-raw/</code>).</p>
+</div>
+<div class="section level3">
+<h3 id="id_2-install-dependencies">2. Install dependencies<a class="anchor" aria-label="anchor" href="#id_2-install-dependencies"></a>
+</h3>
+<p>Only install missing packages. Avoid unnecessary dependency upgrades in an already validated environment.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Read package requirements directly from DESCRIPTION.</span></span>
+<span><span class="va">fields</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/dcf.html" class="external-link">read.dcf</a></span><span class="op">(</span></span>
+<span>  <span class="st">"DESCRIPTION"</span>, fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Depends"</span>, <span class="st">"Imports"</span>, <span class="st">"Suggests"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">required</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">fields</span>, collapse <span class="op">=</span> <span class="st">","</span><span class="op">)</span>, <span class="st">","</span>,</span>
+<span>                                   fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">required</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"[[:space:]]*\\(.*\\)$"</span>, <span class="st">""</span>, <span class="va">required</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">required</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">required</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"chopin.data"</span>, <span class="st">"Btrait"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">required</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">required</span>, <span class="st">"remotes"</span>, <span class="st">"roxygen2"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">missing</span> <span class="op">&lt;-</span> <span class="va">required</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">required</span>, <span class="va">requireNamespace</span>,</span>
+<span>                            <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">missing</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="va">missing</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Dependency pins are read from DESCRIPTION.</span></span>
+<span><span class="va">pins</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/dcf.html" class="external-link">read.dcf</a></span><span class="op">(</span><span class="st">"DESCRIPTION"</span>, fields <span class="op">=</span> <span class="st">"Remotes"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>  <span class="st">","</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p>Choose <strong>one</strong> of the following source-data routes:</p>
+<p><strong>A. Exact validated local source</strong> — use the extracted <code>chopin.data</code> source matching the BMF checksum manifest. Adapt the path to your computer.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">source_dir</span> <span class="op">&lt;-</span> <span class="st">"C:/path/to/extracted/chopin.data"</span></span>
+<span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_local</span><span class="op">(</span></span>
+<span>  <span class="va">source_dir</span>, dependencies <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  upgrade <span class="op">=</span> <span class="st">"never"</span>, force <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
+<span>  <span class="va">pins</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">pins</span>, <span class="st">"EMODnet/Btrait@"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  upgrade <span class="op">=</span> <span class="st">"never"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Restart R after installation, then set the local source location in the new session before rebuilding:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span></span>
+<span>  CHOPIN_DATA_SOURCE_DIR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"C:/path/to/extracted/chopin.data"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>In this mode, the preflight compares validated local source-file hashes and the corresponding installed R data objects.</p>
+<p><strong>B. Pinned GitHub sources</strong> — use the commits recorded in DESCRIPTION if the required repositories and commits are accessible.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="va">pins</span><span class="op">)</span></span></code></pre></div>
+<p>Restart R and clear any previous local-source override:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.unsetenv</a></span><span class="op">(</span><span class="st">"CHOPIN_DATA_SOURCE_DIR"</span><span class="op">)</span></span></code></pre></div>
+<p>On macOS, graphical dependencies of <code>Btrait</code> may require <a href="https://www.xquartz.org/" class="external-link">XQuartz</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-run-the-analytical-pipeline">3. Run the analytical pipeline<a class="anchor" aria-label="anchor" href="#id_3-run-the-analytical-pipeline"></a>
+</h3>
+<p>The reference settings are defined in <a href="data-raw/00_CHOPIN_config.R"><code>data-raw/00_CHOPIN_config.R</code></a>: <code>SOLE_SEASON = "autumn"</code> and <code>SAVE_TO_PACKAGE = TRUE</code>.</p>
+<p>In a fresh session (with the source-data route configured as above):</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/00_RUN_ALL_FROM_SCRATCH.R"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"results/BUILD_COMPLETE"</span><span class="op">)</span></span></code></pre></div>
+<p>The launcher archives previously generated outputs, verifies input integrity, runs the numbered analytical stages in their required order, performs post-run consistency checks and records a reproducibility manifest. Do not run the scripts alphabetically or reuse an incomplete build.</p>
+<p>A successful <code>BUILD_COMPLETE</code> marker confirms completion of the pipeline, not independent scientific approval. See <a href="#validation-and-provenance">Validation and provenance</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-document-test-and-install">4. Document, test and install<a class="anchor" aria-label="anchor" href="#id_4-document-test-and-install"></a>
+</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">check</a></span><span class="op">(</span>document <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>Expected: all tests pass, <strong>0 errors, 0 warnings, 0 notes</strong>.</p>
+<p>Restart R before installing the updated local package:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install.html" class="external-link">install</a></span><span class="op">(</span></span>
+<span>  upgrade <span class="op">=</span> <span class="st">"never"</span>,</span>
+<span>  dependencies <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  build_vignettes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="id_5-render-the-scientific-documents">5. Render the scientific documents<a class="anchor" aria-label="anchor" href="#id_5-render-the-scientific-documents"></a>
+</h3>
+<p>Restart R again so that the manuscripts use the newly installed datasets. Compile the supplementary information <strong>before</strong> the main manuscript.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span></span>
+<span>  <span class="st">"manuscript/Article_SI.Rmd"</span>,</span>
+<span>  knit_root_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"manuscript"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span></span>
+<span>  <span class="st">"manuscript/Article.Rmd"</span>,</span>
+<span>  knit_root_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"manuscript"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>These commands generate the two Word documents using the templates and bibliography in <code>manuscript/</code>. Supplementary table and figure numbering in the article is generated from the SI source. Open both documents, update the Word fields (Ctrl+A, F9), and review figures, tables, cross-references and editorial placeholders before submission.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="package-architecture-and-reproducibility">Package architecture and reproducibility<a class="anchor" aria-label="anchor" href="#package-architecture-and-reproducibility"></a>
+</h2>
+<figure><img src="reference/figures/conceptual_workflow.png" alt="Package workflow showing version-controlled inputs, analytical pipeline, outputs and scientific reporting"><figcaption aria-hidden="true">
+Package workflow showing version-controlled inputs, analytical pipeline, outputs and scientific reporting
+</figcaption></figure><p><em>Conceptual view of the analytical workflow. The figure is a simplified overview; the current execution order is specified by the launcher and <a href="CODE_ORGANISATION.html">CODE_ORGANISATION.md</a>, including stages 12 and 13.</em></p>
+<div class="section level3">
+<h3 id="repository-contents">Repository contents<a class="anchor" aria-label="anchor" href="#repository-contents"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -106,334 +371,234 @@ Architecture of the chopin.BMF package
 </tr></thead>
 <tbody>
 <tr>
-<td align="left">
-<code>R/</code>, <code>data/</code>, <code>man/</code>
-</td>
-<td align="left">Package code, generated package datasets, and documentation (where present).</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/00_CHOPIN_config.R</code></td>
-<td align="left">Central analysis settings, including sole sampling season.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/00_RUN_ALL_FROM_SCRATCH.R</code></td>
-<td align="left">Main entry point for rebuilding the analytical outputs.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/00_CHOPIN_preflight.R</code></td>
-<td align="left">Checks the availability of source data, required software, and input workbook.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/01_CHOPIN_contamination_gamma.R</code></td>
-<td align="left">Prepares biotic contaminant data, compound decisions, and censoring scenarios.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/02_CHOPIN_diet.R</code></td>
-<td align="left">Reconstructs diet proportions using stomach contents and reference prey masses.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/03_CHOPIN_BMF_gamma.R</code></td>
-<td align="left">Computes field-based BMF estimates and methodological comparisons.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/03b_CHOPIN_zero_safe_sensitivity.R</code></td>
-<td align="left">Complements log-ratio sensitivity analyses with bounded, zero-compatible contrasts.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/04_CHOPIN_gamma_vs_lognormal.R</code></td>
-<td align="left">Compares gamma and lognormal approaches for censored concentrations.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/05_CHOPIN_sample_inventory_supplementary.R</code></td>
-<td align="left">Produces sampling-inventory material for the SI.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/06_CHOPIN_BMF_mass_quantiles.R</code></td>
-<td align="left">Propagates Q25, median, and Q75 prey-mass assumptions to deterministic BMF sensitivity ranges.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/07_CHOPIN_leave_one_prey_out.R</code></td>
-<td align="left">Tests the influence of individual chemically analysed prey species.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/08_CHOPIN_prey_season_sensitivity.R</code></td>
-<td align="left">Examines the sensitivity to the seasonal composition of prey-chemistry samples.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/09_CHOPIN_HBCDD_isomer_bounds.R</code></td>
-<td align="left">Computes censoring-bound analyses for HBCDD isomers.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/10_CHOPIN_postrun_provenance.R</code></td>
-<td align="left">Checks the provenance and consistency of regenerated outputs.</td>
-</tr>
-<tr>
-<td align="left"><code>data-raw/11_CHOPIN_reproductibility_manifest.R</code></td>
-<td align="left">Records R/package versions, SHA-256 fingerprints of source files, and local Git provenance.</td>
+<td align="left"><a href="R/">R/</a></td>
+<td align="left">Reusable analytical functions and dataset documentation</td>
 </tr>
 <tr>
 <td align="left">
-<code>manuscript/Article.Rmd</code>, <code>manuscript/Article_SI.Rmd</code>
+<code>data/</code>, <a href="man/">man/</a>
 </td>
-<td align="left">Main article and SI source documents.</td>
+<td align="left">Generated R datasets and help pages</td>
 </tr>
 <tr>
-<td align="left">
-<code>manuscript/tables/</code>, <code>manuscript/figures/</code>
-</td>
-<td align="left">Generated tables and figures used by the manuscripts.</td>
+<td align="left"><a href="data-raw/">data-raw/</a></td>
+<td align="left">Central configuration, ordered rebuild stages and validation</td>
+</tr>
+<tr>
+<td align="left"><a href="tests/testthat/">tests/testthat/</a></td>
+<td align="left">Unit and integration tests</td>
+</tr>
+<tr>
+<td align="left"><a href="inst/extdata/">inst/extdata/</a></td>
+<td align="left">Reference prey-mass workbook, audit dictionary and chemical labels</td>
 </tr>
 <tr>
 <td align="left"><code>results/</code></td>
-<td align="left">Intermediate results, scenario comparisons, sensitivity analyses, and audit outputs.</td>
+<td align="left">Derived analytical datasets, sensitivity analyses and provenance</td>
 </tr>
 <tr>
-<td align="left"><code>inst/extdata/Gogina_data-2021-0002-01.xlsx</code></td>
-<td align="left">Literature-derived prey-mass source workbook required for the analysis.</td>
+<td align="left"><a href="manuscript/">manuscript/</a></td>
+<td align="left">R Markdown documents, templates, bibliography and generated illustrations</td>
 </tr>
 <tr>
-<td align="left"><code>manuscript/SI_crossrefs.R</code></td>
-<td align="left">Generates supplementary table and figure references used in the main manuscript.</td>
+<td align="left"><code>archive/</code></td>
+<td align="left">Validated regression snapshots and earlier analytical outputs</td>
 </tr>
 <tr>
-<td align="left"><code>man/figures/</code></td>
-<td align="left">Scientific and architectural diagrams used in the README.</td>
-</tr>
-<tr>
-<td align="left"><code>dev/0-dev_history.Rmd</code></td>
-<td align="left">Internal package maintenance, validation and release procedures.</td>
-</tr>
-<tr>
-<td align="left"><code>dev/01_CHOPIN_conceptual_diagrams.R</code></td>
-<td align="left">Generates the scientific and package architecture diagrams in PNG, SVG, and PDF formats.</td>
+<td align="left"><a href="dev/">dev/</a></td>
+<td align="left">Internal maintenance instructions and documentation diagrams</td>
 </tr>
 </tbody>
 </table>
-<p>The source scripts in <code>data-raw/</code> are needed to reproduce the study; they are <strong>not</strong> included in a standard built-package installation because <code>data-raw/</code> is listed in <code>.Rbuildignore</code>.</p>
-</div>
-<div class="section level2">
-<h2 id="requirements-and-source-data">Requirements and source data<a class="anchor" aria-label="anchor" href="#requirements-and-source-data"></a>
-</h2>
-<ul>
-<li>R <strong>&gt;= 4.1</strong> and <code>dplyr</code> <strong>&gt;= 1.1.0</strong>.</li>
-<li>The source-data package <a href="https://github.com/FlorenceMounier/chopin.data" class="external-link"><code>chopin.data</code></a>, containing <code>soles_contam</code>, <code>benthos_contam</code>, <code>soles_stomach</code>, <code>soles_G0_pools_biometrics</code>, <code>contam_info</code>, and <code>species_classif</code>.</li>
-<li>The reference workbook <code>inst/extdata/Gogina_data-2021-0002-01.xlsx</code> supplied with the source repository.</li>
-<li>The analytic pipeline requires packages declared in <code>DESCRIPTION</code>, including <code>tidyverse</code>, <code>Btrait</code>, <code>readxl</code>, <code>janitor</code>, <code>usethis</code>, <code>ggrepel</code>, <code>scales</code>, <code>tidytext</code>, <code>lubridate</code>, and <code>digest</code> (for SHA-256 verification). Word outputs use <code>flextable</code>, <code>officer</code>, <code>officedown</code>, <code>knitr</code>, and <code>rmarkdown</code>.</li>
-<li>The full rebuild uses the <strong>source checkout</strong> of <code>chopin.BMF</code>; it does not require <code>chopin.BMF</code> to be separately installed in the R library.</li>
-</ul>
-<p><code>chopin.data</code> supplies <strong>source observations</strong>. Rebuilding from scratch means starting without <strong>derived outputs</strong> in <code>data/</code>, <code>results/</code>, and the generated manuscript figure/table folders; it does <strong>not</strong> mean rebuilding without the required source data.</p>
-<p>The literature-derived individual prey-mass reference workbook (<code>inst/extdata/Gogina_data-2021-0002-01.xlsx</code>) is version-controlled through its SHA-256 checksum, recorded in <code>data-raw/source_checksums.csv</code>. The preflight script verifies the workbook’s integrity before running the analysis pipeline. This ensures that reconstructed dietary biomass contributions are calculated using the documented source file.</p>
-</div>
-<div class="section level2">
-<h2 id="install-dependencies">Install dependencies<a class="anchor" aria-label="anchor" href="#install-dependencies"></a>
-</h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"tidyverse"</span>, <span class="st">"readxl"</span>, <span class="st">"janitor"</span>, <span class="st">"usethis"</span>, <span class="st">"digest"</span>,</span>
-<span>  <span class="st">"ggrepel"</span>, <span class="st">"scales"</span>, <span class="st">"tidytext"</span>, <span class="st">"lubridate"</span>, <span class="st">"devtools"</span>,</span>
-<span>  <span class="st">"flextable"</span>, <span class="st">"officer"</span>, <span class="st">"officedown"</span>, <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span>,</span>
-<span>  <span class="st">"writexl"</span>, <span class="st">"zip"</span>, <span class="st">"pak"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Install Btrait and chopin.data from its appropriate source if not already installed.</span></span>
-<span><span class="co"># Keep a single source of truth: use the commit pinned in DESCRIPTION.</span></span>
-<span><span class="va">remotes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/dcf.html" class="external-link">read.dcf</a></span><span class="op">(</span><span class="st">"DESCRIPTION"</span>, fields <span class="op">=</span> <span class="st">"Remotes"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span>, <span class="st">","</span>,</span>
-<span>  fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">remotes</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">remotes</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="va">remotes</span><span class="op">)</span></span></code></pre></div>
-<p>The <code>Remotes</code> field in <code>DESCRIPTION</code> pins both <code>chopin.data</code> and <code>Btrait</code> to specific Git commits. The installation command above reads these references directly, avoiding duplication of commit identifiers in this README. The analytical preflight checks verify that the installed packages match the pinned commits before rebuilding the analyses.</p>
-<p>The pinned references should only be changed when an updated dependency version has been intentionally selected and validated. Such a change requires rebuilding and revalidating the analytical outputs.</p>
-<p>A standard installation of the research package itself may be useful for inspecting package objects:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"FlorenceMounier/chopin.BMF"</span><span class="op">)</span></span></code></pre></div>
-<p>However, to rerun the full analysis, <strong>clone or download the complete source repository</strong>, rather than relying on this installation alone.</p>
-<p><strong>macOS users:</strong> The <code>Btrait</code> dependency requires XQuartz through its graphical dependencies. If XQuartz is not already installed, download it from <a href="https://www.xquartz.org/" class="external-link uri">https://www.xquartz.org/</a> or install it using Homebrew (<code>brew install --cask xquartz</code>) before installing the R dependencies.</p>
-</div>
-<div class="section level2">
-<h2 id="full-analytical-rebuild">Full analytical rebuild<a class="anchor" aria-label="anchor" href="#full-analytical-rebuild"></a>
-</h2>
-<div class="section level3">
-<h3 id="id_1-obtain-and-open-the-source-repository">1. Obtain and open the source repository<a class="anchor" aria-label="anchor" href="#id_1-obtain-and-open-the-source-repository"></a>
-</h3>
-<p>To reproduce the published analyses, download the archived version of <code>chopin.BMF</code> identified by the version-specific DOI provided in the Citation and availability section. The complete source repository, including its original directory structure, is required.</p>
-<p>For development purposes, the GitHub repository can also be cloned using the following commands:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/FlorenceMounier/chopin.BMF.git</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="bu">cd</span> chopin.BMF</span></code></pre></div>
-<p>Run all commands below from the <strong>project root</strong>: the directory containing <code>DESCRIPTION</code> and <code>data-raw/</code>.</p>
 </div>
 <div class="section level3">
-<h3 id="id_2-check-the-analysis-settings">2. Check the analysis settings<a class="anchor" aria-label="anchor" href="#id_2-check-the-analysis-settings"></a>
+<h3 id="analytical-pipeline">Analytical pipeline<a class="anchor" aria-label="anchor" href="#analytical-pipeline"></a>
 </h3>
-<p>The central configuration file is <code>data-raw/00_CHOPIN_config.R</code>. In the archived pipeline, the main setting is:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">SOLE_SEASON</span> <span class="op">&lt;-</span> <span class="st">"autumn"</span></span>
-<span><span class="va">SAVE_TO_PACKAGE</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span></code></pre></div>
-<p><code>SOLE_SEASON = "autumn"</code> selects the age-0 sole chemistry used for the reference analyses; <code>SAVE_TO_PACKAGE = TRUE</code> allows the scripts to regenerate relevant objects in <code>data/</code>.</p>
-</div>
-<div class="section level3">
-<h3 id="id_3-run-the-pipeline">3. Run the pipeline<a class="anchor" aria-label="anchor" href="#id_3-run-the-pipeline"></a>
-</h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/00_RUN_ALL_FROM_SCRATCH.R"</span><span class="op">)</span></span></code></pre></div>
-<p>This launcher executes the preflight checks, scripts <strong>01, 02, 03, 03b and 04–09</strong> in order, followed by <code>10_CHOPIN_postrun_provenance.R</code> and <code>11_CHOPIN_reproducibility_manifest.R</code>. Each script is sourced in its own environment to minimise unintended dependencies on previously created R objects.</p>
-<p>The pipeline regenerates the analytical outputs, derived package datasets, manuscript tables and figures, and reproducibility records. The versioned source repository is archived separately in a permanent repository to preserve the complete project structure and ensure long-term accessibility.</p>
-<p>The main intermediate results include:</p>
+<p>The full analytical sequence is defined in <a href="data-raw/00_RUN_ALL_FROM_SCRATCH.R"><code>00_RUN_ALL_FROM_SCRATCH.R</code></a>. It runs these stages:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Stages</th>
+<th align="left">Responsibility</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">00</td>
+<td align="left">Preflight, source verification and configuration</td>
+</tr>
+<tr>
+<td align="left">01–03</td>
+<td align="left">Chemical preparation, diet reconstruction and BMF estimation</td>
+</tr>
+<tr>
+<td align="left">03b–09</td>
+<td align="left">Supporting analyses: zero-compatible contrasts, gamma/lognormal comparison, sampling inventory, mass quantiles, prey representation and HBCDD bounds</td>
+</tr>
+<tr>
+<td align="left">13</td>
+<td align="left">Combined summary of separately evaluated sensitivity scenarios</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">Source and result consistency checks against validated snapshots</td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left">Descriptive isotope protocol inventory, independent of BMF calculations</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">Source/output fingerprints and reproducibility records</td>
+</tr>
+</tbody>
+</table>
+<p>The two conceptual illustrations in this README are generated programmatically by <a href="dev/01_CHOPIN_conceptual_diagrams.R">dev/01_CHOPIN_conceptual_diagrams.R</a>. They describe the research framework rather than measured data.</p>
+<p>For developers:</p>
 <ul>
 <li>
-<code>results/scenarios.rds</code>: censored-contaminant scenarios;</li>
+<a href="CODE_ORGANISATION.html">Code organisation</a> — responsibilities, inputs, outputs and tests.</li>
 <li>
-<code>results/prey.rds</code>: chemically characterised prey data;</li>
+<a href="dev/0-dev_history.Rmd">Maintenance and release workflow</a> — executable operational notebook.</li>
 <li>
-<code>results/prop_diet.rds</code>: reconstructed dietary weights;</li>
+<a href="NEWS.html">NEWS</a> — changes by version.</li>
 <li>
-<code>results/bmf_compare.rds</code>: reference and alternative field-based BMF estimates;</li>
-<li>
-<code>results/mass_quantiles/</code>: deterministic prey-mass sensitivity results;</li>
-<li>
-<code>results/reviewer_checks/</code>: provenance checks.</li>
+<a href="MIGRATION_NOTES.html">Migration notes</a> and <a href="FINAL_REVIEW.html">final review</a> — historical migration and validation records.</li>
 </ul>
-<p>Scripts also create tables and figures under <code>manuscript/tables/</code> and <code>manuscript/figures/</code>.</p>
-<p>The zero-compatible sensitivity script <code>03b_CHOPIN_zero_safe_sensitivity.R</code> is included in the launcher immediately after script 03. Its results are regenerated automatically; it does not need to be sourced separately.</p>
+<p>Do not edit generated RDA, CSV or Word files to change scientific results; modify the corresponding source files and regenerate the relevant outputs.</p>
 </div>
-<div class="section level3">
-<h3 id="id_4-render-the-manuscript-and-supplementary-information">4. Render the manuscript and Supplementary Information<a class="anchor" aria-label="anchor" href="#id_4-render-the-manuscript-and-supplementary-information"></a>
-</h3>
-<p>After rebuilding the analytical outputs, install the updated local package to ensure that manuscript compilation uses the regenerated package datasets.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span></span>
-<span>  upgrade <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  dependencies <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  build_vignettes <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>The manuscript sources are <code>manuscript/Article.Rmd</code> and <code>manuscript/Article_SI.Rmd</code>. They produce Word documents using the project templates and bibliography.</p>
-<p>Open each Rmd in RStudio and use <strong>Knit</strong>, or render programmatically once paths to generated tables and figures are consistent with the document’s working directory:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span></span>
-<span>  <span class="st">"manuscript/Article_SI.Rmd"</span>,</span>
-<span>  knit_root_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"manuscript"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span></span>
-<span>  <span class="st">"manuscript/Article.Rmd"</span>,</span>
-<span>  knit_root_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath</a></span><span class="op">(</span><span class="st">"manuscript"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>When using Microsoft Word, update all document fields (Ctrl+A followed by F9) and save both documents to ensure that captions and cross-references are correctly displayed.</p>
-<p>The manuscript is <strong>not</strong> rendered by <code>00_RUN_ALL_FROM_SCRATCH.R</code>: run the analytical scripts first, then render both documents. If a table or figure cannot be found during knitting, inspect its path relative to <code>manuscript/</code> and verify that the producing script was executed.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="methodological-scope-and-interpretation">Methodological scope and interpretation<a class="anchor" aria-label="anchor" href="#methodological-scope-and-interpretation"></a>
-</h2>
-<p>The workflow reconstructs dietary chemical denominators using measured concentrations of chemically characterised prey and dietary weights estimated from stomach contents and literature-derived individual masses. PCB and HBCDD concentrations are expressed on a lipid-weight basis (ng/g lipid weight), whereas PFAS concentrations are expressed on a dry-weight basis (ng/g dry weight). Sample-specific HBCDD limits of quantification and PFAS limits of quantification are expressed on the same mass basis as their corresponding concentrations. All PCB concentrations are quantified and require no treatment of left-censored observations. Diet weighting does not turn these normalised concentrations into a physical reconstructed meal.</p>
-<p>Sensitivity assessments examine alternative treatment of censored values, diet weighting, prey-mass Q25/median/Q75 assumptions, omission of chemically characterised prey species, prey sampling season, and HBCDD-specific censoring bounds.</p>
-<ul>
-<li>The <strong>Q25/median/Q75 ranges are deterministic sensitivity ranges</strong>, not confidence intervals or credible intervals; the minimum and maximum are calculated across the tested scenarios and need not correspond to Q25 and Q75 respectively.</li>
-<li>The <strong>leave-one-prey-out</strong> analysis tests the influence of species represented in the chemical dataset, <strong>not</strong> uncertainty about the identity of prey actually consumed.</li>
-<li>HBCDD censoring bounds are analytical bounds under specified assumptions, <strong>not</strong> statistical confidence intervals.</li>
-<li>Ratios above or below unity should not, by themselves, be interpreted as proof of trophic transfer efficiency, causal biomagnification, or in-vivo metabolism.</li>
-</ul>
-<p>Refer to <code>manuscript/Article.Rmd</code> and <code>manuscript/Article_SI.Rmd</code> for the detailed methods, selection rules, results, and limitations.</p>
 </div>
 <div class="section level2">
 <h2 id="validation-and-provenance">Validation and provenance<a class="anchor" aria-label="anchor" href="#validation-and-provenance"></a>
 </h2>
-<p>The pipeline runs the post-run consistency check (script 10) and automatically records source fingerprints, installed <code>chopin.data</code> metadata, Git commit information, and <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> through the reproducibility manifest (script 11). To check the package itself:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Post-run checks and the manifest are already run by the main launcher.</span></span>
-<span><span class="co"># Optional independent package check (requires devtools):</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Review the provenance records:</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"results/provenance/chopin_data_version.csv"</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"results/provenance/git_provenance.csv"</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>For publication-grade reproducibility, the recorded source fingerprints, pinned and installed dependency commits, reference workbook checksum, and R/package versions should be verified against the validated analysis.</p>
-<p>The Git provenance records the repository state at the time of manifest generation. When generated outputs and provenance records are subsequently committed, the final release commit may differ from the commit recorded in the manifest. The SHA-256 source fingerprints identify the individual source files, whereas the Git release tag and version-specific archive DOI identify the final archived repository.</p>
-<p>Uncommitted source modifications are reported through the <code>git_dirty</code> field. A successful provenance check does not replace an independently verified clean-environment rebuild.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span></span>
-<span>  <span class="st">"results/provenance/source_hashes.csv"</span>,</span>
-<span>  show_col_types <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">)</span>,</span>
-<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">sha256</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">sha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span>
-<span>  <span class="va">h</span><span class="op">$</span><span class="va">file</span>,</span>
-<span>  <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
+<p>The analytical pipeline records source-data checks, SHA-256 fingerprints of source and derived files, dependency versions, the R session and the Git state. It also checks the 384 BMF estimates and 1,344 sensitivity values against the locally validated 0.2.0.9001 reference snapshot. These are regression checks, not independent scientific replication.</p>
+<div class="section level3">
+<h3 id="key-diagnostics">Key diagnostics<a class="anchor" aria-label="anchor" href="#key-diagnostics"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">File in <code>results/</code>
+</th>
+<th align="left">What it documents</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><code>reviewer_checks/03_validation_summary.csv</code></td>
+<td align="left">Input and output reference counts</td>
+</tr>
+<tr>
+<td align="left"><code>reviewer_checks/BMF_validated_9001_vs_revision.csv</code></td>
+<td align="left">Comparison with validated BMFs</td>
+</tr>
+<tr>
+<td align="left"><code>reviewer_checks/cross_sensitivity_validated_9001_vs_revision.csv</code></td>
+<td align="left">Comparison of scenario values</td>
+</tr>
+<tr>
+<td align="left"><code>reviewer_checks/BMF_cross_sensitivity_summary.csv</code></td>
+<td align="left">Compound-specific robustness</td>
+</tr>
+<tr>
+<td align="left"><code>gamma_vs_lognormal/aic_summary.csv</code></td>
+<td align="left">Paired fit diagnostics</td>
+</tr>
+<tr>
+<td align="left"><code>diet_mass_coverage.csv</code></td>
+<td align="left">Estimated mass coverage of retained dietary taxa</td>
+</tr>
+<tr>
+<td align="left"><code>provenance/</code></td>
+<td align="left">Source/output fingerprints, dependency and Git provenance</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="check-the-recorded-files">Check the recorded files<a class="anchor" aria-label="anchor" href="#check-the-recorded-files"></a>
+</h3>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">verify_hashes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">manifest</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="va">manifest</span>, show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">sha256</span><span class="op">)</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">sha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">h</span><span class="op">$</span><span class="va">file</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">digest</span><span class="fu">::</span><span class="fu"><a href="https://eddelbuettel.github.io/digest/man/digest.html" class="external-link">digest</a></span><span class="op">(</span><span class="va">f</span>, algo <span class="op">=</span> <span class="st">"sha256"</span>, file <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="op">}</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">changed</span> <span class="op">&lt;-</span> <span class="va">h</span><span class="op">$</span><span class="va">file</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">sha</span><span class="op">)</span> <span class="op">!=</span> <span class="va">h</span><span class="op">$</span><span class="va">sha256</span><span class="op">]</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">changed</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">changed</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">changed</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">sha</span><span class="op">)</span> <span class="op">==</span> <span class="va">h</span><span class="op">$</span><span class="va">sha256</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">verify_hashes</span><span class="op">(</span><span class="st">"results/provenance/source_hashes.csv"</span><span class="op">)</span></span>
+<span><span class="fu">verify_hashes</span><span class="op">(</span><span class="st">"results/provenance/output_hashes.csv"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span>, <span class="st">" source fingerprints verified."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"results/provenance/chopin_data_version.csv"</span>,</span>
+<span>                show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html" class="external-link">read_csv</a></span><span class="op">(</span><span class="st">"results/provenance/git_provenance.csv"</span>,</span>
+<span>                show_col_types <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>Generate the README from its source before a final analytical rebuild. If tracked source files have subsequently changed, review all differences and follow the maintenance workflow before refreshing the manifest. Do not regenerate hashes merely to hide an unexpected result difference. The Git commit recorded during generation may differ from the later commit containing these outputs; the exact published source is identified by its release tag and archived DOI.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="archival-and-release-procedure">Archival and release procedure<a class="anchor" aria-label="anchor" href="#archival-and-release-procedure"></a>
 </h2>
-<p>For each version associated with a manuscript submission or publication:</p>
-<ol style="list-style-type: decimal">
-<li>Rebuild the analytical pipeline from a clean R session.</li>
-<li>Check the regenerated datasets, analytical results, supplementary tables, and figures.</li>
-<li>Validate the package documentation and install the updated local package.</li>
-<li>Render the Supplementary Information and main manuscript, in that order.</li>
-<li>Regenerate and verify the reproducibility manifest after all source files have been finalised.</li>
-<li>Commit the validated source files and outputs to Git.</li>
-<li>Create a versioned Git release tag corresponding to the validated analysis.</li>
-<li>Archive the complete tagged source repository in Zenodo, preserving its original directory structure.</li>
-</ol>
-<p>The archived release provides the complete analytical workflow, derived datasets, methodological sensitivity analyses, reproducibility records, and manuscript source files. The manuscript and its Supplementary Information are submitted separately to the journal.</p>
-<p>The version-specific DOI identifies the exact archived release used to produce the submitted results. Subsequent revisions should be archived as new versions without replacing previously archived releases.</p>
-<p>Detailed internal package maintenance and release commands are documented in <code>dev/0-dev_history.Rmd</code>.</p>
+<p>A publication release requires a clean rebuild, scientific review, successful tests and R CMD check, final manuscript renders and verified provenance. The version must be set in DESCRIPTION <strong>before</strong> the final rebuild.</p>
+<p>The complete tagged repository, including the analytical scripts and source materials required for reproduction, is intended for permanent archiving in Zenodo, subject to redistribution rights. The version-specific DOI will identify the exact published analytical release. Subsequent revisions should be archived as new versions.</p>
+<p>Detailed commands for internal development, validation, GitHub and release preparation are available in the <a href="dev/0-dev_history.Rmd">maintenance notebook</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="citation-and-availability">Citation and availability<a class="anchor" aria-label="anchor" href="#citation-and-availability"></a>
 </h2>
-<div class="section level3">
-<h3 id="analysis-code-and-derived-data">Analysis code and derived data<a class="anchor" aria-label="anchor" href="#analysis-code-and-derived-data"></a>
-</h3>
-<p>The complete analytical workflow and derived datasets supporting this study are available in the chopin.BMF R research package.</p>
-<ul>
-<li><p>Development repository: <a href="https://github.com/FlorenceMounier/chopin.BMF" class="external-link uri">https://github.com/FlorenceMounier/chopin.BMF</a></p></li>
-<li><p>Archived release: [VERSION]</p></li>
-<li><p>Version-specific DOI: [DOI]</p></li>
-</ul>
-<p>The archived release contains the complete source repository, including analysis scripts, generated datasets, methodological sensitivity analyses, reproducibility records, and manuscript source files.</p>
-</div>
-<div class="section level3">
-<h3 id="source-observations">Source observations<a class="anchor" aria-label="anchor" href="#source-observations"></a>
-</h3>
-<p>The underlying observations from the CHOPIN project are provided in the chopin.data R data package.</p>
-<ul>
-<li><p>Development repository: <a href="https://github.com/FlorenceMounier/chopin.data" class="external-link uri">https://github.com/FlorenceMounier/chopin.data</a></p></li>
-<li><p>Source-data version: [VERSION]</p></li>
-<li><p>Version-specific DOI: [DOI]</p></li>
-</ul>
-<p>The exact source-data commit required to reproduce the analyses is pinned in the Remotes field of DESCRIPTION and recorded in the reproducibility manifest.</p>
-</div>
-<div class="section level3">
-<h3 id="associated-publications">Associated publications<a class="anchor" aria-label="anchor" href="#associated-publications"></a>
-</h3>
-<ul>
-<li><p>Research article: [ARTICLE REFERENCE AND DOI]</p></li>
-<li><p>CHOPIN data descriptor: [DATA PAPER REFERENCE AND DOI]</p></li>
-</ul>
-<p>When reproducing or citing the analyses, please refer to the version-specific archived releases rather than the current GitHub development branches.</p>
-</div>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Resource</th>
+<th align="left">Current availability</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">Analysis code and derived data</td>
+<td align="left"><a href="https://github.com/FlorenceMounier/chopin.BMF" class="external-link">chopin.BMF development repository</a></td>
+</tr>
+<tr>
+<td align="left">Source observations</td>
+<td align="left">
+<a href="https://github.com/FlorenceMounier/chopin.data" class="external-link">chopin.data development repository</a>; validated version 0.1.0</td>
+</tr>
+<tr>
+<td align="left">Versioned analysis archive</td>
+<td align="left">Release tag and DOI to be assigned at formal deposit</td>
+</tr>
+<tr>
+<td align="left">Version-specific source-data archive</td>
+<td align="left">DOI to be confirmed for the validated source</td>
+</tr>
+<tr>
+<td align="left">Research article and data descriptor</td>
+<td align="left">Publication references to be completed when available</td>
+</tr>
+</tbody>
+</table>
+<p>When citing or reproducing the study, use the exact versioned releases and DOIs once available, rather than a moving development branch. The source-data pin and provenance records identify the input version used for this analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>The analysis code is distributed under the MIT License; see <code>LICENSE</code>.</p>
-<p>Source observations provided by <code>chopin.data</code> and third-party datasets used in the analytical workflow remain subject to their respective licensing and attribution requirements.</p>
-<p>The third-party workbook Gogina_data-2021-0002-01.xlsx is reproduced from Gogina, Zettler and Zettler (2021), Dataset of weight-to-weight conversion factors for benthic macrofauna of the Baltic and the North Seas (Data release 1), <a href="https://doi.org/10.12754/data-2021-0002" class="external-link uri">https://doi.org/10.12754/data-2021-0002</a>, licensed under CC BY 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/" class="external-link uri">https://creativecommons.org/licenses/by/4.0/</a>). The original workbook is retained without modification.</p>
+<p>The analysis code is distributed under the MIT License; see <a href="LICENSE">LICENSE</a>. Source observations from <code>chopin.data</code> and third-party datasets remain subject to their own licensing and attribution requirements.</p>
+<p>The unmodified reference workbook <code>Gogina_data-2021-0002-01.xlsx</code> is from Gogina, Zettler and Zettler (2021), *Dataset of weight-to-weight conversion factors for benthic macrofauna of the Baltic and the North Seas (Data release 2), <a href="https://doi.org/10.12754/data-2021-0002-01" class="external-link">doi:10.12754/data-2021-0002-01</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">

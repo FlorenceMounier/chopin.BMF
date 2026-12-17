@@ -11,7 +11,7 @@ bmf_effects
 
 ## Format
 
-A data frame with 128 rows and 16 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

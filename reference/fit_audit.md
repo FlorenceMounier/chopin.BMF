@@ -11,7 +11,7 @@ fit_audit
 
 ## Format
 
-A data frame with 480 rows and 21 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `family`:
 
@@ -35,7 +35,7 @@ A data frame with 480 rows and 21 columns.
   Fitted concentration distribution (gamma in the packaged fit_audit
   object).
 
-- `n`:
+- `n_observations`:
 
   Number of analytical sample-compound records used for a
   compound-by-compartment-by-group gamma fit.
@@ -44,19 +44,19 @@ A data frame with 480 rows and 21 columns.
 
   Number of censored analytical records.
 
-- `n_uncensored`:
+- `n_positive_observations`:
 
   Number of uncensored analytical records.
 
 - `pct_censored`:
 
   Percentage of censored analytical records, 100 times n_censored
-  divided by n.
+  divided by n_observations.
 
 - `fit_status`:
 
-  Status of likelihood optimisation: fitted, insufficient_data, failed
-  or excluded, as appropriate.
+  Status: fitted, not_needed (no censored observations),
+  insufficient_data, failed or excluded, as appropriate.
 
 - `fallback_method`:
 
@@ -67,16 +67,6 @@ A data frame with 480 rows and 21 columns.
 
   Diagnostic message explaining a failed/infeasible fit when applicable.
 
-- `parameter_1`:
-
-  First distribution parameter: gamma shape for the gamma audit
-  (dimensionless).
-
-- `parameter_2`:
-
-  Second distribution parameter: gamma scale for the gamma audit (same
-  units as concentration).
-
 - `n_imputed`:
 
   Number of censored records requiring imputation in the fitting group.
@@ -86,7 +76,7 @@ A data frame with 480 rows and 21 columns.
   Number of censored records imputed using successful gamma
   maximum-likelihood fitting.
 
-- `n_imputed_fallback`:
+- `n_imputed_loq_half`:
 
   Number of censored records assigned a fallback value (LOQ/2).
 
@@ -94,20 +84,50 @@ A data frame with 480 rows and 21 columns.
 
   Number of records with non-finite imputed concentrations.
 
-- `imputed_min`:
+- `imputed_concentration_min`:
 
   Minimum imputed censored concentration (same concentration units as
   the compound).
 
-- `imputed_median`:
+- `imputed_concentration_median`:
 
   Median imputed censored concentration (same concentration units as the
   compound).
 
-- `imputed_max`:
+- `imputed_concentration_max`:
 
   Maximum imputed censored concentration (same concentration units as
   the compound).
+
+- `unit`:
+
+  Analysis concentration unit.
+
+- `gamma_shape`:
+
+  Gamma shape parameter (dimensionless).
+
+- `gamma_scale`:
+
+  Gamma scale on original concentration axis.
+
+- `lognormal_meanlog`:
+
+  Lognormal meanlog on original concentration axis (NA for gamma).
+
+- `lognormal_sdlog`:
+
+  Lognormal sdlog (NA for gamma).
+
+- `log_likelihood`:
+
+  Maximised censored log-likelihood on original concentration axis (NA
+  unless fitted).
+
+- `AIC`:
+
+  Akaike information criterion, 4 minus twice log_likelihood for two
+  parameters; compare only identical observation groups and units.
 
 ## Source
 
@@ -120,7 +140,9 @@ mass references where relevant.
 A gamma distribution is fitted by censored-data maximum likelihood where
 there are sufficient observations and uncensored values. Shape and scale
 are gamma parameters, not regression coefficients. For unsuccessful
-fits, censored observations receive LOQ/2. Parameter_1 is gamma shape
-(dimensionless); parameter_2 is gamma scale with the same concentration
-units as the compound. imputed_min, imputed_median and imputed_max refer
-to imputed censored concentrations, not uncertainty limits.
+fits, censored observations receive LOQ/2. Gamma shape is dimensionless
+and gamma scale is on the original analysis concentration axis.
+Lognormal fields are NA in this gamma-only dataset.
+imputed_concentration_min, imputed_concentration_median and
+imputed_concentration_max refer to imputed censored concentrations, not
+uncertainty limits.

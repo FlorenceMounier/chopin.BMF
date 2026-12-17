@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">chopin.BMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with 1690 rows and 20 columns.</p><dl><dt><code>sample_id</code></dt>
+    <p>A data frame; dimensions depend on the regenerated analytical outputs.</p><dl><dt><code>sample_id</code></dt>
 <dd><p>Biological sample or pool identifier from the source chemical dataset.</p></dd>
 
 <dt><code>compartment</code></dt>
@@ -59,7 +59,7 @@
 <dt><code>feeding_mode</code></dt>
 <dd><p>Source ecological feeding-mode category when available; may be missing for soles.</p></dd>
 
-<dt><code>dry_fraction</code></dt>
+<dt><code>dry_content_percent</code></dt>
 <dd><p>Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.</p></dd>
 
 <dt><code>lipid_fraction</code></dt>
@@ -78,13 +78,52 @@
 <dd><p>Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.</p></dd>
 
 <dt><code>concentration</code></dt>
-<dd><p>Measured or source-prepared concentration in the unit field; censored records follow the family-specific source encoding.</p></dd>
+<dd><p>Positive concentration on the analysis unit basis; left-censored records have NA concentration and an applicable LOQ. Missing records are excluded from these analysis datasets.</p></dd>
+
+<dt><code>matrix</code></dt>
+<dd><p>Source sample matrix (sole or benthos).</p></dd>
+
+<dt><code>sample_TAG</code></dt>
+<dd><p>Source sample identifier.</p></dd>
+
+<dt><code>sample_type</code></dt>
+<dd><p>Analytical sample type (pool).</p></dd>
+
+<dt><code>estimated</code></dt>
+<dd><p>Logical flag for estimated positive observations.</p></dd>
+
+<dt><code>observation_status</code></dt>
+<dd><p>Explicit analytical status: positive, positive_estimated, left_censored or missing.</p></dd>
+
+<dt><code>reported_value</code></dt>
+<dd><p>Original reported analytical value.</p></dd>
+
+<dt><code>reported_unit</code></dt>
+<dd><p>Unit reported before normalisation.</p></dd>
+
+<dt><code>concentration_source</code></dt>
+<dd><p>Original positive concentration, before analysis normalisation.</p></dd>
+
+<dt><code>source_unit</code></dt>
+<dd><p>Original concentration unit.</p></dd>
+
+<dt><code>loq_source_value</code></dt>
+<dd><p>Original LOQ before analysis normalisation.</p></dd>
+
+<dt><code>loq_source</code></dt>
+<dd><p>Source of the limit of quantification.</p></dd>
+
+<dt><code>source_sheet</code></dt>
+<dd><p>Workbook source sheet.</p></dd>
+
+<dt><code>source_row</code></dt>
+<dd><p>Workbook source row.</p></dd>
 
 <dt><code>censored</code></dt>
 <dd><p>Logical flag: TRUE if the analytical observation is left-censored at its LOQ.</p></dd>
 
 <dt><code>loq</code></dt>
-<dd><p>Limit of quantification (same units as concentration), recorded as 0 for uncensored PCB and HBCDD in the preparation.</p></dd>
+<dd><p>Limit of quantification (same units as concentration), may be missing for uncensored observations.</p></dd>
 
 <dt><code>imputation_method</code></dt>
 <dd><p>Treatment of censored records under gamma fitting: observed, mle or loq_half_fallback.</p></dd>
@@ -100,6 +139,36 @@
 
 <dt><code>value_mle</code></dt>
 <dd><p>Concentration after gamma conditional-expectation imputation, using LOQ/2 when fitting fails (same units as concentration).</p></dd>
+
+<dt><code>class</code></dt>
+<dd><p>Sole age class; missing for benthos.</p></dd>
+
+<dt><code>concentration_basis</code></dt>
+<dd><p>Reference biological mass for sole concentration reporting; missing for benthos.</p></dd>
+
+<dt><code>date</code></dt>
+<dd><p>Sampling date reported for the analytical record.</p></dd>
+
+<dt><code>lip_dw_percent</code></dt>
+<dd><p>Measured lipid content as percent dry weight.</p></dd>
+
+<dt><code>mass_mean_ind_gww</code></dt>
+<dd><p>Mean individual whole-fish wet mass (g); missing for benthos.</p></dd>
+
+<dt><code>mass_pool_eviscerated_gww</code></dt>
+<dd><p>Combined eviscerated wet mass including liver (g); missing if incomplete or benthos.</p></dd>
+
+<dt><code>mass_sum_fish_gww</code></dt>
+<dd><p>Combined whole-fish wet mass (g); missing for benthos.</p></dd>
+
+<dt><code>sample_preparation</code></dt>
+<dd><p>Biological preparation of sole sample; missing for benthos.</p></dd>
+
+<dt><code>season</code></dt>
+<dd><p>Recorded sampling season.</p></dd>
+
+<dt><code>sub_family</code></dt>
+<dd><p>Source chemical sub-family.</p></dd>
 
 
 </dl></div>

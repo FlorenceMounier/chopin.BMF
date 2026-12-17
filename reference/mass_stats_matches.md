@@ -11,7 +11,7 @@ mass_stats_matches
 
 ## Format
 
-A data frame with 62 rows and 13 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `observed_species`:
 

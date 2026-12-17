@@ -12,7 +12,7 @@ bmf_compare
 
 ## Format
 
-A data frame with 384 rows and 14 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

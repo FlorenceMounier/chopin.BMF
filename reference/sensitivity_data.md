@@ -11,7 +11,7 @@ sensitivity_data
 
 ## Format
 
-A data frame with 128 rows and 19 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

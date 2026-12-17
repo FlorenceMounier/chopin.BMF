@@ -12,7 +12,7 @@ family_summary
 
 ## Format
 
-A data frame with 12 rows and 5 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

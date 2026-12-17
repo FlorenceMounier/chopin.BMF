@@ -11,7 +11,7 @@ family_sensitivity
 
 ## Format
 
-A data frame with 3 rows and 7 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `family`:
 

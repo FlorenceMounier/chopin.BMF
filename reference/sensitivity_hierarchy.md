@@ -12,7 +12,7 @@ sensitivity_hierarchy
 
 ## Format
 
-A data frame with 31 rows and 13 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `family`:
 

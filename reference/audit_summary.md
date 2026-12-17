@@ -12,7 +12,7 @@ audit_summary
 
 ## Format
 
-A data frame with 8 rows and 2 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `name`:
 

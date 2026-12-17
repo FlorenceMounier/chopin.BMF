@@ -12,7 +12,7 @@ audit_final
 
 ## Format
 
-A data frame with 746 rows and 34 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `family`:
 
@@ -31,7 +31,7 @@ A data frame with 746 rows and 34 columns.
   Chemical fitting stratum: sole group or chemically analysed prey
   species.
 
-- `n`:
+- `n_observations`:
 
   Number of analytical sample-compound records for a fitting stratum.
 
@@ -39,14 +39,14 @@ A data frame with 746 rows and 34 columns.
 
   Number of censored analytical records.
 
-- `n_uncensored`:
+- `n_positive_observations`:
 
   Number of uncensored analytical records.
 
 - `pct_censored`:
 
   Percentage of censored analytical records, 100 times n_censored
-  divided by n.
+  divided by n_observations.
 
 - `loq_min`:
 
@@ -102,8 +102,8 @@ A data frame with 746 rows and 34 columns.
 
 - `fit_status`:
 
-  Status of likelihood optimisation: fitted, insufficient_data, failed
-  or excluded, as appropriate.
+  Status: fitted, not_needed (no censored observations),
+  insufficient_data, failed or excluded, as appropriate.
 
 - `fallback_method`:
 
@@ -123,7 +123,7 @@ A data frame with 746 rows and 34 columns.
   Number of censored records imputed using successful gamma
   maximum-likelihood fitting.
 
-- `n_imputed_fallback`:
+- `n_imputed_loq_half`:
 
   Number of censored records assigned a fallback value (LOQ/2).
 
@@ -131,17 +131,17 @@ A data frame with 746 rows and 34 columns.
 
   Number of records with non-finite imputed concentrations.
 
-- `imputed_min`:
+- `imputed_concentration_min`:
 
   Minimum imputed censored concentration (same concentration units as
   the compound).
 
-- `imputed_median`:
+- `imputed_concentration_median`:
 
   Median imputed censored concentration (same concentration units as the
   compound).
 
-- `imputed_max`:
+- `imputed_concentration_max`:
 
   Maximum imputed censored concentration (same concentration units as
   the compound).
@@ -170,6 +170,16 @@ A data frame with 746 rows and 34 columns.
 
   Reason for an LOQ/2 fallback, such as insufficient data or fit
   failure.
+
+- `log_likelihood`:
+
+  Maximised censored log-likelihood on original concentration axis (NA
+  unless fitted).
+
+- `AIC`:
+
+  Akaike information criterion, 4 minus twice log_likelihood for two
+  parameters; compare only identical observation groups and units.
 
 ## Source
 

@@ -11,7 +11,7 @@ bmf_prey
 
 ## Format
 
-A data frame with 1792 rows and 11 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 

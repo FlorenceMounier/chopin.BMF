@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">chopin.BMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with 480 rows and 21 columns.</p><dl><dt><code>family</code></dt>
+    <p>A data frame; dimensions depend on the regenerated analytical outputs.</p><dl><dt><code>family</code></dt>
 <dd><p>Chemical family (PCB, HBCDD or PFAS).</p></dd>
 
 <dt><code>compound_name</code></dt>
@@ -56,20 +56,20 @@
 <dt><code>distribution</code></dt>
 <dd><p>Fitted concentration distribution (gamma in the packaged fit_audit object).</p></dd>
 
-<dt><code>n</code></dt>
+<dt><code>n_observations</code></dt>
 <dd><p>Number of analytical sample-compound records used for a compound-by-compartment-by-group gamma fit.</p></dd>
 
 <dt><code>n_censored</code></dt>
 <dd><p>Number of censored analytical records.</p></dd>
 
-<dt><code>n_uncensored</code></dt>
+<dt><code>n_positive_observations</code></dt>
 <dd><p>Number of uncensored analytical records.</p></dd>
 
 <dt><code>pct_censored</code></dt>
-<dd><p>Percentage of censored analytical records, 100 times n_censored divided by n.</p></dd>
+<dd><p>Percentage of censored analytical records, 100 times n_censored divided by n_observations.</p></dd>
 
 <dt><code>fit_status</code></dt>
-<dd><p>Status of likelihood optimisation: fitted, insufficient_data, failed or excluded, as appropriate.</p></dd>
+<dd><p>Status: fitted, not_needed (no censored observations), insufficient_data, failed or excluded, as appropriate.</p></dd>
 
 <dt><code>fallback_method</code></dt>
 <dd><p>Alternative imputation used when maximum-likelihood fitting is not available (LOQ/2).</p></dd>
@@ -77,32 +77,47 @@
 <dt><code>fit_error</code></dt>
 <dd><p>Diagnostic message explaining a failed/infeasible fit when applicable.</p></dd>
 
-<dt><code>parameter_1</code></dt>
-<dd><p>First distribution parameter: gamma shape for the gamma audit (dimensionless).</p></dd>
-
-<dt><code>parameter_2</code></dt>
-<dd><p>Second distribution parameter: gamma scale for the gamma audit (same units as concentration).</p></dd>
-
 <dt><code>n_imputed</code></dt>
 <dd><p>Number of censored records requiring imputation in the fitting group.</p></dd>
 
 <dt><code>n_imputed_mle</code></dt>
 <dd><p>Number of censored records imputed using successful gamma maximum-likelihood fitting.</p></dd>
 
-<dt><code>n_imputed_fallback</code></dt>
+<dt><code>n_imputed_loq_half</code></dt>
 <dd><p>Number of censored records assigned a fallback value (LOQ/2).</p></dd>
 
 <dt><code>n_unresolved</code></dt>
 <dd><p>Number of records with non-finite imputed concentrations.</p></dd>
 
-<dt><code>imputed_min</code></dt>
+<dt><code>imputed_concentration_min</code></dt>
 <dd><p>Minimum imputed censored concentration (same concentration units as the compound).</p></dd>
 
-<dt><code>imputed_median</code></dt>
+<dt><code>imputed_concentration_median</code></dt>
 <dd><p>Median imputed censored concentration (same concentration units as the compound).</p></dd>
 
-<dt><code>imputed_max</code></dt>
+<dt><code>imputed_concentration_max</code></dt>
 <dd><p>Maximum imputed censored concentration (same concentration units as the compound).</p></dd>
+
+<dt><code>unit</code></dt>
+<dd><p>Analysis concentration unit.</p></dd>
+
+<dt><code>gamma_shape</code></dt>
+<dd><p>Gamma shape parameter (dimensionless).</p></dd>
+
+<dt><code>gamma_scale</code></dt>
+<dd><p>Gamma scale on original concentration axis.</p></dd>
+
+<dt><code>lognormal_meanlog</code></dt>
+<dd><p>Lognormal meanlog on original concentration axis (NA for gamma).</p></dd>
+
+<dt><code>lognormal_sdlog</code></dt>
+<dd><p>Lognormal sdlog (NA for gamma).</p></dd>
+
+<dt><code>log_likelihood</code></dt>
+<dd><p>Maximised censored log-likelihood on original concentration axis (NA unless fitted).</p></dd>
+
+<dt><code>AIC</code></dt>
+<dd><p>Akaike information criterion, 4 minus twice log_likelihood for two parameters; compare only identical observation groups and units.</p></dd>
 
 
 </dl></div>
@@ -112,7 +127,7 @@
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Parameter_1 is gamma shape (dimensionless); parameter_2 is gamma scale with the same concentration units as the compound. imputed_min, imputed_median and imputed_max refer to imputed censored concentrations, not uncertainty limits.</p>
+    <p>A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Gamma shape is dimensionless and gamma scale is on the original analysis concentration axis. Lognormal fields are NA in this gamma-only dataset. imputed_concentration_min, imputed_concentration_median and imputed_concentration_max refer to imputed censored concentrations, not uncertainty limits.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

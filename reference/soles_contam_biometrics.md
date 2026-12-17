@@ -1,7 +1,7 @@
 # Summary of autumn age-zero sole-pool biometrics
 
-Single-row descriptive summary of total length and wet mass in autumn G0
-chemical sole pools.
+Single-row summary of individual total length and whole-fish wet mass
+among fish in autumn G0 chemical sole pools.
 
 ## Usage
 
@@ -11,33 +11,47 @@ soles_contam_biometrics
 
 ## Format
 
-A data frame with 1 rows and 6 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
+
+- `n_pools`:
+
+  Number of selected chemical pools.
+
+- `n_individuals`:
+
+  Number of individually measured fish forming those pools.
+
+- `n_length`:
+
+  Number of finite positive lengths.
+
+- `n_mass`:
+
+  Number of finite positive whole-fish wet masses.
 
 - `median_length`:
 
-  Median total length across autumn age-zero sole samples (cm).
+  Median individual total length (cm).
 
-- `min_length_68`:
+- `length_q16`:
 
-  Minimum over pools of length_TL_cm - length_TL_cm_sd (cm); descriptive
-  source-value envelope, not a CI.
+  Empirical 16th percentile of individual total lengths (cm; type 7).
 
-- `max_length_68`:
+- `length_q84`:
 
-  Maximum over pools of length_TL_cm + length_TL_cm_sd (cm).
+  Empirical 84th percentile of individual total lengths (cm; type 7).
 
 - `median_ww`:
 
-  Median total wet mass across autumn age-zero sole pools (g wet
-  weight).
+  Median individual whole-fish wet mass (g).
 
-- `min_ww_68`:
+- `ww_q16`:
 
-  Minimum over pools of mass_tot_gww - mass_tot_gww_sd (g wet weight).
+  Empirical 16th percentile of individual wet masses (g; type 7).
 
-- `max_ww_68`:
+- `ww_q84`:
 
-  Maximum over pools of mass_tot_gww + mass_tot_gww_sd (g wet weight).
+  Empirical 84th percentile of individual wet masses (g; type 7).
 
 ## Source
 
@@ -47,7 +61,6 @@ where relevant.
 
 ## Details
 
-Length is in cm, wet mass in g. The middle columns are medians across
-pools, not averages across fish. Fields ending in 68 are extrema of
-source mean minus or plus a reported SD, and are not empirical quantiles
-or 68-percent confidence intervals.
+Descriptive statistics of individual fish matched to selected G0 autumn
+analytical pools. The central 16th-84th percentile span is descriptive,
+not a confidence interval. Chemistry remains pool-level.

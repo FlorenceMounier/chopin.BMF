@@ -12,7 +12,7 @@ prey
 
 ## Format
 
-A data frame with 2225 rows and 15 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `sample_id`:
 
@@ -42,7 +42,7 @@ A data frame with 2225 rows and 15 columns.
   Source ecological feeding-mode category when available; may be missing
   for soles.
 
-- `dry_fraction`:
+- `dry_content_percent`:
 
   Dry matter percentage from the source biometrics (source field named
   \*\_percent); recorded as provided, not assumed a 0-to-1 fraction.
@@ -73,8 +73,62 @@ A data frame with 2225 rows and 15 columns.
 
 - `concentration`:
 
-  Measured or source-prepared concentration in the unit field; censored
-  records follow the family-specific source encoding.
+  Positive concentration on the analysis unit basis; left-censored
+  records have NA concentration and an applicable LOQ. Missing records
+  are excluded from these analysis datasets.
+
+- `matrix`:
+
+  Source sample matrix (sole or benthos).
+
+- `sample_TAG`:
+
+  Source sample identifier.
+
+- `sample_type`:
+
+  Analytical sample type (pool).
+
+- `estimated`:
+
+  Logical flag for estimated positive observations.
+
+- `observation_status`:
+
+  Explicit analytical status: positive, positive_estimated,
+  left_censored or missing.
+
+- `reported_value`:
+
+  Original reported analytical value.
+
+- `reported_unit`:
+
+  Unit reported before normalisation.
+
+- `concentration_source`:
+
+  Original positive concentration, before analysis normalisation.
+
+- `source_unit`:
+
+  Original concentration unit.
+
+- `loq_source_value`:
+
+  Original LOQ before analysis normalisation.
+
+- `loq_source`:
+
+  Source of the limit of quantification.
+
+- `source_sheet`:
+
+  Workbook source sheet.
+
+- `source_row`:
+
+  Workbook source row.
 
 - `censored`:
 
@@ -83,8 +137,50 @@ A data frame with 2225 rows and 15 columns.
 
 - `loq`:
 
-  Limit of quantification (same units as concentration), recorded as 0
-  for uncensored PCB and HBCDD in the preparation.
+  Limit of quantification (same units as concentration), may be missing
+  for uncensored observations.
+
+- `class`:
+
+  Sole age class; missing for benthos.
+
+- `concentration_basis`:
+
+  Reference biological mass for sole concentration reporting; missing
+  for benthos.
+
+- `date`:
+
+  Sampling date reported for the analytical record.
+
+- `lip_dw_percent`:
+
+  Measured lipid content as percent dry weight.
+
+- `mass_mean_ind_gww`:
+
+  Mean individual whole-fish wet mass (g); missing for benthos.
+
+- `mass_pool_eviscerated_gww`:
+
+  Combined eviscerated wet mass including liver (g); missing if
+  incomplete or benthos.
+
+- `mass_sum_fish_gww`:
+
+  Combined whole-fish wet mass (g); missing for benthos.
+
+- `sample_preparation`:
+
+  Biological preparation of sole sample; missing for benthos.
+
+- `season`:
+
+  Recorded sampling season.
+
+- `sub_family`:
+
+  Source chemical sub-family.
 
 ## Source
 

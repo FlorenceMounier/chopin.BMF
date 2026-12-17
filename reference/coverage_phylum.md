@@ -11,7 +11,7 @@ coverage_phylum
 
 ## Format
 
-A data frame with 6 rows and 8 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `Phylum`:
 

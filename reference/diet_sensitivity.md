@@ -11,7 +11,7 @@ diet_sensitivity
 
 ## Format
 
-A data frame with 32 rows and 8 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `Phylum`:
 

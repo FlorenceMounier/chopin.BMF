@@ -11,7 +11,7 @@ bmf_pair_diet_compare
 
 ## Format
 
-A data frame with 384 rows and 26 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 
 - `scenario`:
 
