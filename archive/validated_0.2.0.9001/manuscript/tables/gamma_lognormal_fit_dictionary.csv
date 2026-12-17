@@ -1,0 +1,27 @@
+variable,definition
+family,Contaminant family
+compound_name,Analyte
+compartment,Sole or Prey
+group,Biological fitting stratum
+distribution,gamma or lognormal
+unit,Analysis concentration unit (ng_gdw or ng_glw)
+n_observations,Available observations (positive or censored)
+n_censored,Left-censored observations
+n_positive_observations,Positive uncensored observations (including flagged estimates)
+pct_censored,100 * n_censored / n_observations
+fit_status,"fitted, not_needed, insufficient_data or failed"
+fallback_method,loq_half if the fit cannot be used; otherwise missing
+fit_error,"Numerical failure reason, if applicable"
+gamma_shape,Gamma shape (dimensionless); fitted Gamma only
+gamma_scale,Gamma scale (analysis unit); fitted Gamma only
+lognormal_meanlog,Mean of log concentration on original analysis axis; fitted lognormal only
+lognormal_sdlog,SD of log concentration; fitted lognormal only
+log_likelihood,Maximised censored log-likelihood on original axis; fitted only
+AIC,"4 - 2 * log_likelihood; compare models on the same records, unit and LOQs"
+n_imputed,Censored observations requiring substitution
+n_imputed_mle,Censored observations imputed by successful MLE
+n_imputed_loq_half,Censored observations replaced by LOQ/2
+n_unresolved,Remaining non-finite imputed concentrations
+imputed_concentration_min,Minimum substituted censored concentration (analysis unit)
+imputed_concentration_median,Median substituted censored concentration (analysis unit)
+imputed_concentration_max,Maximum substituted censored concentration (analysis unit)

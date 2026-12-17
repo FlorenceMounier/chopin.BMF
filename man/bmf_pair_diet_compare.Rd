@@ -5,7 +5,7 @@
 \alias{bmf_pair_diet_compare}
 \title{Comparison of individual prey and reconstructed diet BMFs}
 \format{
-A data frame with 384 rows and 26 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}

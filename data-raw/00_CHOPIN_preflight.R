@@ -116,73 +116,63 @@ if (length(missing_packages)) {
 if (getRversion() < "4.1.0" || utils::packageVersion("dplyr") < "1.1.0") {
   stop("This pipeline requires R >= 4.1 and dplyr >= 1.1.")
 }
-if (!SOLE_SEASON %in% c("spring", "autumn")) {
+if (!identical(SOLE_SEASON, "autumn")) {
   stop("Set SOLE_SEASON in data-raw/00_CHOPIN_config.R.")
 }
 
 suppressPackageStartupMessages(library(dplyr))
-for (nm in c("soles_contam", "benthos_contam", "soles_stomach",
-             "soles_G0_pools_biometrics", "species_classif", "contam_info")) {
-  e <- new.env(parent = emptyenv())
-  utils::data(list = nm, package = "chopin.data", envir = e)
-  if (!exists(nm, envir = e, inherits = FALSE)) {
-    stop("Missing SOURCE dataset in chopin.data: ", nm)
-  }
+source("R/source_keys.R", local = TRUE)
+source("R/prepare_bmf_chemistry.R", local = TRUE)
+source("R/prepare_diet_observations.R", local = TRUE)
+source_objects <- c("contaminant_concentrations", "soles_samples", "benthos_samples",
+                    "soles_stomach", "soles_G0_pools_biometrics", "species_classif",
+                    "contam_info", "isotopes", "hbcdd_loq")
+loaded <- new.env(parent = emptyenv())
+for (nm in source_objects) {
+  utils::data(list = nm, package = "chopin.data", envir = loaded)
+  if (!exists(nm, envir = loaded, inherits = FALSE)) stop("Missing source dataset: ", nm)
 }
 
-# ---- Verify pinned chopin.data commit ----
-
-remotes <- trimws(strsplit(
-  read.dcf("DESCRIPTION", fields = "Remotes")[1, 1],
-  ",",
-  fixed = TRUE
-)[[1]])
-
-remote <- grep(
-  "^FlorenceMounier/chopin\\.data@",
-  remotes,
-  value = TRUE
-)
-
+remotes <- trimws(strsplit(read.dcf("DESCRIPTION", fields = "Remotes")[1,1],
+                            ",", fixed = TRUE)[[1]])
+remote <- remotes[startsWith(remotes, "FlorenceMounier/chopin.data@")]
 stopifnot(length(remote) == 1L)
-
-expected_sha <- sub("^.*@", "", remote)
-installed_sha <- utils::packageDescription("chopin.data")$RemoteSha
-
-# Normalize SHA values (remove attributes and whitespace)
-normalize_sha <- function(x) {
-  tolower(trimws(unname(as.character(x))))
+normalize_sha <- function(x) tolower(trimws(unname(as.character(x))))
+expected_sha <- normalize_sha(sub("^.*@", "", remote))
+installed_sha <- normalize_sha(utils::packageDescription("chopin.data")$RemoteSha)
+stopifnot(length(expected_sha) == 1L, grepl("^[0-9a-f]{40}$", expected_sha))
+if (as.character(utils::packageVersion("chopin.data")) != "0.1.0")
+  stop("Expected validated chopin.data 0.1.0")
+source_dir <- Sys.getenv("CHOPIN_DATA_SOURCE_DIR", unset = "")
+if (nzchar(source_dir)) {
+  manifest <- readr::read_csv("data-raw/chopin_data_source_checksums.csv", show_col_types = FALSE)
+  paths <- file.path(source_dir, manifest$file)
+  if (any(!file.exists(paths))) stop("Missing validated source files under CHOPIN_DATA_SOURCE_DIR")
+  actual <- vapply(paths, function(f) digest::digest(f, algo = "sha256", file = TRUE), character(1))
+  if (!identical(unname(actual), manifest$sha256)) stop("Validated chopin.data source checksum mismatch")
+  for (nm in source_objects) {
+    original <- new.env(parent = emptyenv())
+    load(file.path(source_dir, "data", paste0(nm, ".rda")), envir = original)
+    if (!exists(nm, original, inherits = FALSE) ||
+        !identical(get(nm, original), get(nm, loaded)))
+      stop("Installed source object differs from validated local source: ", nm)
+  }
+  verification_mode <- "validated_local_source_files_and_objects"
+} else {
+  if (length(installed_sha) != 1L || is.na(installed_sha) || installed_sha != expected_sha)
+    stop("chopin.data SHA mismatch or unavailable. Install pinned remote or set CHOPIN_DATA_SOURCE_DIR to the supplied extracted source.")
+  verification_mode <- "pinned_remote_sha"
 }
-
-expected_sha <- normalize_sha(expected_sha)
-installed_sha <- normalize_sha(installed_sha)
-
-# Check that the installed SHA is available
-if (length(installed_sha) != 1L ||
-    is.na(installed_sha) ||
-    !nzchar(installed_sha)) {
-  stop(
-    "Cannot verify chopin.data RemoteSha; ",
-    "reinstall from the pinned Remotes entry."
-  )
-}
-
-# Check SHA format and equality
-if (length(expected_sha) != 1L ||
-    is.na(expected_sha) ||
-    !grepl("^[0-9a-f]{40}$", expected_sha)) {
-  stop("Invalid chopin.data SHA in DESCRIPTION.")
-}
-
-if (installed_sha != expected_sha) {
-  stop(
-    "chopin.data SHA mismatch: expected ", expected_sha,
-    "; installed ", installed_sha
-  )
-}
-
-message("chopin.data SHA verified: ", installed_sha)
-
+prepared <- prepare_bmf_chemistry(loaded$contaminant_concentrations, loaded$soles_samples,
+                                  loaded$benthos_samples, SOLE_SEASON)
+stopifnot(nrow(prepared$metadata) == 60L, nrow(prepared$all) == 3120L,
+          nrow(prepared$available) == 2790L,
+          sum(prepared$available$censored) == 1132L,
+          sum(prepared$available$estimated) == 6L)
+diet <- prepare_diet_observations(loaded$soles_stomach, loaded$species_classif, MIN_FISH_PER_TAXON)
+stopifnot(nrow(diet$retained) == 347L, n_distinct(diet$retained$sample_TAG) == 124L,
+          n_distinct(diet$retained$species) == 26L, sum(diet$retained$N_tract) == 1509)
+message("Canonical source data and focus checks passed: ", verification_mode)
 
 # ---- Verify pinned Btrait commit ----
 
@@ -220,16 +210,10 @@ if (installed_btrait_sha != expected_btrait_sha) {
 message("Btrait SHA verified: ", installed_btrait_sha)
 
 
-e <- new.env(parent = emptyenv())
-utils::data("soles_contam", package = "chopin.data", envir = e)
-sole_seasons <- e$soles_contam |>
-  filter(class == "G0") |>
-  group_by(season) |>
-  summarise(n_pools = n_distinct(sample_TAG), .groups = "drop")
+sole_seasons <- loaded$soles_samples |>
+  filter(class == "G0", sample_type == "pool") |>
+  count(season, name = "n_pools")
 print(sole_seasons)
-if (!any(sole_seasons$season == SOLE_SEASON & sole_seasons$n_pools > 0)) {
-  stop("No age-0 sole chemistry in SOLE_SEASON=", SOLE_SEASON)
-}
 if (isTRUE(SAVE_TO_PACKAGE) && !requireNamespace("usethis", quietly = TRUE)) {
   stop("usethis required when SAVE_TO_PACKAGE = TRUE")
 }
@@ -241,6 +225,12 @@ writeLines(c(
   paste0("SOLE_SEASON=", SOLE_SEASON),
   paste0("chopin.data_version=", as.character(utils::packageVersion("chopin.data"))),
   paste0("R_version=", as.character(getRversion())),
-  paste0("SAVE_TO_PACKAGE=", SAVE_TO_PACKAGE)
+  paste0("SAVE_TO_PACKAGE=", SAVE_TO_PACKAGE),
+  paste0("source_verification=", verification_mode),
+  paste0("expected_source_sha=", expected_sha)
 ), "results/source_configuration.txt")
 message("00 preflight passed: raw data and tools available; no prior results required.")
+
+source_fingerprints <- tibble::tibble(object = source_objects, sha256 = vapply(
+  source_objects, function(nm) digest::digest(get(nm, loaded), algo = "sha256"), character(1)))
+readr::write_csv(source_fingerprints, "results/source_object_fingerprints.csv")

@@ -7,16 +7,16 @@
 #'
 #' Audit by compound, biological compartment and analytical group, combining the censoring inventory, selection decisions, fitted gamma parameters and fallback diagnostics.
 #'
-#' @format A data frame with 746 rows and 34 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 #'   \item{\code{compartment}}{Biological compartment, Sole or Prey.}
 #'   \item{\code{group}}{Chemical fitting stratum: sole group or chemically analysed prey species.}
-#'   \item{\code{n}}{Number of analytical sample-compound records for a fitting stratum.}
+#'   \item{\code{n_observations}}{Number of analytical sample-compound records for a fitting stratum.}
 #'   \item{\code{n_censored}}{Number of censored analytical records.}
-#'   \item{\code{n_uncensored}}{Number of uncensored analytical records.}
-#'   \item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n.}
+#'   \item{\code{n_positive_observations}}{Number of uncensored analytical records.}
+#'   \item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n_observations.}
 #'   \item{\code{loq_min}}{Minimum LOQ among censored records in the fitting group (same compound-specific concentration units).}
 #'   \item{\code{loq_max}}{Maximum LOQ among censored records in the fitting group (same compound-specific concentration units).}
 #'   \item{\code{n_compartments}}{Number of represented biological compartments (expected maximum: two).}
@@ -28,21 +28,23 @@
 #'   \item{\code{exclusion_reason}}{Human-readable reason for exclusion or retention, including the HBCDD exception.}
 #'   \item{\code{evidence_tier}}{Evidence designation: excluded, standard, or exploratory HBCDD retention due to censoring.}
 #'   \item{\code{distribution}}{Fitted concentration distribution (gamma in the packaged fit_audit object).}
-#'   \item{\code{fit_status}}{Status of likelihood optimisation: fitted, insufficient_data, failed or excluded, as appropriate.}
+#'   \item{\code{fit_status}}{Status: fitted, not_needed (no censored observations), insufficient_data, failed or excluded, as appropriate.}
 #'   \item{\code{fallback_method}}{Alternative imputation used when maximum-likelihood fitting is not available (LOQ/2).}
 #'   \item{\code{fit_error}}{Diagnostic message explaining a failed/infeasible fit when applicable.}
 #'   \item{\code{n_imputed}}{Number of censored records requiring imputation in the fitting group.}
 #'   \item{\code{n_imputed_mle}}{Number of censored records imputed using successful gamma maximum-likelihood fitting.}
-#'   \item{\code{n_imputed_fallback}}{Number of censored records assigned a fallback value (LOQ/2).}
+#'   \item{\code{n_imputed_loq_half}}{Number of censored records assigned a fallback value (LOQ/2).}
 #'   \item{\code{n_unresolved}}{Number of records with non-finite imputed concentrations.}
-#'   \item{\code{imputed_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
-#'   \item{\code{imputed_median}}{Median imputed censored concentration (same concentration units as the compound).}
-#'   \item{\code{imputed_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_median}}{Median imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
 #'   \item{\code{mle_distribution}}{Name of imputation distribution (gamma for included compounds).}
 #'   \item{\code{gamma_shape}}{Estimated gamma shape parameter (dimensionless), when the gamma fit succeeds.}
 #'   \item{\code{gamma_scale}}{Estimated gamma scale parameter (same units as compound concentration), when fitting succeeds.}
 #'   \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
 #'   \item{\code{fallback_reason}}{Reason for an LOQ/2 fallback, such as insufficient data or fit failure.}
+#'   \item{\code{log_likelihood}}{Maximised censored log-likelihood on original concentration axis (NA unless fitted).}
+#'   \item{\code{AIC}}{Akaike information criterion, 4 minus twice log_likelihood for two parameters; compare only identical observation groups and units.}
 #' }
 #'
 #' @details Each row corresponds to a chemical compound within a compartment and a biological group (the sole group or an analysed prey species). The audit starts from all prepared chemical records, including compounds later excluded from BMF computation. A compound is excluded if it is missing from a biological compartment or, for PCB and PFAS, at least 80 percent of observations in either compartment are censored. HBCDD isomers are an explicit exploratory exception to the 80 percent censoring rule. Gamma parameters are reported only when fitting succeeds; censored values otherwise receive the predefined LOQ/2 fallback. The count and percentage variables are based on analytical records, not independent fish.
@@ -57,7 +59,7 @@
 #'
 #' Two-column key/value summary of the number and percentage of compound-by-group gamma fits requiring substitution, succeeding or falling back to LOQ/2.
 #'
-#' @format A data frame with 8 rows and 2 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{name}}{Name of a summary metric or imputation fallback reason.}
 #'   \item{\code{value}}{Value of the named summary metric: a count or a percentage according to name.}
@@ -75,7 +77,7 @@
 #'
 #' Compact one-row-per-compound summary of analysed records and their censored proportions in sole and prey compartments.
 #'
-#' @format A data frame with 51 rows and 7 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{Family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{Compound}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
@@ -98,7 +100,7 @@
 #'
 #' Core dataset containing compound-specific field-based normalised predator-to-diet concentration ratios for four censoring treatments and three diet-weighting methods.
 #'
-#' @format A data frame with 384 rows and 14 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -128,7 +130,7 @@
 #'
 #' Wide-format diet-weighting comparisons under each chemical censoring scenario.
 #'
-#' @format A data frame with 128 rows and 16 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -160,7 +162,7 @@
 #'
 #' Minimum, median and maximum reference BMF estimates by contaminant family among compounds eligible for all 12 log-based methodological combinations.
 #'
-#' @format A data frame with 3 rows and 4 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{min_BMF}}{Minimum gamma-MLE biomass-weighted reference BMF across eligible compounds in the family (dimensionless).}
@@ -180,7 +182,7 @@
 #'
 #' One row per compound, scenario and chemically analysed prey species, with the corresponding sole-to-prey concentration ratio and its validity indicator.
 #'
-#' @format A data frame with 1792 rows and 13 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -209,7 +211,7 @@
 #'
 #' Joins diet-based BMF estimates to the distribution of species-level predator-to-prey ratios for each compound and censoring scenario.
 #'
-#' @format A data frame with 384 rows and 26 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -251,7 +253,7 @@
 #'
 #' Per-compound summaries of predator-to-individual-analysed-prey concentration ratios, including median, quartiles, minima and maxima.
 #'
-#' @format A data frame with 128 rows and 12 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -279,7 +281,7 @@
 #'
 #' Phylum-level prey-chemistry means and stomach-derived weights used to compute diet-based BMF estimates.
 #'
-#' @format A data frame with 384 rows and 9 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -304,7 +306,7 @@
 #'
 #' Chemical means by prey species, paired with the corresponding mean sole concentration and operational concentration ratio.
 #'
-#' @format A data frame with 1792 rows and 11 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -331,7 +333,7 @@
 #'
 #' Recomputed reference-scenario biomass-weighted BMFs for alternative multipliers applied to bivalve individual mass estimates.
 #'
-#' @format A data frame with 256 rows and 17 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -364,7 +366,7 @@
 #'
 #' For each compound, counts of BMF estimates above, below or exactly at one, with minimum, maximum and a method-dependence classification.
 #'
-#' @format A data frame with 32 rows and 9 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
@@ -389,7 +391,7 @@
 #'
 #' Selection table for PCB congeners, HBCDD isomers and PFAS compounds based on biotic coverage and family-specific censoring rules.
 #'
-#' @format A data frame with 51 rows and 10 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
@@ -415,7 +417,7 @@
 #'
 #' Abundance- and biomass-based coverage of stomach-content taxonomic identifications by measured chemical prey taxa.
 #'
-#' @format A data frame with 6 rows and 8 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 #'   \item{\code{match_class}}{Type of stomach-prey versus chemical-prey taxon match: Direct, Genus-level proxy or No specific match.}
@@ -439,7 +441,7 @@
 #'
 #' Phylum-level numerical and biomass proportions repeatedly reconstructed at each bivalve siphon multiplier.
 #'
-#' @format A data frame with 32 rows and 8 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 #'   \item{\code{p_numeric}}{Numerical proportion of all retained stomach prey counts assigned to the phylum (0-1).}
@@ -463,7 +465,7 @@
 #'
 #' Chemical-family medians of log2 sensitivity to dietary weighting and censored-data treatment, with counts of which component dominates.
 #'
-#' @format A data frame with 3 rows and 7 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{n_compounds}}{Number of compounds included in this aggregation (count).}
@@ -486,7 +488,7 @@
 #'
 #' Within each censoring scenario and chemical family, summarises the magnitude and frequency of changes between numeric and biomass-based BMF estimates.
 #'
-#' @format A data frame with 12 rows and 5 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -507,32 +509,37 @@
 #'
 #' Fitting diagnostics for the gamma left-censoring model applied within each retained compound, compartment and biological group.
 #'
-#' @format A data frame with 480 rows and 21 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 #'   \item{\code{compartment}}{Biological compartment, Sole or Prey.}
 #'   \item{\code{group}}{Chemical fitting stratum: sole group or chemically analysed prey species.}
 #'   \item{\code{distribution}}{Fitted concentration distribution (gamma in the packaged fit_audit object).}
-#'   \item{\code{n}}{Number of analytical sample-compound records used for a compound-by-compartment-by-group gamma fit.}
+#'   \item{\code{n_observations}}{Number of analytical sample-compound records used for a compound-by-compartment-by-group gamma fit.}
 #'   \item{\code{n_censored}}{Number of censored analytical records.}
-#'   \item{\code{n_uncensored}}{Number of uncensored analytical records.}
-#'   \item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n.}
-#'   \item{\code{fit_status}}{Status of likelihood optimisation: fitted, insufficient_data, failed or excluded, as appropriate.}
+#'   \item{\code{n_positive_observations}}{Number of uncensored analytical records.}
+#'   \item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n_observations.}
+#'   \item{\code{fit_status}}{Status: fitted, not_needed (no censored observations), insufficient_data, failed or excluded, as appropriate.}
 #'   \item{\code{fallback_method}}{Alternative imputation used when maximum-likelihood fitting is not available (LOQ/2).}
 #'   \item{\code{fit_error}}{Diagnostic message explaining a failed/infeasible fit when applicable.}
-#'   \item{\code{parameter_1}}{First distribution parameter: gamma shape for the gamma audit (dimensionless).}
-#'   \item{\code{parameter_2}}{Second distribution parameter: gamma scale for the gamma audit (same units as concentration).}
 #'   \item{\code{n_imputed}}{Number of censored records requiring imputation in the fitting group.}
 #'   \item{\code{n_imputed_mle}}{Number of censored records imputed using successful gamma maximum-likelihood fitting.}
-#'   \item{\code{n_imputed_fallback}}{Number of censored records assigned a fallback value (LOQ/2).}
+#'   \item{\code{n_imputed_loq_half}}{Number of censored records assigned a fallback value (LOQ/2).}
 #'   \item{\code{n_unresolved}}{Number of records with non-finite imputed concentrations.}
-#'   \item{\code{imputed_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
-#'   \item{\code{imputed_median}}{Median imputed censored concentration (same concentration units as the compound).}
-#'   \item{\code{imputed_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_median}}{Median imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{imputed_concentration_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+#'   \item{\code{unit}}{Analysis concentration unit.}
+#'   \item{\code{gamma_shape}}{Gamma shape parameter (dimensionless).}
+#'   \item{\code{gamma_scale}}{Gamma scale on original concentration axis.}
+#'   \item{\code{lognormal_meanlog}}{Lognormal meanlog on original concentration axis (NA for gamma).}
+#'   \item{\code{lognormal_sdlog}}{Lognormal sdlog (NA for gamma).}
+#'   \item{\code{log_likelihood}}{Maximised censored log-likelihood on original concentration axis (NA unless fitted).}
+#'   \item{\code{AIC}}{Akaike information criterion, 4 minus twice log_likelihood for two parameters; compare only identical observation groups and units.}
 #' }
 #'
-#' @details A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Parameter_1 is gamma shape (dimensionless); parameter_2 is gamma scale with the same concentration units as the compound. imputed_min, imputed_median and imputed_max refer to imputed censored concentrations, not uncertainty limits.
+#' @details A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Gamma shape is dimensionless and gamma scale is on the original analysis concentration axis. Lognormal fields are NA in this gamma-only dataset. imputed_concentration_min, imputed_concentration_median and imputed_concentration_max refer to imputed censored concentrations, not uncertainty limits.
 #'
 #' @source CHOPIN pipeline: \code{data-raw/01_CHOPIN_contamination_gamma.R}; input biotic records in the \code{chopin.data} R package, plus literature-derived mass references where relevant.
 #'
@@ -544,7 +551,7 @@
 #'
 #' Best available individual prey ash-free dry mass estimates matched taxonomically to stomach-content prey taxa.
 #'
-#' @format A data frame with 26 rows and 16 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 #'   \item{\code{Class}}{Taxonomic class of the stomach prey; used particularly to identify Bivalvia.}
@@ -576,7 +583,7 @@
 #'
 #' Prey-taxon-level summary of occurrence counts, literature-derived individual masses, inferred prey biomass and proportions of the reconstructed juvenile-sole diet.
 #'
-#' @format A data frame with 26 rows and 19 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 #'   \item{\code{n_prey}}{Total counted stomach prey individuals across retained age-zero soles, or an aggregate of those counts.}
@@ -611,7 +618,7 @@
 #'
 #' Reference-mass lookup summary for each stomach-content taxon, before applying the bivalve siphon correction.
 #'
-#' @format A data frame with 62 rows and 13 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 #'   \item{\code{n_species}}{Number of candidate reference species selected at the most specific available shared taxonomic rank.}
@@ -640,7 +647,7 @@
 #'
 #' Long-format benthic prey analytical concentrations, measurement censoring indicators and detection limits from the biotic source dataset.
 #'
-#' @format A data frame with 2225 rows and 15 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{sample_id}}{Biological sample or pool identifier from the source chemical dataset.}
 #'   \item{\code{compartment}}{Biological compartment, Sole or Prey.}
@@ -648,15 +655,38 @@
 #'   \item{\code{species}}{Scientific name/identifier of the chemically analysed organism (not necessarily an observed stomach-prey identification).}
 #'   \item{\code{taxa}}{Broad source taxonomy grouping, used to assign prey phyla (Polychaetes, Crustaceans or Bivalves).}
 #'   \item{\code{feeding_mode}}{Source ecological feeding-mode category when available; may be missing for soles.}
-#'   \item{\code{dry_fraction}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
+#'   \item{\code{dry_content_percent}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
 #'   \item{\code{lipid_fraction}}{Total lipid content in percent dry weight from the source field lip_dw_percent; despite the name, not assumed a 0-to-1 fraction.}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound}}{Compound identifier combining chemical name and analytical mass-normalisation suffix.}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 #'   \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
-#'   \item{\code{concentration}}{Measured or source-prepared concentration in the unit field; censored records follow the family-specific source encoding.}
+#'   \item{\code{concentration}}{Positive concentration on the analysis unit basis; left-censored records have NA concentration and an applicable LOQ. Missing records are excluded from these analysis datasets.}
+#'   \item{\code{matrix}}{Source sample matrix (sole or benthos).}
+#'   \item{\code{sample_TAG}}{Source sample identifier.}
+#'   \item{\code{sample_type}}{Analytical sample type (pool).}
+#'   \item{\code{estimated}}{Logical flag for estimated positive observations.}
+#'   \item{\code{observation_status}}{Explicit analytical status: positive, positive_estimated, left_censored or missing.}
+#'   \item{\code{reported_value}}{Original reported analytical value.}
+#'   \item{\code{reported_unit}}{Unit reported before normalisation.}
+#'   \item{\code{concentration_source}}{Original positive concentration, before analysis normalisation.}
+#'   \item{\code{source_unit}}{Original concentration unit.}
+#'   \item{\code{loq_source_value}}{Original LOQ before analysis normalisation.}
+#'   \item{\code{loq_source}}{Source of the limit of quantification.}
+#'   \item{\code{source_sheet}}{Workbook source sheet.}
+#'   \item{\code{source_row}}{Workbook source row.}
 #'   \item{\code{censored}}{Logical flag: TRUE if the analytical observation is left-censored at its LOQ.}
-#'   \item{\code{loq}}{Limit of quantification (same units as concentration), recorded as 0 for uncensored PCB and HBCDD in the preparation.}
+#'   \item{\code{loq}}{Limit of quantification (same units as concentration), may be missing for uncensored observations.}
+#'   \item{\code{class}}{Sole age class; missing for benthos.}
+#'   \item{\code{concentration_basis}}{Reference biological mass for sole concentration reporting; missing for benthos.}
+#'   \item{\code{date}}{Sampling date reported for the analytical record.}
+#'   \item{\code{lip_dw_percent}}{Measured lipid content as percent dry weight.}
+#'   \item{\code{mass_mean_ind_gww}}{Mean individual whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{mass_pool_eviscerated_gww}}{Combined eviscerated wet mass including liver (g); missing if incomplete or benthos.}
+#'   \item{\code{mass_sum_fish_gww}}{Combined whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{sample_preparation}}{Biological preparation of sole sample; missing for benthos.}
+#'   \item{\code{season}}{Recorded sampling season.}
+#'   \item{\code{sub_family}}{Source chemical sub-family.}
 #' }
 #'
 #' @details Each row describes a sample-compound observation for a chemically analysed prey organism. Original family-specific mass normalisations are retained: lipid weight for PCB/HBCDD and dry weight for PFAS. For HBCDD, an original value is treated as an LOQ when its censored companion is zero; for PFAS, a zero censored companion indicates non-quantification and the supplied reference LOQ is used; PCBs are treated as uncensored in this pipeline. This object is prepared before current BMF compound exclusions and does not imply that every chemical will be retained.
@@ -671,7 +701,7 @@
 #'
 #' Aggregated stomach-derived prey abundance and estimated biomass weights for phylum-level dietary reconstruction.
 #'
-#' @format A data frame with 4 rows and 7 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 #'   \item{\code{p_biomass_phylum}}{Biomass proportion of the total reconstructed diet assigned to the phylum using median masses (0-1).}
@@ -694,7 +724,7 @@
 #'
 #' Sample-by-compound analytical data after compound selection and imputation under zero, LOQ/2, LOQ and gamma-MLE scenarios.
 #'
-#' @format A data frame with 1690 rows and 20 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{sample_id}}{Biological sample or pool identifier from the source chemical dataset.}
 #'   \item{\code{compartment}}{Biological compartment, Sole or Prey.}
@@ -702,20 +732,43 @@
 #'   \item{\code{species}}{Scientific name/identifier of the chemically analysed organism (not necessarily an observed stomach-prey identification).}
 #'   \item{\code{taxa}}{Broad source taxonomy grouping, used to assign prey phyla (Polychaetes, Crustaceans or Bivalves).}
 #'   \item{\code{feeding_mode}}{Source ecological feeding-mode category when available; may be missing for soles.}
-#'   \item{\code{dry_fraction}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
+#'   \item{\code{dry_content_percent}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
 #'   \item{\code{lipid_fraction}}{Total lipid content in percent dry weight from the source field lip_dw_percent; despite the name, not assumed a 0-to-1 fraction.}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound}}{Compound identifier combining chemical name and analytical mass-normalisation suffix.}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 #'   \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
-#'   \item{\code{concentration}}{Measured or source-prepared concentration in the unit field; censored records follow the family-specific source encoding.}
+#'   \item{\code{concentration}}{Positive concentration on the analysis unit basis; left-censored records have NA concentration and an applicable LOQ. Missing records are excluded from these analysis datasets.}
+#'   \item{\code{matrix}}{Source sample matrix (sole or benthos).}
+#'   \item{\code{sample_TAG}}{Source sample identifier.}
+#'   \item{\code{sample_type}}{Analytical sample type (pool).}
+#'   \item{\code{estimated}}{Logical flag for estimated positive observations.}
+#'   \item{\code{observation_status}}{Explicit analytical status: positive, positive_estimated, left_censored or missing.}
+#'   \item{\code{reported_value}}{Original reported analytical value.}
+#'   \item{\code{reported_unit}}{Unit reported before normalisation.}
+#'   \item{\code{concentration_source}}{Original positive concentration, before analysis normalisation.}
+#'   \item{\code{source_unit}}{Original concentration unit.}
+#'   \item{\code{loq_source_value}}{Original LOQ before analysis normalisation.}
+#'   \item{\code{loq_source}}{Source of the limit of quantification.}
+#'   \item{\code{source_sheet}}{Workbook source sheet.}
+#'   \item{\code{source_row}}{Workbook source row.}
 #'   \item{\code{censored}}{Logical flag: TRUE if the analytical observation is left-censored at its LOQ.}
-#'   \item{\code{loq}}{Limit of quantification (same units as concentration), recorded as 0 for uncensored PCB and HBCDD in the preparation.}
+#'   \item{\code{loq}}{Limit of quantification (same units as concentration), may be missing for uncensored observations.}
 #'   \item{\code{imputation_method}}{Treatment of censored records under gamma fitting: observed, mle or loq_half_fallback.}
 #'   \item{\code{value_zero}}{Concentration after replacing censored observations by zero (same units as concentration).}
 #'   \item{\code{value_loq_half}}{Concentration after replacing censored observations by LOQ/2 (same units as concentration).}
 #'   \item{\code{value_loq}}{Concentration after replacing censored observations by LOQ (same units as concentration).}
 #'   \item{\code{value_mle}}{Concentration after gamma conditional-expectation imputation, using LOQ/2 when fitting fails (same units as concentration).}
+#'   \item{\code{class}}{Sole age class; missing for benthos.}
+#'   \item{\code{concentration_basis}}{Reference biological mass for sole concentration reporting; missing for benthos.}
+#'   \item{\code{date}}{Sampling date reported for the analytical record.}
+#'   \item{\code{lip_dw_percent}}{Measured lipid content as percent dry weight.}
+#'   \item{\code{mass_mean_ind_gww}}{Mean individual whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{mass_pool_eviscerated_gww}}{Combined eviscerated wet mass including liver (g); missing if incomplete or benthos.}
+#'   \item{\code{mass_sum_fish_gww}}{Combined whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{sample_preparation}}{Biological preparation of sole sample; missing for benthos.}
+#'   \item{\code{season}}{Recorded sampling season.}
+#'   \item{\code{sub_family}}{Source chemical sub-family.}
 #' }
 #'
 #' @details Each original record is retained with its censor indicator and original/LOQ concentration. value_zero substitutes zero for censored observations; value_loq_half substitutes LOQ/2; value_loq substitutes LOQ; value_mle uses the gamma censored-data conditional expectation or LOQ/2 after failed or infeasible fitting. All four value columns use the same unit as the original concentration. For noncensored records all scenario values equal the observed concentration. This is the principal chemistry input to the BMF pipeline.
@@ -730,7 +783,7 @@
 #'
 #' Per-scenario compound-level BMF weighting effects combined with chemical censoring percentages in sole and prey samples.
 #'
-#' @format A data frame with 128 rows and 19 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
@@ -765,7 +818,7 @@
 #'
 #' Per-compound dimensionless log2 sensitivity summaries that compare variation across dietary weighting against variation across left-censoring treatments.
 #'
-#' @format A data frame with 31 rows and 13 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
@@ -794,7 +847,7 @@
 #'
 #' Medians of compound-level fold ranges, log2 ranges and largest absolute percentage changes under alternative bivalve siphon corrections.
 #'
-#' @format A data frame with 3 rows and 5 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{n_compounds}}{Number of compounds included in this aggregation (count).}
@@ -815,7 +868,7 @@
 #'
 #' Compound-specific extrema and fold ranges of the biomass-weighted gamma-MLE BMF over alternative bivalve siphon correction factors.
 #'
-#' @format A data frame with 32 rows and 8 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
@@ -839,7 +892,7 @@
 #'
 #' Long-format concentrations in chemical pools of age-zero Solea solea selected for the configured season, before filtering chemical compounds for BMF eligibility.
 #'
-#' @format A data frame with 510 rows and 15 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
 #'   \item{\code{sample_id}}{Biological sample or pool identifier from the source chemical dataset.}
 #'   \item{\code{compartment}}{Biological compartment, Sole or Prey.}
@@ -847,18 +900,41 @@
 #'   \item{\code{species}}{Scientific name/identifier of the chemically analysed organism (not necessarily an observed stomach-prey identification).}
 #'   \item{\code{taxa}}{Broad source taxonomy grouping, used to assign prey phyla (Polychaetes, Crustaceans or Bivalves).}
 #'   \item{\code{feeding_mode}}{Source ecological feeding-mode category when available; may be missing for soles.}
-#'   \item{\code{dry_fraction}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
+#'   \item{\code{dry_content_percent}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
 #'   \item{\code{lipid_fraction}}{Total lipid content in percent dry weight from the source field lip_dw_percent; despite the name, not assumed a 0-to-1 fraction.}
 #'   \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 #'   \item{\code{compound}}{Compound identifier combining chemical name and analytical mass-normalisation suffix.}
 #'   \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 #'   \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
-#'   \item{\code{concentration}}{Measured or source-prepared concentration in the unit field; censored records follow the family-specific source encoding.}
+#'   \item{\code{concentration}}{Positive concentration on the analysis unit basis; left-censored records have NA concentration and an applicable LOQ. Missing records are excluded from these analysis datasets.}
+#'   \item{\code{matrix}}{Source sample matrix (sole or benthos).}
+#'   \item{\code{sample_TAG}}{Source sample identifier.}
+#'   \item{\code{sample_type}}{Analytical sample type (pool).}
+#'   \item{\code{estimated}}{Logical flag for estimated positive observations.}
+#'   \item{\code{observation_status}}{Explicit analytical status: positive, positive_estimated, left_censored or missing.}
+#'   \item{\code{reported_value}}{Original reported analytical value.}
+#'   \item{\code{reported_unit}}{Unit reported before normalisation.}
+#'   \item{\code{concentration_source}}{Original positive concentration, before analysis normalisation.}
+#'   \item{\code{source_unit}}{Original concentration unit.}
+#'   \item{\code{loq_source_value}}{Original LOQ before analysis normalisation.}
+#'   \item{\code{loq_source}}{Source of the limit of quantification.}
+#'   \item{\code{source_sheet}}{Workbook source sheet.}
+#'   \item{\code{source_row}}{Workbook source row.}
 #'   \item{\code{censored}}{Logical flag: TRUE if the analytical observation is left-censored at its LOQ.}
-#'   \item{\code{loq}}{Limit of quantification (same units as concentration), recorded as 0 for uncensored PCB and HBCDD in the preparation.}
+#'   \item{\code{loq}}{Limit of quantification (same units as concentration), may be missing for uncensored observations.}
+#'   \item{\code{class}}{Sole age class; missing for benthos.}
+#'   \item{\code{concentration_basis}}{Reference biological mass for sole concentration reporting; missing for benthos.}
+#'   \item{\code{date}}{Sampling date reported for the analytical record.}
+#'   \item{\code{lip_dw_percent}}{Measured lipid content as percent dry weight.}
+#'   \item{\code{mass_mean_ind_gww}}{Mean individual whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{mass_pool_eviscerated_gww}}{Combined eviscerated wet mass including liver (g); missing if incomplete or benthos.}
+#'   \item{\code{mass_sum_fish_gww}}{Combined whole-fish wet mass (g); missing for benthos.}
+#'   \item{\code{sample_preparation}}{Biological preparation of sole sample; missing for benthos.}
+#'   \item{\code{season}}{Recorded sampling season.}
+#'   \item{\code{sub_family}}{Source chemical sub-family.}
 #' }
 #'
-#' @details One row per sole pool and analyte. Columns retain sample ID, organism, chemical family, mass normalisation, censoring and LOQ status. PCB and HBCDD concentrations are ng/g lipid weight; PFAS are ng/g dry weight. Dry and lipid fields originate from the percent-based source variables dry_content_percent and lip_dw_percent, despite having fraction in their column names. These are chemical sample pools, not individual fish.
+#' @details One row per sole pool and analyte. Columns retain sample ID, organism, chemical family, mass normalisation, censoring and LOQ status. PCB and HBCDD concentrations are ng/g lipid weight; PFAS are ng/g dry weight. Dry and lipid contents are percentages; lipid_fraction is a legacy percentage alias. These are chemical sample pools, not individual fish.
 #'
 #' @source CHOPIN pipeline: \code{data-raw/01_CHOPIN_contamination_gamma.R}; input biotic records in the \code{chopin.data} R package, plus literature-derived mass references where relevant.
 #'
@@ -868,19 +944,23 @@
 
 #' Summary of autumn age-zero sole-pool biometrics
 #'
-#' Single-row descriptive summary of total length and wet mass in autumn G0 chemical sole pools.
+#' Single-row summary of individual total length and whole-fish wet mass among fish in autumn G0 chemical sole pools.
 #'
-#' @format A data frame with 1 rows and 6 columns.
+#' @format A data frame; dimensions depend on the regenerated analytical outputs.
 #' \describe{
-#'   \item{\code{median_length}}{Median total length across autumn age-zero sole samples (cm).}
-#'   \item{\code{min_length_68}}{Minimum over pools of length_TL_cm - length_TL_cm_sd (cm); descriptive source-value envelope, not a CI.}
-#'   \item{\code{max_length_68}}{Maximum over pools of length_TL_cm + length_TL_cm_sd (cm).}
-#'   \item{\code{median_ww}}{Median total wet mass across autumn age-zero sole pools (g wet weight).}
-#'   \item{\code{min_ww_68}}{Minimum over pools of mass_tot_gww - mass_tot_gww_sd (g wet weight).}
-#'   \item{\code{max_ww_68}}{Maximum over pools of mass_tot_gww + mass_tot_gww_sd (g wet weight).}
+#'   \item{\code{n_pools}}{Number of selected chemical pools.}
+#'   \item{\code{n_individuals}}{Number of individually measured fish forming those pools.}
+#'   \item{\code{n_length}}{Number of finite positive lengths.}
+#'   \item{\code{n_mass}}{Number of finite positive whole-fish wet masses.}
+#'   \item{\code{median_length}}{Median individual total length (cm).}
+#'   \item{\code{length_q16}}{Empirical 16th percentile of individual total lengths (cm; type 7).}
+#'   \item{\code{length_q84}}{Empirical 84th percentile of individual total lengths (cm; type 7).}
+#'   \item{\code{median_ww}}{Median individual whole-fish wet mass (g).}
+#'   \item{\code{ww_q16}}{Empirical 16th percentile of individual wet masses (g; type 7).}
+#'   \item{\code{ww_q84}}{Empirical 84th percentile of individual wet masses (g; type 7).}
 #' }
 #'
-#' @details Length is in cm, wet mass in g. The middle columns are medians across pools, not averages across fish. Fields ending in 68 are extrema of source mean minus or plus a reported SD, and are not empirical quantiles or 68-percent confidence intervals.
+#' @details Descriptive statistics of individual fish matched to selected G0 autumn analytical pools. The central 16th-84th percentile span is descriptive, not a confidence interval. Chemistry remains pool-level.
 #'
 #' @source CHOPIN pipeline: \code{data-raw/02_CHOPIN_diet.R}; input biotic records in the \code{chopin.data} R package, plus literature-derived mass references where relevant.
 #'

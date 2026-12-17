@@ -5,7 +5,7 @@
 \alias{audit_supp}
 \title{Supplementary table of censoring and compound retention}
 \format{
-A data frame with 51 rows and 7 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{Family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{Compound}}{Chemical identifier as used in the CHOPIN analytical pipeline.}

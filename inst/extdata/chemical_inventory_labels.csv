@@ -1,0 +1,53 @@
+Family,Group,Acronym,Common_name,CAS,compound_name
+PFAS,PFCA,PFBA,Perfluorobutanoic acid,375-22-4,PFBA
+PFAS,PFCA,PFPeA,Perfluoropentanoic acid,2706-90-3,PFPeA
+PFAS,PFCA,PFHxA,Perfluorohexanoic acid,307-24-4,PFHxA
+PFAS,PFCA,PFHpA,Perfluoroheptanoic acid,375-85-9,PFHpA
+PFAS,PFCA,PFOA,Perfluorooctanoic acid,335-67-1,PFOA
+PFAS,PFCA,PFNA,Perfluorononanoic acid,375-95-1,PFNA
+PFAS,PFCA,PFDA,Perfluorodecanoic acid,335-76-2,PFDA
+PFAS,PFCA,PFUnDA,Perfluoroundecanoic acid,2058-94-8,PFUnDA
+PFAS,PFCA,PFDoDA,Perfluorododecanoic acid,307-55-1,PFDoDA
+PFAS,PFCA,PFTrDA,Perfluorotridecanoic acid,72629-94-8,PFTrDA
+PFAS,PFCA,PFTeDA,Perfluorotetradecanoic acid,376-06-7,PFTeDA
+PFAS,PFSA,PFBS,Perfluorobutanesulfonic acid,375-73-5,PFBS
+PFAS,PFSA,PFHxS,Perfluorohexanesulfonic acid,355-46-4,PFHxS
+PFAS,PFSA,PFHpS,Perfluoroheptanesulfonic acid,375-92-8,PFHpS
+PFAS,PFSA,L-PFOS,Perfluorooctanesulfonic acid,4021-47-0 (L-),L.PFOS
+PFAS,PFSA,Br-PFOS,Perfluorooctanesulfonic acid,4021-47-0 (Br-),Br.PFOS
+PFAS,PFSA,PFDS,Perfluorodecanesulfonic acid,335-77-3,PFDS
+PFAS,FOSA,FOSA,Perfluorooctanesulfonamide,754-91-6,FOSA
+PFAS,N-Alkyl FOSAA,FOSAA,Perfluorooctanesulfonamidoacetic acid,2806-24-8,FOSAA
+PFAS,N-Alkyl FOSAA,MeFOSAA,N-Methylperfluorooctanesulfonamidoacetic acid,2355-31-9,MeFOSAA
+PFAS,N-Alkyl FOSAA,EtFOSAA,N-Ethylperfluorooctanesulfonamidoacetic acid,2991-50-6,EtFOSAA
+PFAS,FTS,4:2-FTS,4:2 Fluorotelomer sulfonate,27619-93-8,4.2_FTSA
+PFAS,FTS,6:2-FTS,6:2 Fluorotelomer sulfonate,27619-94-9,6.2_FTSA
+PFAS,FTS,8:2-FTS,8:2 Fluorotelomer sulfonate,27619-96-1,8.2_FTSA
+PFAS,FTS,10:2-FTS,10:2 Fluorotelomer sulfonate,108026-35-3,10.2_FTSA
+PFAS,diPAP,6:2-diPAP,6:2 Fluorotelomer phosphate diester,57677-95-9,6.2_diPAP
+PFAS,diPAP,8:2-diPAP,8:2 Fluorotelomer phosphate diester,678-41-1,8.2_diPAP
+PFAS,Others,HFPO-DA,Hexafluoropropylene oxide dimer acid,62037-80-3,HFPO.DA
+PFAS,Others,NaDONA,"Sodium dodecafluoro-3H-4,8-dioxanonanoate",958445-44-8,NaDONA
+PFAS,Others,PFECHS,Perfluoro-4-ethylcyclohexanesulfonate,67584-42-3,PFECHS
+HBCDD,,α-HBCDD,α-Hexabromocyclododecane,134237-50-6,a.HBCDD
+HBCDD,,β-HBCDD,β-Hexabromocyclododecane,134237-51-7,b.HBCDD
+HBCDD,,γ-HBCDD,γ-Hexabromocyclododecane,134237-52-8,g.HBCDD
+PCB,Tri-CB,CB 28,"2',4,4'-Trichlorobiphenyl",7012-37-5,CB28
+PCB,Tri-CB,CB 31,"2,4',5-Trichlorobiphenyl",16606-02-3,CB31
+PCB,Tetra-CB,CB 44,"2,2',3,3'-Tetrachlorobiphenyl",41464-39-5,CB44
+PCB,Tetra-CB,CB 49,"2,2',4,5'-Tetrachlorobiphenyl",41464-40-8,CB49
+PCB,Tetra-CB,CB 52,"2,2',5,5'-Tetrachlorobiphenyl",35693-99-3,CB52
+PCB,Penta-CB,CB 101,"2,2',4,5,5'-Pentachlorobiphenyl",37680-73-2,CB101
+PCB,Penta-CB,CB 105,"2,3,3',4,4'-Pentachlorobiphenyl",32598-14-4,CB105
+PCB,Penta-CB,CB 110,"2,3,3',4',6-Pentachlorobiphenyl",38380-03-9,CB110
+PCB,Penta-CB,CB 118,"2,3',4,4',5-Pentachlorobiphenyl",31508-00-6,CB118
+PCB,Hexa-CB,CB 128,"2,2',3,3',4,4'-Hexachlorobiphenyl",38380-07-3,CB128
+PCB,Hexa-CB,CB 132,"2,2',3,3',4,6'-Hexachlorobiphenyl",38380-05-1,CB132
+PCB,Hexa-CB,CB 138,"2,2',3,4,4',5'-Hexachlorobiphenyl",35065-28-2,CB138
+PCB,Hexa-CB,CB 149,"2,2',3,4',5',6-Hexachlorobiphenyl",38380-04-0,CB149
+PCB,Hexa-CB,CB 153,"2,2',4,4',5,5'-Hexachlorobiphenyl",35065-27-1,CB153
+PCB,Hexa-CB,CB 156,"2,3,3',4,4',5-Hexachlorobiphenyl",38380-08-4,CB156
+PCB,Hepta-CB,CB 170,"2,2',3,3',4,4',5-Heptachlorobiphenyl",35065-30-6,CB170
+PCB,Hepta-CB,CB 180,"2,2',3,4,4',5,5'-Heptachlorobiphenyl",35065-29-3,CB180
+PCB,Hepta-CB,CB 187,"2,2',3,4',5,5',6-Heptachlorobiphenyl",52663-68-0,CB187
+PCB,Octa-CB,CB 194,"2,2',3,3',4,4',5,5'-Octachlorobiphenyl",35694-08-7,CB194

@@ -5,7 +5,7 @@
 \alias{prop_diet}
 \title{Numerical and biomass diet proportions by prey phylum}
 \format{
-A data frame with 4 rows and 7 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 \item{\code{p_biomass_phylum}}{Biomass proportion of the total reconstructed diet assigned to the phylum using median masses (0-1).}

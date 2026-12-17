@@ -6,6 +6,7 @@
 # They do not propagate analytical variance, sample uncertainty, or covariance.
 
 suppressPackageStartupMessages(library(tidyverse))
+source("R/bmf_numeric.R", local = TRUE)
 OUT <- "results/mass_quantiles"
 FIG <- "manuscript/figures"
 TAB <- "manuscript/tables"
@@ -53,8 +54,7 @@ scenario <- phylum |>
   summarise(
     n_phyla = n_distinct(Phylum),
     weight_coverage = sum(weight),
-    c_diet = if (sum(weight) > 0) sum(weight * c_phylum) / sum(weight)
-             else NA_real_,
+    c_diet = weighted_diet_mean(c_phylum, weight),
     .groups = "drop"
   ) |>
   left_join(reference, by = keys, relationship = "many-to-one") |>
@@ -109,7 +109,7 @@ summary <- scenario |>
         bmf_sensitivity_max > 1,
       NA
     ),
-    touches_unity = if_else(
+    range_includes_unity = if_else(
       complete,
       bmf_sensitivity_min <= 1 &
         bmf_sensitivity_max >= 1,
@@ -130,7 +130,7 @@ family_summary <- summary |>
             median_fold_range = median(fold_range, na.rm = TRUE),
             maximum_fold_range = max(fold_range, na.rm = TRUE),
             n_crossing_unity = sum(crosses_unity, na.rm = TRUE),
-            n_touching_unity = sum(touches_unity, na.rm = TRUE),
+            n_ranges_including_unity = sum(range_includes_unity, na.rm = TRUE),
             .groups = "drop")
 
 # Concise supplementary table: all compounds, including stable ones.
@@ -183,7 +183,7 @@ ggsave(file.path(FIG, "Fig.S_mass_quantile_BMF_ranges.png"),
 
 # Fig Sx-2: effect of the three assumptions for compounds changing
 # position relative to unity. Do not invent values if there are no switches.
-focus <- summary |> filter(touches_unity) |> select(all_of(keys))
+focus <- summary |> filter(range_includes_unity) |> select(all_of(keys))
 if (nrow(focus)) {
   focus_data <- scenario |> semi_join(focus, by = keys) |>
     mutate(mass_assumption = factor(mass_assumption,
@@ -218,5 +218,5 @@ if (requireNamespace("flextable", quietly = TRUE) &&
 }
 
 print(family_summary)
-print(summary |> filter(touches_unity))
+print(summary |> filter(range_includes_unity))
 cat("Mass-quantile results saved in", OUT, "\n")

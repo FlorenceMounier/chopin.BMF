@@ -5,7 +5,7 @@
 \alias{bmf_prey}
 \title{Compound concentrations and ratios for chemically analysed prey species}
 \format{
-A data frame with 1792 rows and 11 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}

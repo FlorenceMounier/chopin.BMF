@@ -1,0 +1,4 @@
+family,compound_name,removed_species,removed_phylum,bmf_reference,bmf_without_species,delta_pct,threshold_change
+HBCDD,a.HBCDD,Crangon_crangon,Arthropoda,0.12322685510574649,0.0847931810947942,-31.18936531973541,FALSE
+HBCDD,b.HBCDD,Crangon_crangon,Arthropoda,0.01080473065013814,0.007441637779464632,-31.126114843321062,FALSE
+HBCDD,g.HBCDD,Crangon_crangon,Arthropoda,0.0034795921331449986,0.0023878875138805063,-31.374499581873827,FALSE

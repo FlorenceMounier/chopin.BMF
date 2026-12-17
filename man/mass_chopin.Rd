@@ -5,7 +5,7 @@
 \alias{mass_chopin}
 \title{Individual prey-mass reference table after siphon adjustment}
 \format{
-A data frame with 26 rows and 16 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 \item{\code{Class}}{Taxonomic class of the stomach prey; used particularly to identify Bivalvia.}

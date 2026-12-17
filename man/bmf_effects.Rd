@@ -5,7 +5,7 @@
 \alias{bmf_effects}
 \title{Effects of dietary weighting on compound-specific BMF}
 \format{
-A data frame with 128 rows and 16 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{scenario}}{Treatment of censored concentrations: zero, loq_half, loq or mle (gamma maximum likelihood with possible LOQ/2 fallback).}
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}

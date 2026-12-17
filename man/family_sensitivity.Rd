@@ -5,7 +5,7 @@
 \alias{family_sensitivity}
 \title{Family-level summary of log-based diet and censoring sensitivities}
 \format{
-A data frame with 3 rows and 7 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{n_compounds}}{Number of compounds included in this aggregation (count).}

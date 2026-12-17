@@ -5,7 +5,7 @@
 \alias{bmf_family}
 \title{Family ranges for fully eligible reference BMFs}
 \format{
-A data frame with 3 rows and 4 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{min_BMF}}{Minimum gamma-MLE biomass-weighted reference BMF across eligible compounds in the family (dimensionless).}

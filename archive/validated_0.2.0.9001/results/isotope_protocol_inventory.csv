@@ -1,0 +1,7 @@
+source,matrix,class,isotope_protocol,isotope_material,isotope_lipid_treatment,delta13C_value_type,n_records
+CAPES,benthos,NA,CAPES_biota,benthic biological material,mathematical normalization if C:N > 3.5,final value after lipid normalization protocol,100
+CAPES,sole,G0,CAPES_biota,white dorsal muscle,mathematical normalization if C:N > 3.5,final value after lipid normalization protocol,67
+CAPES,sole,G1,CAPES_biota,white dorsal muscle,mathematical normalization if C:N > 3.5,final value after lipid normalization protocol,107
+CHOPIN,benthos,NA,CHOPIN_biota,benthic biological material,solvent extraction,measured after solvent extraction,8
+CHOPIN,sediment,NA,CHOPIN_sediment,sediment,not applicable,measured after acidification,24
+CHOPIN,sole,G0,CHOPIN_biota,eviscerated fish homogenate,solvent extraction,measured after solvent extraction,1

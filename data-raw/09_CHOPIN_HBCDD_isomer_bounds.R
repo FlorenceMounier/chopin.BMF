@@ -7,13 +7,12 @@
 # No values are inferred below LOQ beyond the explicit sensitivity assumptions.
 
 suppressPackageStartupMessages(library(tidyverse))
+source("data-raw/00_CHOPIN_config.R", local = TRUE)
 DIR <- "results/hbcdd_isomers"
 dir.create(DIR, recursive = TRUE, showWarnings = FALSE)
 dir.create("manuscript/tables", recursive = TRUE, showWarnings = FALSE)
 stopifnot(file.exists("results/audit_data.rds"),
           file.exists("results/prop_diet.rds"))
-MIN_N <- 3L
-MIN_UNCENSORED <- 2L
 FIT_KEYS <- c("family", "compound_name", "compartment", "group")
 ISOMERS <- c("a.HBCDD", "b.HBCDD", "g.HBCDD")
 
@@ -25,7 +24,8 @@ stopifnot(all(c("sample_id", "species", "taxa", "unit", FIT_KEYS,
                 "concentration", "censored", "loq") %in% names(chem)),
           !anyDuplicated(chem[c("compartment", "sample_id", "compound_name")]),
           !anyNA(chem$censored),
-          all(is.finite(chem$concentration)),
+          all(is.finite(chem$concentration[!chem$censored])),
+          all(is.na(chem$concentration[chem$censored])),
           all(!chem$censored | (is.finite(chem$loq) & chem$loq > 0)),
           all(chem$unit == "ng_glw"),
           setequal(unique(chem$compound_name), ISOMERS),
@@ -38,129 +38,16 @@ stopifnot(!anyDuplicated(weights["Phylum"]))
 taxa_mapping <- tibble(taxa = c("Polychaetes", "Crustaceans", "Bivalves"),
                       Phylum = c("Annelida", "Arthropoda", "Mollusca"))
 
-# Reuse the SAME gamma model specification as script 01 (duplicate here so
-# this analysis also works from a clean R session with only saved source data).
-fit_censored_group <- function(df, distribution) {
-  stopifnot(distribution %in% c("gamma", "lognormal"), nrow(df) > 0)
-  cc <- which(df$censored %in% TRUE)
-  uu <- which(df$censored %in% FALSE)
-  n <- nrow(df)
-  status <- "not_needed"
-  fit_error <- NA_character_
-  p1 <- p2 <- NA_real_
-  value <- df$concentration
-  value[cc] <- df$loq[cc] / 2
-
-  if (length(cc)) {
-    if (any(!is.finite(df$concentration[uu]) | df$concentration[uu] <= 0)) {
-      status <- "failed"
-      fit_error <- "Nonpositive/invalid uncensored concentrations"
-    } else if (n < MIN_N || length(uu) < MIN_UNCENSORED) {
-      status <- "insufficient_data"
-    } else {
-      unit_scale <- median(df$concentration[uu])
-      y <- df$concentration[uu] / unit_scale
-      L <- df$loq[cc] / unit_scale
-
-      starts <- if (distribution == "lognormal") {
-        mu0 <- mean(log(y)); s0 <- max(sd(log(y)), 0.3)
-        list(c(mu0, log(s0)), c(mu0 - 1, log(s0 + 0.5)),
-             c(mu0 + 1, log(s0 + 0.5)))
-      } else {
-        m <- mean(y); v <- max(var(y), m^2 / 4)
-        k <- max(0.1, m^2 / v)
-        list(log(c(k, m / k)), log(c(1, m)), log(c(2, m / 2)))
-      }
-
-      neg_loglik <- function(par) {
-        if (distribution == "lognormal") {
-          a <- dlnorm(y, meanlog = par[1], sdlog = exp(par[2]), log = TRUE)
-          b <- plnorm(L, meanlog = par[1], sdlog = exp(par[2]), log.p = TRUE)
-        } else {
-          a <- dgamma(y, shape = exp(par[1]), scale = exp(par[2]), log = TRUE)
-          b <- pgamma(L, shape = exp(par[1]), scale = exp(par[2]), log.p = TRUE)
-        }
-        if (any(!is.finite(c(a, b)))) return(1e100)
-        -sum(a) - sum(b)
-      }
-      trials <- lapply(starts, function(start) {
-        tryCatch(suppressWarnings(optim(
-          start, neg_loglik, method = "L-BFGS-B",
-          lower = c(-20, -15), upper = c(20, 15),
-          control = list(maxit = 2000)
-        )), error = function(e) NULL)
-      })
-      trials <- Filter(function(x) !is.null(x) && x$convergence == 0 &&
-                         is.finite(x$value) && x$value < 1e99, trials)
-
-      if (!length(trials)) {
-        status <- "failed"
-        fit_error <- "Likelihood optimisation failed"
-      } else {
-        best <- trials[[which.min(vapply(trials, `[[`, numeric(1), "value"))]]
-        par <- best$par
-        if (distribution == "lognormal") {
-          mu <- par[1]; sig <- exp(par[2]); z <- (log(L) - mu) / sig
-          estimates <- exp(mu + sig^2 / 2 +
-                             pnorm(z - sig, log.p = TRUE) -
-                             pnorm(z, log.p = TRUE)) * unit_scale
-          p1 <- mu + log(unit_scale)  # meanlog on original concentration axis
-          p2 <- sig                    # sdlog
-        } else {
-          shape <- exp(par[1]); scale <- exp(par[2]) * unit_scale
-          # E[X|X <= LOQ] = shape*scale*F_gamma(shape+1)/F_gamma(shape)
-          estimates <- shape * scale * exp(
-            pgamma(df$loq[cc], shape = shape + 1, scale = scale, log.p = TRUE) -
-              pgamma(df$loq[cc], shape = shape, scale = scale, log.p = TRUE))
-          p1 <- shape; p2 <- scale
-        }
-        if (all(is.finite(estimates) & estimates >= 0 &
-                estimates <= df$loq[cc] * (1 + 1e-8))) {
-          value[cc] <- estimates
-          status <- "fitted"
-        } else {
-          status <- "failed"
-          fit_error <- "Invalid conditional expectation"
-        }
-      }
-    }
-  }
-
-  df$distribution <- distribution
-  df$value <- value
-  df$imputation_method <- if_else(
-    df$censored,
-    if (status == "fitted") "mle" else "loq_half_fallback",
-    "observed"
-  )
-  audit <- df |> slice(1) |>
-    transmute(across(all_of(FIT_KEYS)), distribution, n = n,
-              n_censored = length(cc), n_uncensored = length(uu),
-              pct_censored = 100 * length(cc) / n,
-              fit_status = status,
-              fallback_method = if (status %in% c("failed", "insufficient_data"))
-                "loq_half" else NA_character_,
-              fit_error = fit_error,
-              parameter_1 = p1, parameter_2 = p2,
-              n_imputed = length(cc),
-              n_imputed_mle = if (status == "fitted") length(cc) else 0L,
-              n_imputed_fallback = if (status %in% c("failed", "insufficient_data"))
-                length(cc) else 0L,
-              n_unresolved = sum(!is.finite(df$value)),
-              imputed_min = if (length(cc)) min(value[cc]) else NA_real_,
-              imputed_median = if (length(cc)) median(value[cc]) else NA_real_,
-              imputed_max = if (length(cc)) max(value[cc]) else NA_real_)
-  list(data = df, audit = audit)
-}
-
-
-# Fit each isomer x species separately, without excluding high-censoring groups.
-fits <- chem |>
-  group_by(across(all_of(FIT_KEYS))) |>
-  group_split() |>
-  purrr::map(fit_censored_group, distribution = "gamma")
-fit_detail <- purrr::map_dfr(fits, "audit")
-chem_fit <- purrr::map_dfr(fits, "data")
+# Reuse the exact main gamma fit (same records and parameters).
+source("R/bmf_numeric.R", local = TRUE)
+source("R/calc_bmfs.R", local = TRUE)
+chem_fit <- readRDS("results/imputed_data.rds") |>
+  filter(distribution == "gamma", family == "HBCDD", compound_name %in% ISOMERS)
+fit_detail <- readRDS("results/fit_comparison.rds") |>
+  filter(distribution == "gamma", family == "HBCDD", compound_name %in% ISOMERS)
+stopifnot(nrow(chem_fit) == nrow(chem),
+          setequal(paste(chem_fit$matrix, chem_fit$sample_TAG, chem_fit$sample_type, chem_fit$compound_name),
+                   paste(chem$matrix, chem$sample_TAG, chem$sample_type, chem$compound_name)))
 
 # Four nominal scenarios plus true lower and upper analytical bounds.
 # Zero and LOQ are the boundary values for each LEFT-CENSORED observation;
@@ -168,57 +55,24 @@ chem_fit <- purrr::map_dfr(fits, "data")
 chem_scenarios <- chem_fit |>
   mutate(zero = if_else(censored, 0, concentration),
          loq_half = if_else(censored, loq / 2, concentration),
-         loq = if_else(censored, loq, concentration),
+         value_loq = if_else(censored, loq, concentration),
          mle_gamma = value,
          bound_lower = zero,
-         bound_upper = loq) |>
+         bound_upper = value_loq) |>
   select(-value, -distribution) |>
-  pivot_longer(c(zero, loq_half, loq, mle_gamma,
+  pivot_longer(c(zero, loq_half, value_loq, mle_gamma,
                  bound_lower, bound_upper),
-               names_to = "scenario", values_to = "value")
+               names_to = "scenario", values_to = "value") |>
+  mutate(scenario = if_else(scenario == "value_loq", "loq", scenario))
 
 # Same aggregation as calc_bmfs() in script 03:
 # sample -> species means -> equal mean across chemical species within phylum
 # -> renormalized equal/numerical/biomass weighting across represented phyla.
-keys <- c("compound_name", "scenario")
-sole_means <- chem_scenarios |>
-  filter(compartment == "Sole") |>
-  group_by(across(all_of(keys))) |>
-  summarise(c_sole = mean(value), n_sole = n(), .groups = "drop")
-
-prey_species <- chem_scenarios |>
-  filter(compartment == "Prey") |>
+sole_input <- chem_scenarios |> filter(compartment == "Sole")
+prey_input <- chem_scenarios |> filter(compartment == "Prey") |>
   left_join(taxa_mapping, by = "taxa", relationship = "many-to-one")
-if (anyNA(prey_species$Phylum)) stop("Unmapped chemical prey taxa")
-prey_species <- prey_species |>
-  group_by(across(all_of(keys)), species, Phylum) |>
-  summarise(c_prey = mean(value), n_samples = n(), .groups = "drop")
-
-prey_phyla <- prey_species |>
-  group_by(across(all_of(c(keys, "Phylum")))) |>
-  summarise(c_phylum = mean(c_prey), n_species = n(), .groups = "drop") |>
-  inner_join(weights, by = "Phylum", relationship = "many-to-one")
-
-# Preserve represented phyla; do not replace missing data by a zero.
-diet_means <- prey_phyla |>
-  group_by(across(all_of(keys))) |>
-  summarise(
-    n_phyla = n(), n_species = sum(n_species),
-    c_equal = mean(c_phylum),
-    c_numeric = if (sum(p_numeric) > 0)
-      weighted.mean(c_phylum, p_numeric) else NA_real_,
-    c_biomass = if (sum(p_biomass) > 0)
-      weighted.mean(c_phylum, p_biomass) else NA_real_,
-    .groups = "drop"
-  ) |>
-  pivot_longer(starts_with("c_"), names_to = "diet_method",
-               values_to = "c_diet") |>
-  mutate(diet_method = str_remove(diet_method, "^c_"))
-
-hbcdd_ratios <- sole_means |>
-  inner_join(diet_means, by = keys, relationship = "many-to-many") |>
-  mutate(bmf = if_else(is.finite(c_diet) & c_diet > 0,
-                       c_sole / c_diet, NA_real_))
+if (anyNA(prey_input$Phylum)) stop("Unmapped chemical prey taxa")
+hbcdd_ratios <- calc_bmfs(sole_input, prey_input, weights)$comparison
 
 # Ratio bounds: min numerator / max denominator and vice versa.
 # If dietary lower bound is zero, the upper BMF bound is unbounded;
@@ -267,7 +121,7 @@ if (file.exists("results/bmf_compare.rds")) {
                relationship = "one-to-one") |>
     mutate(absolute_diff = abs(bmf - bmf_reference))
   write_csv(qa, file.path(DIR, "HBCDD_reference_crosscheck.csv"))
-  if (nrow(qa) != 9L || any(qa$absolute_diff > 1e-8, na.rm = TRUE)) {
+  if (nrow(qa) != 9L || any(is.na(qa$bmf) != is.na(qa$bmf_reference)) || any(qa$absolute_diff > 1e-8, na.rm = TRUE)) {
     stop("HBCDD gamma BMFs differ from main script 03: inspect crosscheck")
   }
 }
@@ -465,7 +319,7 @@ if (requireNamespace("flextable", quietly = TRUE) &&
 
 print(hbcdd_censor_summary)
 print(fit_detail |> select(compound_name, compartment, group,
-                           fit_status, n_censored, n_uncensored))
+                           fit_status, n_censored, n_positive_observations))
 print(hbcdd_table |> select(compound_name, diet_method,
                             bmf_loq_half, bmf_mle_gamma,
                             bmf_lower, bmf_upper, interpretation))

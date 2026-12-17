@@ -20,7 +20,9 @@ CHEM_SCOPE <- "BMF"            # "BMF" = samples/families in scenarios.rds; "all
 DIET_SCOPE <- "analysed"       # "analysed" = same prey filters as script 02; "all" = all G0 records
 INCLUDE_BIOMETRICS <- FALSE    # TRUE = add separate biometric-analysis rows
 
-for (nm in c("soles_contam", "benthos_contam", "soles_stomach",
+source("R/source_keys.R", local = TRUE)
+source("data-raw/00_CHOPIN_config.R", local = TRUE)
+for (nm in c("contaminant_concentrations", "soles_samples", "benthos_samples", "soles_stomach",
              "soles_G0_pools_biometrics", "contam_info", "species_classif")) {
   data(list = nm, package = "chopin.data", envir = environment())
   if (!exists(nm, inherits = FALSE)) stop("Dataset missing: ", nm)
@@ -87,6 +89,8 @@ sample_metadata <- function(d, source) {
 
   tibble(
     .row_id = seq_len(nrow(d)),
+    matrix = get_field(d, "matrix"),
+    sample_type = get_field(d, "sample_type"),
     sample_TAG = get_field(d, c("sample_TAG", "sample_tag", "sample_id")),
     date = as.character(dates),
     season = coalesce(raw_season, derived_season),
@@ -109,7 +113,7 @@ sample_metadata <- function(d, source) {
 summarise_inventory <- function(x) {
   x |>
     filter(!is.na(sample_TAG)) |>
-    group_by(sample_TAG, analysis_type, contaminant_family,
+    group_by(matrix, sample_TAG, sample_type, analysis_type, contaminant_family,
              source_dataset) |>
     summarise(
       date = collapse_values(date),
@@ -128,66 +132,41 @@ summarise_inventory <- function(x) {
 # Both quantified concentrations and the recorded value 0 (censored marker)
 # count as analytical results. Merely having a chemical column is insufficient.
 
-chemical_dictionary <- contam_info |>
-  filter(family %in% c("PCB", "HBCDD", "PFAS")) |>
-  distinct(chemical, family)
+# In BMF mode count only analytes retained by script 01.
+chemical_records <- if (CHEM_SCOPE == "BMF") {
+  x <- readRDS("results/scenarios.rds")
+  x |> transmute(across(all_of(sample_keys)), compound = compound_name, family)
+} else if (CHEM_SCOPE == "all") {
+  contaminant_concentrations |> filter(!is.na(censored)) |>
+    select(all_of(chemical_keys), family)
+} else stop("Invalid CHEM_SCOPE")
+assert_key(chemical_records, chemical_keys, "inventory chemical record")
 
 chemical_inventory <- function(d, source, analysis_type) {
-  d <- if (source == "soles_contam") filter_age(d) else d
-  dictionary <- tibble(column = names(d)) |>
-    filter(str_detect(column, "_ng_g(lw|dw|ww)(_censored)?$")) |>
-    mutate(chemical = str_remove(column, "_ng_g(lw|dw|ww)(_censored)?$")) |>
-    inner_join(chemical_dictionary, by = "chemical", relationship = "many-to-one")
-  if (!nrow(dictionary)) stop("No known chemical measurement columns in ", source)
-
-  chemical_presence <- d |>
-    mutate(.row_id = row_number()) |>
-    select(.row_id, all_of(dictionary$column)) |>
-    pivot_longer(-.row_id, names_to = "column", values_to = "reading",
-                 values_transform = list(reading = as.numeric)) |>
-    inner_join(dictionary, by = "column", relationship = "many-to-one") |>
-    filter(!is.na(reading)) |>
-    group_by(.row_id, family) |>
-    summarise(n_compounds = n_distinct(chemical), .groups = "drop")
-
-  chemical_presence |>
-    left_join(sample_metadata(d, source), by = ".row_id",
-              relationship = "many-to-one") |>
-    transmute(sample_TAG, date, season, season_source, age_class, campaign,
-              campaign_source, source_dataset, analysis_type,
+  d <- if (source == "soles_samples") filter_age(d) else d
+  assert_key(d, sample_keys, source)
+  md <- sample_metadata(d, source)
+  chemical_records |>
+    semi_join(d, by = sample_keys) |>
+    group_by(across(all_of(sample_keys)), family) |>
+    summarise(n_compounds = n_distinct(compound), .groups = "drop") |>
+    left_join(md, by = sample_keys, relationship = "many-to-one") |>
+    transmute(matrix, sample_TAG, sample_type, date, season, season_source,
+              age_class, campaign, campaign_source, source_dataset, analysis_type,
               contaminant_family = family, n_compounds) |>
     summarise_inventory()
 }
 
-sole_chemical <- chemical_inventory(
-  soles_contam, "soles_contam", "Sole chemistry"
-)
-prey_chemical <- chemical_inventory(
-  benthos_contam, "benthos_contam", "Benthic chemistry"
-)
+sole_chemical <- chemical_inventory(soles_samples, "soles_samples", "Sole chemistry")
+prey_chemical <- chemical_inventory(benthos_samples, "benthos_samples", "Benthic chemistry")
 
 # ---- 3. Add stomach-contents and (optionally) biometric analyses -----------
 # In soles_stomach, 'species' denotes the PREY taxon, not the sole's identity.
 
 stomach_data <- filter_age(soles_stomach)
 if (DIET_SCOPE == "analysed") {
-  # Exact inclusion logic in script 02: G0, Aug-Dec, positive prey count,
-  # non-Chordata taxa, observed in at least three fish.
-  stomach_data <- stomach_data |>
-    mutate(.month = lubridate::month(parse_sample_date(date)),
-           .season_analysis = if_else(.month %in% 8:12, "autumn", "spring"),
-           N_tract = suppressWarnings(as.numeric(N_tract))) |>
-    filter(.season_analysis == "autumn", !is.na(N_tract), N_tract > 0)
-  diet_taxa <- stomach_data |>
-    distinct(species) |>
-    left_join(species_classif, by = c("species" = "scientific_name")) |>
-    filter(!is.na(Phylum), Phylum != "Chordata") |>
-    pull(species)
-  stomach_data <- stomach_data |>
-    filter(species %in% diet_taxa) |>
-    group_by(species) |>
-    filter(n_distinct(sample_TAG) >= 3) |>
-    ungroup()
+  # Read exactly the selected observations used by script 02.
+  stomach_data <- readRDS("results/diet_observations_retained.rds")
 } else if (DIET_SCOPE != "all") {
   stop("DIET_SCOPE must be 'analysed' or 'all'")
 }
@@ -234,23 +213,6 @@ sole_chemical <- sole_chemical |>
 # If documenting the BMF calculation, keep only chemistry sample/family
 # combinations actually used by script 01 (rather than all raw assays).
 chemical_rows <- bind_rows(sole_chemical, prey_chemical)
-if (CHEM_SCOPE == "BMF") {
-  if (!file.exists("results/scenarios.rds")) {
-    stop("Run script 01 first: results/scenarios.rds is required for CHEM_SCOPE='BMF'")
-  }
-  bmf_keys <- readRDS("results/scenarios.rds") |>
-    transmute(
-      sample_TAG = as.character(sample_id),
-      analysis_type = if_else(compartment == "Sole", "Sole chemistry", "Benthic chemistry"),
-      contaminant_family = family
-    ) |>
-    distinct()
-  chemical_rows <- chemical_rows |>
-    semi_join(bmf_keys, by = c("sample_TAG", "analysis_type", "contaminant_family"))
-} else if (CHEM_SCOPE != "all") {
-  stop("CHEM_SCOPE must be 'BMF' or 'all'")
-}
-
 if (!nrow(chemical_rows)) stop("No chemical samples matched the requested scope")
 if (!nrow(stomach_inventory)) warning("No stomach samples matched DIET_SCOPE")
 
@@ -271,7 +233,7 @@ inventory <- inventory |>
   arrange(analysis_type, campaign, date, sample_TAG, contaminant_family)
 
 inventory_compact <- inventory |>
-  group_by(sample_TAG, analysis_type, source_dataset) |>
+  group_by(matrix, sample_TAG, sample_type, analysis_type, source_dataset) |>
   summarise(
     date = collapse_values(date),
     season = collapse_values(season),
@@ -287,6 +249,8 @@ inventory_compact <- inventory |>
 table_supp <- inventory_compact |>
   transmute(
     `Sample ID` = sample_TAG,
+    Matrix = matrix,
+    `Sample type` = sample_type,
     `Sampling date(s)` = date,
     `Season` = season,
     `Age class` = age_class,
@@ -306,7 +270,7 @@ qa_metadata <- inventory |>
 readr::write_csv(qa_metadata, file.path(OUT, "QA_sampling_metadata_to_check.csv"))
 
 qa_counts <- inventory |>
-  distinct(sample_TAG, source_dataset, analysis_type, contaminant_family) |>
+  distinct(matrix, sample_TAG, sample_type, source_dataset, analysis_type, contaminant_family) |>
   count(source_dataset, analysis_type, contaminant_family, name = "n_sample_TAG")
 readr::write_csv(qa_counts, file.path(OUT, "QA_sampling_counts.csv"))
 

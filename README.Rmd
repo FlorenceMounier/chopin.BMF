@@ -1,5 +1,7 @@
 ---
-output: github_document
+output:
+  github_document:
+    html_preview: false
 ---
 
 <!-- README.md is generated from README.Rmd. Edit README.Rmd, not README.md. -->
@@ -19,252 +21,317 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/FlorenceMounier/chopin.BMF/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/FlorenceMounier/chopin.BMF/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
+**Field-based biomagnification in juvenile common sole (*Solea solea*) — Seine estuary, France**
+
+`chopin.BMF` is an R research package developed within the CHOPIN study to estimate
+field-based predator-to-diet contaminant concentration ratios (operational
+biomagnification factors, BMFs) and assess their sensitivity to analytical
+and dietary assumptions.
+
+[Scientific framework](#scientific-framework) ·
+[Explore the data](#explore-the-data) ·
+[Reproduce the study](#full-analytical-rebuild) ·
+[Validation](#validation-and-provenance) ·
+[Citation](#citation-and-availability)
+
+> **Development status — 0.2.0.9002.** The developer confirmed successful local
+> tests and R CMD check on 17 December 2026. A formal versioned publication
+> release and its DOI are still pending. For a source-only checkout, rebuild
+> the derived data before installing the package.
 
 ## Overview
 
-`chopin.BMF` is a reproducible R research package developed
-within the CHOPIN study to assess **field-based predator-to-diet
-contaminant concentration ratios** (operational biomagnification
-factors, BMFs) in juvenile common sole (*Solea solea*) and
-benthic prey from the Seine estuary, France.
+The package combines three complementary sources of information:
 
-The analysis focuses on three families of organic contaminants:
+- **Predator chemistry:** autumn age-0 juvenile sole (G0).
+- **Prey chemistry:** benthic macrofauna sampled in spring and autumn.
+- **Diet observations:** autumn stomach contents and literature-derived
+  individual prey masses.
 
-- Polychlorinated biphenyls (PCBs);
-- Hexabromocyclododecane (HBCDD) isomers;
-- Per- and polyfluoroalkyl substances (PFAS).
+Three organic contaminant families are investigated: polychlorinated
+biphenyls (PCBs), hexabromocyclododecane (HBCDD) isomers, and
+per- and polyfluoroalkyl substances (PFAS).
 
-The package integrates contaminant concentrations in juvenile
-sole and benthic macrofauna, stomach-content observations,
-and literature-derived individual prey masses to reconstruct
-diet-weighted concentration denominators, estimate BMFs,
-and assess their methodological sensitivity.
+The source observations are distributed separately through
+[`chopin.data`](https://github.com/FlorenceMounier/chopin.data).
+The BMF package provides the **derived analytical datasets**, calculation
+workflow, sensitivity analyses and manuscript sources.
+
+### Reference analysis at a glance
+
+| Biological material | Chemical analysis | Methodological scenarios |
+|:--|:--|:--|
+| 10 autumn G0 sole chemistry pools | 52 compounds in the inventory | 4 censoring treatments |
+| 98 individual biometric observations | 32 compounds retained | 3 dietary weighting methods |
+| 50 benthic chemistry pools | 19 PCB, 3 HBCDD, 10 PFAS | 384 compound-by-method BMF estimates |
+| 124 retained digestive-tract identifiers | 20 compounds excluded (PFAS) | 1,344 separately tested sensitivity values |
+
+These are reference counts for the validated analytical design, not
+numbers of independent replicates or confidence-interval simulations.
+G1/G2 soles and isotope measurements are not part of the BMF analysis.
 
 ### Scientific framework
 
-The scientific framework combines chemical, biological,
-and ecological information to characterise predator-to-diet
-contaminant concentration ratios under field conditions.
+![Conceptual framework: predator chemistry, prey chemistry, dietary reconstruction and BMF estimation](man/figures/scientific_framework.png)
 
-The analytical approach involves four main components:
+*Conceptual framework for estimating operational BMFs and assessing their
+methodological sensitivity. The diagram does not display observed data.*
 
-1. **Contaminant concentration processing:** harmonisation
-   of biotic contaminant concentrations, compound selection,
-   and handling of left-censored observations.
+The reference analysis proceeds in four steps:
 
-2. **Diet reconstruction:** estimation of dietary mass
-   proportions by combining stomach-content observations
-   with reference individual prey masses.
+1. **Prepare chemical data** — harmonise concentration units and LOQs, apply
+   compound-selection rules and treat left-censored measurements.
+2. **Reconstruct the diet** — derive numerical and estimated biomass
+   proportions from digestive observations and individual prey-mass references.
+3. **Estimate BMFs** — compare mean sole concentrations with chemically
+   reconstructed diet concentrations.
+4. **Assess sensitivity** — vary censoring, weighting, prey-mass assumptions,
+   chemically characterised prey species and temporal coverage.
 
-3. **BMF estimation:** calculation of contaminant-specific
-   ratios between juvenile sole concentrations and
-   diet-weighted prey concentrations.
+## Methodological scope and interpretation
 
-4. **Methodological sensitivity analyses:** assessment
-   of the influence of censoring assumptions, statistical
-   distribution choice, prey-mass estimates, individual
-   prey contributions, seasonal composition of prey-chemistry
-   samples, and HBCDD isomer concentration bounds.
+The operational BMF for a given compound is the ratio of the mean normalised
+sole concentration to a weighted mean of prey-phylum concentrations.
+Prey concentrations are first averaged by species, then across species within
+each phylum. Diet weights are renormalised over phyla with available chemical
+concentrations.
 
-![Scientific framework of the CHOPIN study](man/figures/scientific_framework.png)
-
-*Figure 1. Scientific framework for estimating field-based
-biomagnification factors in juvenile common sole and
-assessing their methodological sensitivity.*
-
-These BMFs are **field-based, concentration-normalised ratios**.
-They should not be interpreted as direct measurements of
-contaminant uptake, trophic transfer efficiency, or the
-physical contaminant concentration of a reconstructed meal.
-
-### Package architecture and reproducibility
-
-The package is structured as an integrated analytical and
-scientific reporting workflow, connecting source observations
-to documented datasets, analytical results, methodological
-sensitivity assessments, and manuscript outputs.
-
-The reproducibility framework relies on:
-
-- **Version-controlled inputs:** Git-pinned versions of
-  `chopin.data` and `Btrait`, together with a checksum-verified
-  reference prey-mass workbook from Gogina et al.
-
-- **Scripted analytical pipeline:** sequential R scripts
-  covering data preparation, diet reconstruction, BMF
-  estimation, and methodological sensitivity analyses.
-
-- **Documented outputs:** derived R datasets, analytical
-  results, audit tables, and manuscript figures and tables.
-
-- **Automated validation and provenance:** analytical
-  preflight and post-run checks, SHA-256 source fingerprints,
-  R and package version records, and GitHub Actions checks.
-
-- **Scientific reporting and archiving:** reproducible
-  R Markdown source documents for the main manuscript
-  and Supplementary Information, together with versioned
-  GitHub releases and Zenodo archives.
-
-![Architecture of the chopin.BMF package](man/figures/conceptual_workflow.png)
-
-*Figure 2. Architecture of the chopin.BMF package,
-from version-controlled inputs to analytical outputs,
-scientific reporting, and reproducible archiving.*
-
-The complete source repository provides the code, derived
-datasets, methodological sensitivity analyses, provenance
-records, and manuscript source files required to reproduce
-the CHOPIN analyses.
-
-The package can therefore be used both to explore the
-documented analytical datasets and to rebuild the complete
-scientific workflow from the original source observations.
-
-N.B. Both conceptual diagrams are generated programmatically using R. The source script (dev/01_CHOPIN_conceptual_diagrams.R) is provided to support reproducibility, modification, and reuse of the illustrations. The diagrams are conceptual representations of the analytical framework and do not display measured data.
-
-## Repository contents
-
-| Path | Purpose |
+| Contaminant family | Concentration basis |
 |:--|:--|
-| `R/`, `data/`, `man/` | Package code, generated package datasets, and documentation (where present). |
-| `data-raw/00_CHOPIN_config.R` | Central analysis settings, including sole sampling season. |
-| `data-raw/00_RUN_ALL_FROM_SCRATCH.R` | Main entry point for rebuilding the analytical outputs. |
-| `data-raw/00_CHOPIN_preflight.R` | Checks the availability of source data, required software, and input workbook. |
-| `data-raw/01_CHOPIN_contamination_gamma.R` | Prepares biotic contaminant data, compound decisions, and censoring scenarios. |
-| `data-raw/02_CHOPIN_diet.R` | Reconstructs diet proportions using stomach contents and reference prey masses. |
-| `data-raw/03_CHOPIN_BMF_gamma.R` | Computes field-based BMF estimates and methodological comparisons. |
-| `data-raw/03b_CHOPIN_zero_safe_sensitivity.R` | Complements log-ratio sensitivity analyses with bounded, zero-compatible contrasts. |
-| `data-raw/04_CHOPIN_gamma_vs_lognormal.R` | Compares gamma and lognormal approaches for censored concentrations. |
-| `data-raw/05_CHOPIN_sample_inventory_supplementary.R` | Produces sampling-inventory material for the SI. |
-| `data-raw/06_CHOPIN_BMF_mass_quantiles.R` | Propagates Q25, median, and Q75 prey-mass assumptions to deterministic BMF sensitivity ranges. |
-| `data-raw/07_CHOPIN_leave_one_prey_out.R` | Tests the influence of individual chemically analysed prey species. |
-| `data-raw/08_CHOPIN_prey_season_sensitivity.R` | Examines the sensitivity to the seasonal composition of prey-chemistry samples. |
-| `data-raw/09_CHOPIN_HBCDD_isomer_bounds.R` | Computes censoring-bound analyses for HBCDD isomers. |
-| `data-raw/10_CHOPIN_postrun_provenance.R` | Checks the provenance and consistency of regenerated outputs. |
-| `data-raw/11_CHOPIN_reproductibility_manifest.R` | Records R/package versions, SHA-256 fingerprints of source files, and local Git provenance. |
-| `manuscript/Article.Rmd`, `manuscript/Article_SI.Rmd` | Main article and SI source documents. |
-| `manuscript/tables/`, `manuscript/figures/` | Generated tables and figures used by the manuscripts. |
-| `results/` | Intermediate results, scenario comparisons, sensitivity analyses, and audit outputs. |
-| `inst/extdata/Gogina_data-2021-0002-01.xlsx` | Literature-derived prey-mass source workbook required for the analysis. |
-| `manuscript/SI_crossrefs.R` | Generates supplementary table and figure references used in the main manuscript. |
-| `man/figures/` | Scientific and architectural diagrams used in the README. |
-| `dev/0-dev_history.Rmd` | Internal package maintenance, validation and release procedures. |
-| `dev/01_CHOPIN_conceptual_diagrams.R` | Generates the scientific and package architecture diagrams in PNG, SVG, and PDF formats. |
+| PCB | ng/g total lipid weight |
+| HBCDD | ng/g total lipid weight |
+| PFAS | ng/g dry weight |
 
-The source scripts in `data-raw/` are needed to reproduce the study; they are **not** included in a standard built-package installation because `data-raw/` is listed in `.Rbuildignore`.
+LOQs are converted to the same basis as the corresponding concentrations.
+The reference G0 chemical concentrations are reported relative to whole-fish
+mass before dissection; the analysed homogenate excludes the digestive tract.
+The normalisation uses measured dry-matter and lipid information from the
+homogenate, as appropriate.
+
+The main workflow compares equal, numerical and biomass-based dietary
+weighting and four treatments of censored values (zero, LOQ/2, LOQ and
+gamma-MLE with a documented LOQ/2 fallback). Model choice is assessed
+through paired gamma/lognormal comparisons. PCB concentrations in the
+reference dataset are quantified, so do not require censoring treatment.
+
+**Interpretation matters:** these dimensionless ratios are field-based,
+concentration-normalised estimates. They are not direct measurements of
+contaminant uptake, trophic transfer efficiency, ingested dose or the
+physical contaminant concentration of a meal.
+
+Additional sensitivity analyses address:
+
+- alternative bivalve siphon correction factors and individual prey masses
+  (Q25, median and Q75);
+- omission of individual chemically characterised prey species;
+- spring-only versus autumn-only prey chemistry;
+- zero-compatible sensitivity metrics and HBCDD-specific analytical bounds;
+- compound-specific robustness relative to a ratio of one across the
+  separately tested scenarios.
+
+Mass-quantile ranges, cross-scenario extrema and HBCDD analytical bounds are
+**not statistical confidence intervals**. Species omission tests chemical
+representation, not the identity of prey actually ingested. Seasonal scenarios
+do not establish causal seasonal effects; predator and prey pools are not
+individually paired. See the [article](manuscript/Article.Rmd) and
+[supplementary information](manuscript/Article_SI.Rmd) for the selection rules,
+assumptions and limitations.
+
+## Explore the data
+
+If you only need the documented analytical datasets, install a validated
+version containing the generated `.rda` objects. For a source-only development
+checkout, complete the [analytical rebuild](#full-analytical-rebuild) first.
+
+```{r explore, eval=FALSE}
+library(chopin.BMF)
+
+# Inspect the available package datasets.
+data(package = "chopin.BMF")
+
+# Compare BMFs and dietary weighting methods.
+head(chopin.BMF::bmf_compare)
+
+# Extract the reference gamma-MLE, biomass-weighted estimates.
+reference_bmf <- chopin.BMF::bmf_compare |>
+  dplyr::filter(scenario == "mle", diet_method == "biomass")
+
+head(reference_bmf[, c("family", "compound_name", "unit",
+                       "c_sole", "c_diet", "bmf")])
+
+# Inspect reconstructed phylum-level diet weights.
+chopin.BMF::prop_diet
+```
+
+Selected documented datasets:
+
+| Dataset | Contents |
+|:--|:--|
+| `sole`, `prey` | Prepared chemical observations and associated provenance |
+| `scenarios` | Concentrations under the four censoring treatments |
+| `compound_decisions` | Compound-selection decisions |
+| `fit_audit` | Gamma-fit and imputation diagnostics |
+| `mass_stats_matches` | Reference prey-mass estimates and taxonomic matching |
+| `prop_diet` | Numerical and estimated biomass proportions by phylum |
+| `bmf_compare` | Compound-specific BMFs across censoring and weighting combinations |
+| `bmf_threshold`, `family_sensitivity` | Threshold and methodological sensitivity summaries |
+
+Use `help("bmf_compare", package = "chopin.BMF")` for descriptions of the
+variables, units and analytical conventions.
 
 ## Requirements and source data
 
-- R **>= 4.1** and `dplyr` **>= 1.1.0**.
-- The source-data package [`chopin.data`](https://github.com/FlorenceMounier/chopin.data), containing `soles_contam`, `benthos_contam`, `soles_stomach`, `soles_G0_pools_biometrics`, `contam_info`, and `species_classif`.
-- The reference workbook `inst/extdata/Gogina_data-2021-0002-01.xlsx` supplied with the source repository.
-- The analytic pipeline requires packages declared in `DESCRIPTION`, including `tidyverse`, `Btrait`, `readxl`, `janitor`, `usethis`, `ggrepel`, `scales`, `tidytext`, `lubridate`, and `digest` (for SHA-256 verification). Word outputs use `flextable`, `officer`, `officedown`, `knitr`, and `rmarkdown`.
-- The full rebuild uses the **source checkout** of `chopin.BMF`; it does not require `chopin.BMF` to be separately installed in the R library.
+- R **>= 4.1** and `dplyr` **>= 1.1.1**.
+- Validated `chopin.data` **0.1.0**, supplying the original chemical,
+  biological and taxonomic observations.
+- The Git-pinned `Btrait` package and the supplied
+  [Gogina reference workbook](inst/extdata/Gogina_data-2021-0002-01.xlsx).
+- Pandoc and the declared R packages for Word manuscript generation.
 
-`chopin.data` supplies **source observations**. Rebuilding from scratch means starting without **derived outputs** in `data/`, `results/`, and the generated manuscript figure/table folders; it does **not** mean rebuilding without the required source data.
-
-The literature-derived individual prey-mass reference workbook (`inst/extdata/Gogina_data-2021-0002-01.xlsx`) is version-controlled through its SHA-256 checksum, recorded in `data-raw/source_checksums.csv`. The preflight script verifies the workbook's integrity before running the analysis pipeline. This ensures that reconstructed dietary biomass contributions are calculated using the documented source file.
-
-## Install dependencies
-
-```{r install, eval=FALSE}
-install.packages(c(
-  "tidyverse", "readxl", "janitor", "usethis", "digest",
-  "ggrepel", "scales", "tidytext", "lubridate", "devtools",
-  "flextable", "officer", "officedown", "knitr", "rmarkdown",
-  "writexl", "zip", "pak"
-))
-
-# Install Btrait and chopin.data from its appropriate source if not already installed.
-# Keep a single source of truth: use the commit pinned in DESCRIPTION.
-remotes <- trimws(strsplit(
-  read.dcf("DESCRIPTION", fields = "Remotes")[1, 1], ",",
-  fixed = TRUE)[[1]])
-stopifnot(length(remotes) == 2L, all(nzchar(remotes)))
-pak::pak(remotes)
-```
-
-The `Remotes` field in `DESCRIPTION` pins both `chopin.data` and `Btrait` to specific Git commits. The installation command above reads these references directly, avoiding duplication of commit identifiers in this README. The analytical preflight checks verify that the installed packages match the pinned commits before rebuilding the analyses.
-
-The pinned references should only be changed when an updated dependency version has been intentionally selected and validated. Such a change requires rebuilding and revalidating the analytical outputs.
-
-A standard installation of the research package itself may be useful for inspecting package objects:
-
-```{r install-package, eval=FALSE}
-pak::pak("FlorenceMounier/chopin.BMF")
-```
-
-However, to rerun the full analysis, **clone or download the complete source repository**, rather than relying on this installation alone.
-
-**macOS users:** The `Btrait` dependency requires XQuartz through its graphical dependencies. If XQuartz is not already installed, download it from <https://www.xquartz.org/> or install it using Homebrew (`brew install --cask xquartz`) before installing the R dependencies.
+The `Remotes` field in [DESCRIPTION](DESCRIPTION) records the required
+Git commits. The preflight verifies the installed source package versions
+and the SHA-256 checksum of the reference workbook. A matching version
+number alone does not establish source-data identity.
 
 ## Full analytical rebuild
 
-### 1. Obtain and open the source repository
+The full workflow requires the **complete source repository**, not just an
+installed R package. The build scripts, reference inputs and manuscript sources
+are not all included in a standard package installation.
 
-To reproduce the published analyses, download the archived version of `chopin.BMF` identified by the version-specific DOI provided in the Citation and availability section. The complete source repository, including its original directory structure, is required.
+### 1. Obtain the source repository
 
-For development purposes, the GitHub repository can also be cloned using the following commands:
+Use the versioned source archive associated with the study once it is published.
+For development, clone the repository or extract the supplied source ZIP.
 
 ```bash
 git clone https://github.com/FlorenceMounier/chopin.BMF.git
 cd chopin.BMF
 ```
 
-Run all commands below from the **project root**: the directory containing `DESCRIPTION` and `data-raw/`.
+Open `chopin.BMF.Rproj` and run the following commands from the project root
+(the directory containing `DESCRIPTION` and `data-raw/`).
 
-### 2. Check the analysis settings
+### 2. Install dependencies
 
-The central configuration file is `data-raw/00_CHOPIN_config.R`. In the archived pipeline, the main setting is:
+Only install missing packages. Avoid unnecessary dependency upgrades in an
+already validated environment.
 
-```{r config, eval=FALSE}
-SOLE_SEASON <- "autumn"
-SAVE_TO_PACKAGE <- TRUE
+```{r install-dependencies, eval=FALSE}
+# Read package requirements directly from DESCRIPTION.
+fields <- read.dcf(
+  "DESCRIPTION", fields = c("Depends", "Imports", "Suggests")
+)
+required <- trimws(unlist(strsplit(paste(fields, collapse = ","), ",",
+                                   fixed = TRUE)))
+required <- trimws(sub("[[:space:]]*\\(.*\\)$", "", required))
+required <- setdiff(required, c("R", "chopin.data", "Btrait"))
+required <- unique(c(required, "remotes", "roxygen2"))
+missing <- required[!vapply(required, requireNamespace,
+                            logical(1), quietly = TRUE)]
+if (length(missing)) install.packages(missing)
+
+# Dependency pins are read from DESCRIPTION.
+pins <- trimws(strsplit(
+  read.dcf("DESCRIPTION", fields = "Remotes")[1, 1],
+  ",", fixed = TRUE
+)[[1]])
 ```
 
-`SOLE_SEASON = "autumn"` selects the age-0 sole chemistry used for the reference analyses; `SAVE_TO_PACKAGE = TRUE` allows the scripts to regenerate relevant objects in `data/`.
+Choose **one** of the following source-data routes:
 
-### 3. Run the pipeline
+**A. Exact validated local source** — use the extracted `chopin.data` source
+matching the BMF checksum manifest. Adapt the path to your computer.
 
-```{r run-pipeline, eval=FALSE}
+```{r local-source, eval=FALSE}
+source_dir <- "C:/path/to/extracted/chopin.data"
+
+remotes::install_local(
+  source_dir, dependencies = FALSE,
+  upgrade = "never", force = TRUE
+)
+
+remotes::install_github(
+  pins[startsWith(pins, "EMODnet/Btrait@")],
+  upgrade = "never"
+)
+```
+
+Restart R after installation, then set the local source location in the
+new session before rebuilding:
+
+```{r local-preflight-path, eval=FALSE}
+Sys.setenv(
+  CHOPIN_DATA_SOURCE_DIR = normalizePath("C:/path/to/extracted/chopin.data")
+)
+```
+
+In this mode, the preflight compares validated local source-file hashes and
+the corresponding installed R data objects.
+
+**B. Pinned GitHub sources** — use the commits recorded in DESCRIPTION if the
+required repositories and commits are accessible.
+
+```{r remote-source, eval=FALSE}
+pak::pak(pins)
+```
+
+Restart R and clear any previous local-source override:
+
+```{r remote-preflight-path, eval=FALSE}
+Sys.unsetenv("CHOPIN_DATA_SOURCE_DIR")
+```
+
+On macOS, graphical dependencies of `Btrait` may require
+[XQuartz](https://www.xquartz.org/).
+
+### 3. Run the analytical pipeline
+
+The reference settings are defined in
+[`data-raw/00_CHOPIN_config.R`](data-raw/00_CHOPIN_config.R):
+`SOLE_SEASON = "autumn"` and `SAVE_TO_PACKAGE = TRUE`.
+
+In a fresh session (with the source-data route configured as above):
+
+```{r rebuild, eval=FALSE}
 source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
+readLines("results/BUILD_COMPLETE")
 ```
 
-This launcher executes the preflight checks, scripts **01, 02, 03, 03b and 04–09** in order, followed by `10_CHOPIN_postrun_provenance.R` and `11_CHOPIN_reproducibility_manifest.R`. Each script is sourced in its own environment to minimise unintended dependencies on previously created R objects.
+The launcher archives previously generated outputs, verifies input integrity,
+runs the numbered analytical stages in their required order, performs
+post-run consistency checks and records a reproducibility manifest.
+Do not run the scripts alphabetically or reuse an incomplete build.
 
-The pipeline regenerates the analytical outputs, derived package datasets, manuscript tables and figures, and reproducibility records. The versioned source repository is archived separately in a permanent repository to preserve the complete project structure and ensure long-term accessibility.
+A successful `BUILD_COMPLETE` marker confirms completion of the pipeline,
+not independent scientific approval. See [Validation and provenance](#validation-and-provenance).
 
-The main intermediate results include:
+### 4. Document, test and install
 
-- `results/scenarios.rds`: censored-contaminant scenarios;
-- `results/prey.rds`: chemically characterised prey data;
-- `results/prop_diet.rds`: reconstructed dietary weights;
-- `results/bmf_compare.rds`: reference and alternative field-based BMF estimates;
-- `results/mass_quantiles/`: deterministic prey-mass sensitivity results;
-- `results/reviewer_checks/`: provenance checks.
+```{r validate, eval=FALSE}
+devtools::document()
+devtools::test()
+devtools::check(document = FALSE)
+```
 
-Scripts also create tables and figures under `manuscript/tables/` and `manuscript/figures/`.
+Expected: all tests pass, **0 errors, 0 warnings, 0 notes**.
 
-The zero-compatible sensitivity script `03b_CHOPIN_zero_safe_sensitivity.R` is included in the launcher immediately after script 03. Its results are regenerated automatically; it does not need to be sourced separately.
+Restart R before installing the updated local package:
 
-### 4. Render the manuscript and Supplementary Information
-
-After rebuilding the analytical outputs, install the updated local package to ensure that manuscript compilation uses the regenerated package datasets.
-
-```{r install-local-package, eval=FALSE}
+```{r install-bmf, eval=FALSE}
 devtools::install(
-  upgrade = FALSE,
+  upgrade = "never",
   dependencies = FALSE,
   build_vignettes = FALSE
 )
 ```
 
-The manuscript sources are `manuscript/Article.Rmd` and `manuscript/Article_SI.Rmd`. They produce Word documents using the project templates and bibliography.
+### 5. Render the scientific documents
 
-Open each Rmd in RStudio and use **Knit**, or render programmatically once paths to generated tables and figures are consistent with the document's working directory:
+Restart R again so that the manuscripts use the newly installed datasets.
+Compile the supplementary information **before** the main manuscript.
 
-```{r render, eval=FALSE}
+```{r render-manuscripts, eval=FALSE}
 rmarkdown::render(
   "manuscript/Article_SI.Rmd",
   knit_root_dir = normalizePath("manuscript")
@@ -276,130 +343,160 @@ rmarkdown::render(
 )
 ```
 
-When using Microsoft Word, update all document fields (Ctrl+A followed by F9) and save both documents to ensure that captions and cross-references are correctly displayed.
+These commands generate the two Word documents using the templates and
+bibliography in `manuscript/`. Supplementary table and figure numbering in the
+article is generated from the SI source. Open both documents, update the Word
+fields (Ctrl+A, F9), and review figures, tables, cross-references and editorial
+placeholders before submission.
 
-The manuscript is **not** rendered by `00_RUN_ALL_FROM_SCRATCH.R`: run the analytical scripts first, then render both documents. If a table or figure cannot be found during knitting, inspect its path relative to `manuscript/` and verify that the producing script was executed.
+## Package architecture and reproducibility
 
-## Methodological scope and interpretation
+![Package workflow showing version-controlled inputs, analytical pipeline, outputs and scientific reporting](man/figures/conceptual_workflow.png)
 
-The workflow reconstructs dietary chemical denominators using measured concentrations of chemically characterised prey and dietary weights estimated from stomach contents and literature-derived individual masses. PCB and HBCDD concentrations are expressed on a lipid-weight basis (ng/g lipid weight), whereas PFAS concentrations are expressed on a dry-weight basis (ng/g dry weight). Sample-specific HBCDD limits of quantification and PFAS limits of quantification are expressed on the same mass basis as their corresponding concentrations. All PCB concentrations are quantified and require no treatment of left-censored observations. Diet weighting does not turn these normalised concentrations into a physical reconstructed meal.
+*Conceptual view of the analytical workflow. The figure is a simplified
+overview; the current execution order is specified by the launcher and
+[CODE_ORGANISATION.md](CODE_ORGANISATION.md), including stages 12 and 13.*
 
-Sensitivity assessments examine alternative treatment of censored values, diet weighting, prey-mass Q25/median/Q75 assumptions, omission of chemically characterised prey species, prey sampling season, and HBCDD-specific censoring bounds.
+### Repository contents
 
-- The **Q25/median/Q75 ranges are deterministic sensitivity ranges**, not confidence intervals or credible intervals; the minimum and maximum are calculated across the tested scenarios and need not correspond to Q25 and Q75 respectively.
-- The **leave-one-prey-out** analysis tests the influence of species represented in the chemical dataset, **not** uncertainty about the identity of prey actually consumed.
-- HBCDD censoring bounds are analytical bounds under specified assumptions, **not** statistical confidence intervals.
-- Ratios above or below unity should not, by themselves, be interpreted as proof of trophic transfer efficiency, causal biomagnification, or in-vivo metabolism.
+| Path | Purpose |
+|:--|:--|
+| [R/](R/) | Reusable analytical functions and dataset documentation |
+| `data/`, [man/](man/) | Generated R datasets and help pages |
+| [data-raw/](data-raw/) | Central configuration, ordered rebuild stages and validation |
+| [tests/testthat/](tests/testthat/) | Unit and integration tests |
+| [inst/extdata/](inst/extdata/) | Reference prey-mass workbook, audit dictionary and chemical labels |
+| `results/` | Derived analytical datasets, sensitivity analyses and provenance |
+| [manuscript/](manuscript/) | R Markdown documents, templates, bibliography and generated illustrations |
+| `archive/` | Validated regression snapshots and earlier analytical outputs |
+| [dev/](dev/) | Internal maintenance instructions and documentation diagrams |
 
-Refer to `manuscript/Article.Rmd` and `manuscript/Article_SI.Rmd` for the detailed methods, selection rules, results, and limitations.
+### Analytical pipeline
+
+The full analytical sequence is defined in
+[`00_RUN_ALL_FROM_SCRATCH.R`](data-raw/00_RUN_ALL_FROM_SCRATCH.R).
+It runs these stages:
+
+| Stages | Responsibility |
+|:--|:--|
+| 00 | Preflight, source verification and configuration |
+| 01–03 | Chemical preparation, diet reconstruction and BMF estimation |
+| 03b–09 | Supporting analyses: zero-compatible contrasts, gamma/lognormal comparison, sampling inventory, mass quantiles, prey representation and HBCDD bounds |
+| 13 | Combined summary of separately evaluated sensitivity scenarios |
+| 10 | Source and result consistency checks against validated snapshots |
+| 12 | Descriptive isotope protocol inventory, independent of BMF calculations |
+| 11 | Source/output fingerprints and reproducibility records |
+
+The two conceptual illustrations in this README are generated
+programmatically by [dev/01_CHOPIN_conceptual_diagrams.R](dev/01_CHOPIN_conceptual_diagrams.R).
+They describe the research framework rather than measured data.
+
+For developers:
+
+- [Code organisation](CODE_ORGANISATION.md) — responsibilities, inputs, outputs and tests.
+- [Maintenance and release workflow](dev/0-dev_history.Rmd) — executable operational notebook.
+- [NEWS](NEWS.md) — changes by version.
+- [Migration notes](MIGRATION_NOTES.md) and [final review](FINAL_REVIEW.md) —
+  historical migration and validation records.
+
+Do not edit generated RDA, CSV or Word files to change scientific results;
+modify the corresponding source files and regenerate the relevant outputs.
 
 ## Validation and provenance
 
-The pipeline runs the post-run consistency check (script 10) and automatically records source fingerprints, installed `chopin.data` metadata, Git commit information, and `sessionInfo()` through the reproducibility manifest (script 11). To check the package itself:
+The analytical pipeline records source-data checks, SHA-256 fingerprints of
+source and derived files, dependency versions, the R session and the Git
+state. It also checks the 384 BMF estimates and 1,344 sensitivity values
+against the locally validated 0.2.0.9001 reference snapshot. These are
+regression checks, not independent scientific replication.
 
-```{r verify, eval=FALSE}
-# Post-run checks and the manifest are already run by the main launcher.
-# Optional independent package check (requires devtools):
-devtools::check()
+### Key diagnostics
 
-# Review the provenance records:
-readr::read_csv("results/provenance/chopin_data_version.csv", show_col_types = FALSE)
-readr::read_csv("results/provenance/git_provenance.csv", show_col_types = FALSE)
-```
+| File in `results/` | What it documents |
+|:--|:--|
+| `reviewer_checks/03_validation_summary.csv` | Input and output reference counts |
+| `reviewer_checks/BMF_validated_9001_vs_revision.csv` | Comparison with validated BMFs |
+| `reviewer_checks/cross_sensitivity_validated_9001_vs_revision.csv` | Comparison of scenario values |
+| `reviewer_checks/BMF_cross_sensitivity_summary.csv` | Compound-specific robustness |
+| `gamma_vs_lognormal/aic_summary.csv` | Paired fit diagnostics |
+| `diet_mass_coverage.csv` | Estimated mass coverage of retained dietary taxa |
+| `provenance/` | Source/output fingerprints, dependency and Git provenance |
 
-For publication-grade reproducibility, the recorded source fingerprints, pinned and installed dependency commits, reference workbook checksum, and R/package versions should be verified against the validated analysis.
+### Check the recorded files
 
-The Git provenance records the repository state at the time of manifest generation. When generated outputs and provenance records are subsequently committed, the final release commit may differ from the commit recorded in the manifest. The SHA-256 source fingerprints identify the individual source files, whereas the Git release tag and version-specific archive DOI identify the final archived repository.
-
-Uncommitted source modifications are reported through the `git_dirty` field. A successful provenance check does not replace an independently verified clean-environment rebuild.
-
-
-```{r verify-source-fingerprints, eval=FALSE}
-h <- readr::read_csv(
-  "results/provenance/source_hashes.csv",
-  show_col_types = FALSE
-)
-
-stopifnot(
-  nrow(h) > 0L,
-  all(file.exists(h$file)),
-  !anyDuplicated(h$file),
-  !anyNA(h$sha256)
-)
-
-sha <- vapply(
-  h$file,
-  function(f) {
+```{r fingerprints, eval=FALSE}
+verify_hashes <- function(manifest) {
+  h <- readr::read_csv(manifest, show_col_types = FALSE)
+  stopifnot(
+    nrow(h) > 0L,
+    !anyNA(h$file), !anyNA(h$sha256),
+    !anyDuplicated(h$file),
+    all(file.exists(h$file))
+  )
+  sha <- vapply(h$file, function(f) {
     digest::digest(f, algo = "sha256", file = TRUE)
-  },
-  character(1)
-)
+  }, character(1))
+  changed <- h$file[unname(sha) != h$sha256]
+  if (length(changed)) print(changed)
+  stopifnot(length(changed) == 0L)
+}
 
-stopifnot(all(unname(sha) == h$sha256))
+verify_hashes("results/provenance/source_hashes.csv")
+verify_hashes("results/provenance/output_hashes.csv")
 
-message(nrow(h), " source fingerprints verified.")
+readr::read_csv("results/provenance/chopin_data_version.csv",
+                show_col_types = FALSE)
+readr::read_csv("results/provenance/git_provenance.csv",
+                show_col_types = FALSE)
 ```
+
+Generate the README from its source before a final analytical rebuild.
+If tracked source files have subsequently changed, review all differences
+and follow the maintenance workflow before refreshing the manifest.
+Do not regenerate hashes merely to hide an unexpected result difference.
+The Git commit recorded during generation may differ from the later commit
+containing these outputs; the exact published source is identified by its
+release tag and archived DOI.
 
 ## Archival and release procedure
 
-For each version associated with a manuscript submission or publication:
+A publication release requires a clean rebuild, scientific review, successful
+tests and R CMD check, final manuscript renders and verified provenance.
+The version must be set in DESCRIPTION **before** the final rebuild.
 
-1. Rebuild the analytical pipeline from a clean R session.
-2. Check the regenerated datasets, analytical results, supplementary tables, and figures.
-3. Validate the package documentation and install the updated local package.
-4. Render the Supplementary Information and main manuscript, in that order.
-5. Regenerate and verify the reproducibility manifest after all source files have been finalised.
-6. Commit the validated source files and outputs to Git.
-7. Create a versioned Git release tag corresponding to the validated analysis.
-8. Archive the complete tagged source repository in Zenodo, preserving its original directory structure.
+The complete tagged repository, including the analytical scripts and source
+materials required for reproduction, is intended for permanent archiving in
+Zenodo, subject to redistribution rights. The version-specific DOI will
+identify the exact published analytical release. Subsequent revisions should
+be archived as new versions.
 
-The archived release provides the complete analytical workflow, derived datasets, methodological sensitivity analyses, reproducibility records, and manuscript source files. The manuscript and its Supplementary Information are submitted separately to the journal.
-
-The version-specific DOI identifies the exact archived release used to produce the submitted results. Subsequent revisions should be archived as new versions without replacing previously archived releases.
-
-Detailed internal package maintenance and release commands are documented in `dev/0-dev_history.Rmd`.
+Detailed commands for internal development, validation, GitHub and release
+preparation are available in the
+[maintenance notebook](dev/0-dev_history.Rmd).
 
 ## Citation and availability
 
-### Analysis code and derived data
+| Resource | Current availability |
+|:--|:--|
+| Analysis code and derived data | [chopin.BMF development repository](https://github.com/FlorenceMounier/chopin.BMF) |
+| Source observations | [chopin.data development repository](https://github.com/FlorenceMounier/chopin.data); validated version 0.1.0 |
+| Versioned analysis archive | Release tag and DOI to be assigned at formal deposit |
+| Version-specific source-data archive | DOI to be confirmed for the validated source |
+| Research article and data descriptor | Publication references to be completed when available |
 
-The complete analytical workflow and derived datasets supporting this study are available in the chopin.BMF R research package.
-
-- Development repository: https://github.com/FlorenceMounier/chopin.BMF
-
-- Archived release: [VERSION]
-
-- Version-specific DOI: [DOI]
-
-The archived release contains the complete source repository, including analysis scripts, generated datasets, methodological sensitivity analyses, reproducibility records, and manuscript source files.
-
-
-### Source observations
-
-The underlying observations from the CHOPIN project are provided in the chopin.data R data package.
-
-- Development repository: https://github.com/FlorenceMounier/chopin.data
-
-- Source-data version: [VERSION]
-
-- Version-specific DOI: [DOI]
-
-The exact source-data commit required to reproduce the analyses is pinned in the Remotes field of DESCRIPTION and recorded in the reproducibility manifest.
-
-
-### Associated publications
-
-- Research article: [ARTICLE REFERENCE AND DOI]
-
-- CHOPIN data descriptor: [DATA PAPER REFERENCE AND DOI]
-
-When reproducing or citing the analyses, please refer to the version-specific archived releases rather than the current GitHub development branches.
-
+When citing or reproducing the study, use the exact versioned releases and DOIs
+once available, rather than a moving development branch. The source-data pin
+and provenance records identify the input version used for this analysis.
 
 ## License
 
-The analysis code is distributed under the MIT License; see `LICENSE`.
+The analysis code is distributed under the MIT License; see
+[LICENSE](LICENSE). Source observations from `chopin.data` and third-party
+datasets remain subject to their own licensing and attribution requirements.
 
-Source observations provided by `chopin.data` and third-party datasets used in the analytical workflow remain subject to their respective licensing and attribution requirements.
-
-The third-party workbook Gogina_data-2021-0002-01.xlsx is reproduced from Gogina, Zettler and Zettler (2021), Dataset of weight-to-weight conversion factors for benthic macrofauna of the Baltic and the North Seas (Data release 1), https://doi.org/10.12754/data-2021-0002, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The original workbook is retained without modification.
+The unmodified reference workbook
+`Gogina_data-2021-0002-01.xlsx` is from Gogina, Zettler and Zettler (2021),
+*Dataset of weight-to-weight conversion factors for benthic macrofauna of the
+Baltic and the North Seas (Data release 2),
+[doi:10.12754/data-2021-0002-01](https://doi.org/10.12754/data-2021-0002-01),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

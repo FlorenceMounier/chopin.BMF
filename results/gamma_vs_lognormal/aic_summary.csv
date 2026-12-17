@@ -1,0 +1,2 @@
+n_pairs,n_comparisons,n_gamma_better,n_lognormal_better,n_equal,n_delta_below_2,n_gamma_advantage_ge_2,n_lognormal_advantage_ge_2,median_delta,min_delta,max_delta
+480,36,33,3,0,30,6,0,-0.6525901887312942,-3.1526146282195384,0.27732726258145135

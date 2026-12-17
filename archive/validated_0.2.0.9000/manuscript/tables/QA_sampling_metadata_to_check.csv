@@ -1,0 +1,7 @@
+matrix,sample_TAG,sample_type,analysis_type,contaminant_family,source_dataset,date,season,season_source,age_class,campaign,campaign_source,n_compounds
+benthos,CP68,pool,Benthic chemistry,HBCDD,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,3
+benthos,CP68,pool,Benthic chemistry,PCB,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,19
+benthos,CP72,pool,Benthic chemistry,HBCDD,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,3
+benthos,CP72,pool,Benthic chemistry,PCB,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,19
+benthos,CP76,pool,Benthic chemistry,PCB,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,19
+benthos,CP80,pool,Benthic chemistry,PCB,benthos_samples,NA,autumn,Recorded in source,NA,NA,Missing,19

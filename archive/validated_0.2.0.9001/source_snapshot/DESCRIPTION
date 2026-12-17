@@ -1,0 +1,49 @@
+Package: chopin.BMF
+Title: Field-Based Contaminant Biomagnification in the Seine Estuary
+Version: 0.2.0.9001
+Authors@R: 
+    person("Florence", "Mounier", , "florence.mounier42@gmail.com", role = c("aut", "cre"))
+Description: Reproducible data preparation, sensitivity analyses, and
+    manuscript outputs for field-based predator-to-diet contaminant
+    concentration ratios in juvenile common sole.
+License: MIT + file LICENSE
+Depends:
+    R (>= 4.1)
+Imports:
+    dplyr (>= 1.1.1),
+    tidyr,
+    stringr,
+    lubridate,
+    tibble,
+    chopin.data (>= 0.1.0)
+Suggests:
+    Btrait,
+    digest,
+    flextable,
+    forcats,
+    ggrepel,
+    janitor,
+    knitr,
+    officer,
+    officedown,
+    purrr,
+    readr,
+    readxl,
+    rmarkdown,
+    scales,
+    tidytext,
+    tidyverse,
+    usethis,
+    writexl,
+    testthat (>= 3.0.0),
+    devtools,
+    pak
+Remotes:
+    FlorenceMounier/chopin.data@83efb1fb3ad1a3d01444009eb272106cf11613ec,
+    EMODnet/Btrait@1a55ffb7ec9aee8c7092ef62c0ef42d3d23203b4
+Config/testthat/edition: 3
+Config/Needs/website: rmarkdown
+Config/roxygen2/version: 8.1.0
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)

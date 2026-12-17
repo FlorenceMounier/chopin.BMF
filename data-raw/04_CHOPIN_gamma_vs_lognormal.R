@@ -4,7 +4,7 @@
 # with identical settings in 01 and passed to 04 via results/imputed_data.rds.
 #
 # Analyses from the former script 04 are all preserved:
-#   * Fit-status counts and paired fit outcomes (494 groups in prior run)
+#   * Fit-status counts and paired fit outcomes (480 groups in the current study)
 #   * Individual censored concentrations, relative differences and summaries
 #   * Predator / measured-prey and diet-based BMFs (equal/numeric/biomass)
 #   * BMF paired differences, maxima and crossings of the unity threshold
@@ -90,19 +90,10 @@ imputation_summary_fitted <- imputation_compare |>
 # The dietary denominator is a weighted mean of NORMALISED concentrations,
 # not a physical concentration in a reconstructed whole-prey tissue mixture.
 
-safe_mean <- function(x) {
-  x <- x[is.finite(x)]
-  if (!length(x)) NA_real_ else mean(x)
-}
-safe_ratio <- function(num, den) {
-  if_else(is.finite(num) & is.finite(den) & den > 0,
-          num / den, NA_real_)
-}
-check_unique <- function(dat, by) {
-  dup <- dat |> count(across(all_of(by))) |> filter(n > 1)
-  if (nrow(dup)) stop("Duplicate key: ", paste(by, collapse = ", "))
-  invisible(TRUE)
-}
+source("R/bmf_numeric.R", local = TRUE)
+source("R/calc_bmfs.R", local = TRUE)
+# safe_ratio provided by shared core
+# check_unique provided by shared core
 
 diet_data <- prop_diet |>
   transmute(Phylum, p_numeric = p_numeric_phylum,
@@ -123,57 +114,7 @@ prey_data <- chem_data |>
 if (anyNA(prey_data$Phylum)) stop("Unmapped prey taxa in 04")
 
 # Same function body and handling of missing concentrations as in 03.
-calc_bmfs <- function(sole_data, prey_data, diet_data) {
-  keys <- c("scenario", "family", "compound_name", "unit")
-  check_unique(diet_data, "Phylum")
-
-  sole_mean <- sole_data |>
-    group_by(across(all_of(keys))) |>
-    summarise(c_sole = safe_mean(value),
-              n_sole = sum(is.finite(value)), .groups = "drop")
-
-  prey_mean <- prey_data |>
-    group_by(across(all_of(keys)), species, Phylum) |>
-    summarise(c_prey = safe_mean(value),
-              n_prey_samples = sum(is.finite(value)), .groups = "drop")
-
-  by_prey <- prey_mean |>
-    inner_join(sole_mean, by = keys, relationship = "many-to-one") |>
-    mutate(bmf_prey = safe_ratio(c_sole, c_prey))
-
-  by_phylum <- prey_mean |>
-    filter(is.finite(c_prey)) |>
-    group_by(across(all_of(c(keys, "Phylum")))) |>
-    summarise(c_phylum = mean(c_prey),
-              n_species = n_distinct(species), .groups = "drop") |>
-    inner_join(diet_data, by = "Phylum", relationship = "many-to-one")
-
-  by_compound <- by_phylum |>
-    group_by(across(all_of(keys))) |>
-    summarise(
-      n_phyla = n_distinct(Phylum),
-      n_species = sum(n_species),
-      coverage_numeric = sum(p_numeric),
-      coverage_biomass = sum(p_biomass),
-      c_equal = mean(c_phylum),
-      c_numeric = if (sum(p_numeric) > 0) {
-        sum(p_numeric * c_phylum) / sum(p_numeric)
-      } else NA_real_,
-      c_biomass = if (sum(p_biomass) > 0) {
-        sum(p_biomass * c_phylum) / sum(p_biomass)
-      } else NA_real_,
-      .groups = "drop"
-    ) |>
-    inner_join(sole_mean, by = keys, relationship = "one-to-one")
-
-  comparison <- by_compound |>
-    pivot_longer(c(c_equal, c_numeric, c_biomass),
-                 names_to = "diet_method", values_to = "c_diet") |>
-    mutate(diet_method = str_remove(diet_method, "^c_"),
-           bmf = safe_ratio(c_sole, c_diet),
-           threshold_above_one = if_else(is.finite(bmf), bmf > 1, NA))
-  list(prey = by_prey, phylum = by_phylum, comparison = comparison)
-}
+# calc_bmfs provided by shared core
 
 results <- calc_bmfs(sole_data, prey_data, diet_data)
 prey_bmf <- results$prey
@@ -229,7 +170,21 @@ bmf_summary <- bmf_comparison |>
             .groups = "drop")
 
 # ---- 4. Save ALL comparison data and diagnostic figures -------------------
+aic_pairs <- fit_comparison |>
+  select(all_of(FIT_KEYS), unit, distribution, AIC, log_likelihood, fit_status) |>
+  pivot_wider(names_from = distribution, values_from = c(AIC, log_likelihood, fit_status)) |>
+  mutate(delta_AIC_gamma_minus_lognormal = if_else(
+    fit_status_gamma == "fitted" & fit_status_lognormal == "fitted",
+    AIC_gamma - AIC_lognormal, NA_real_))
+
+# The paired AIC diagnostic is descriptive and never chooses the estimator.
+source("R/source_keys.R", local = TRUE)
+source("R/summarise_aic_pairs.R", local = TRUE)
+aic_summary <- summarise_aic_pairs(aic_pairs)
+
 export_tables <- list(
+  aic_pairs = aic_pairs,
+  aic_summary = aic_summary,
   fit_summary = fit_summary, fit_pairs = fit_pairs,
   fit_comparison = fit_comparison,
   imputation_compare = imputation_compare,

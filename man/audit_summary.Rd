@@ -5,7 +5,7 @@
 \alias{audit_summary}
 \title{Summary of gamma-imputation audit outcomes}
 \format{
-A data frame with 8 rows and 2 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{name}}{Name of a summary metric or imputation fallback reason.}
 \item{\code{value}}{Value of the named summary metric: a count or a percentage according to name.}

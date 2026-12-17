@@ -1,0 +1,11 @@
+# Review candidate 0.2.0.9001
+
+This candidate starts from the user-supplied 0.2.0.9000 rebuilt project, which passed 39 tests; R CMD check reported 0 errors, 1 documentation warning and 0 notes. The historical validated run is archived at archive/validated_0.2.0.9000, with its original marker and manifest. The active results are empty until rebuilt. R was not available when preparing the final review; do not treat the new code or manuscript rendering as validated.
+
+Scientific scope is unchanged: autumn G0 sole chemical pools and benthic prey; no G1/G2 or isotope inclusion. The 98 individual biometric observations describe fish, not independent concentration replicates. The central 16th–84th percentile interval is descriptive (type 7). The dry_content_percent field replaces dry_fraction; lipid_fraction remains a compatibility alias for percent lipid mass.
+
+Fit diagnostics use identical likelihood optimisation and imputations. Log-likelihood is back-transformed to original concentration units by subtracting n_positive_observations times log(unit_scale) from the maximised rescaled log-likelihood. AIC is only calculated for successful fits and must be compared on the same records, LOQs and unit. No distribution is chosen by AIC in the reference calculation. The fit audit dictionary is installed under inst/extdata and exported alongside the audit.
+
+The new postrun check compares all 384 BMF values and both component concentrations to the validated prior run, with tolerance 1e-8. BMF_cross_sensitivity_summary.csv includes the main 12 scenarios plus lognormal, Q25/median/Q75, leave-one-chemical-species-out, seasons and siphon scenarios separately, not factorial combinations. Expected 3 always above, 7 always below, 22 method-dependent, if the rebuilt values match.
+
+Review the new AIC results, documentation, tests, R CMD check, and rendered manuscript/SI before release. Mass reference matching remains a methodological limitation: 10 species-level perfect matches (53.66% of estimated dietary biomass), 2 high-quality genus matches (19.38%), 5 moderate family matches (13.95%) and 9 low-quality matches (13.02%). 100% mass coverage does not mean exact measured masses or full chemical coverage.

@@ -18,11 +18,8 @@ suppressPackageStartupMessages({
 
 OUTPUT_DIR <- "results"
 FIGURE_DIR <- "manuscript/figures"
-REFERENCE_SIPHON <- 0.0375
-SIPHON_FACTORS <- sort(unique(c(seq(0.02, 0.05, by = 0.005), REFERENCE_SIPHON)))
 # Main reference for Fig.3 and siphon sensitivities is now GAMMA-MLE.
 # Change to "loq_half" only to reproduce the older reference figures.
-FOCUS_SCENARIO <- "mle"
 source("data-raw/00_CHOPIN_config.R", local = TRUE)
 for (d in c(OUTPUT_DIR, FIGURE_DIR)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
@@ -37,10 +34,8 @@ if (!file.exists(scenario_file)) stop("Run script 01 first: ", scenario_file)
 scenarios <- readRDS(scenario_file)
 if (!nrow(scenarios)) stop("No analytical scenarios in ", scenario_file)
 
-safe_mean <- function(x) {
-  x <- x[is.finite(x)]
-  if (!length(x)) NA_real_ else mean(x)
-}
+source("R/bmf_numeric.R", local = TRUE)
+source("R/calc_bmfs.R", local = TRUE)
 safe_median <- function(x) {
   x <- x[is.finite(x)]
   if (!length(x)) NA_real_ else median(x)
@@ -53,15 +48,8 @@ safe_extreme <- function(x, fun = min) {
   x <- x[is.finite(x)]
   if (!length(x)) NA_real_ else fun(x)
 }
-safe_ratio <- function(num, den) {
-  if_else(is.finite(num) & is.finite(den) & den > 0,
-          num / den, NA_real_)
-}
-check_unique <- function(data, by) {
-  duplicates <- data |> count(across(all_of(by))) |> filter(n > 1)
-  if (nrow(duplicates)) stop("Duplicate keys: ", paste(by, collapse = ", "))
-  invisible(TRUE)
-}
+# safe_ratio provided by shared core
+# check_unique provided by shared core
 write_result <- function(x, name) {
   write_csv(x, file.path(OUTPUT_DIR, paste0(name, ".csv")))
   saveRDS(x, file.path(OUTPUT_DIR, paste0(name, ".rds")))
@@ -89,9 +77,9 @@ taxa_mapping <- tribble(
   "Crustaceans",   "Arthropoda",
   "Bivalves",     "Mollusca"
 )
-sole_data <- chem_data |> filter(species == "Solea_solea")
+sole_data <- chem_data |> filter(compartment == "Sole")
 prey_data <- chem_data |>
-  filter(species != "Solea_solea") |>
+  filter(compartment == "Prey") |>
   left_join(taxa_mapping, by = "taxa", relationship = "many-to-one")
 
 diet_data <- prop_diet |>
@@ -101,7 +89,7 @@ diet_data <- prop_diet |>
 # Derive censoring audit from the same analytical data; no additional
 # package object required. Collapse to one record per biological pool.
 censor_labels <- scenarios |>
-  mutate(group = if_else(species == "Solea_solea", "sole", "prey")) |>
+  mutate(group = if_else(compartment == "Sole", "sole", "prey")) |>
   distinct(group, family, compound_name, species, sample_id, censored) |>
   group_by(group, family, compound_name) |>
   summarise(pct_censored = 100 * mean(censored %in% TRUE),
@@ -116,57 +104,7 @@ censor_labels <- scenarios |>
 # Equal: phyla equally weighted (NOT prey species equally weighted).
 # Within each phylum: each chemically measured species weighted equally.
 # For any compound: renormalize on phyla with finite prey concentration.
-calc_bmfs <- function(sole_data, prey_data, diet_data) {
-  keys <- c("scenario", "family", "compound_name", "unit")
-  check_unique(diet_data, "Phylum")
-
-  sole_mean <- sole_data |>
-    group_by(across(all_of(keys))) |>
-    summarise(c_sole = safe_mean(value),
-              n_sole = sum(is.finite(value)), .groups = "drop")
-
-  prey_mean <- prey_data |>
-    group_by(across(all_of(keys)), species, Phylum) |>
-    summarise(c_prey = safe_mean(value),
-              n_prey_samples = sum(is.finite(value)), .groups = "drop")
-
-  by_prey <- prey_mean |>
-    inner_join(sole_mean, by = keys, relationship = "many-to-one") |>
-    mutate(bmf_prey = safe_ratio(c_sole, c_prey))
-
-  by_phylum <- prey_mean |>
-    filter(is.finite(c_prey)) |>
-    group_by(across(all_of(c(keys, "Phylum")))) |>
-    summarise(c_phylum = mean(c_prey),
-              n_species = n_distinct(species), .groups = "drop") |>
-    inner_join(diet_data, by = "Phylum", relationship = "many-to-one")
-
-  by_compound <- by_phylum |>
-    group_by(across(all_of(keys))) |>
-    summarise(
-      n_phyla = n_distinct(Phylum),
-      n_species = sum(n_species),
-      coverage_numeric = sum(p_numeric),
-      coverage_biomass = sum(p_biomass),
-      c_equal = mean(c_phylum),
-      c_numeric = if (sum(p_numeric) > 0) {
-        sum(p_numeric * c_phylum) / sum(p_numeric)
-      } else NA_real_,
-      c_biomass = if (sum(p_biomass) > 0) {
-        sum(p_biomass * c_phylum) / sum(p_biomass)
-      } else NA_real_,
-      .groups = "drop"
-    ) |>
-    inner_join(sole_mean, by = keys, relationship = "one-to-one")
-
-  comparison <- by_compound |>
-    pivot_longer(c(c_equal, c_numeric, c_biomass),
-                 names_to = "diet_method", values_to = "c_diet") |>
-    mutate(diet_method = str_remove(diet_method, "^c_"),
-           bmf = safe_ratio(c_sole, c_diet),
-           threshold_above_one = if_else(is.finite(bmf), bmf > 1, NA))
-  list(prey = by_prey, phylum = by_phylum, comparison = comparison)
-}
+# calc_bmfs provided by shared core
 
 
 # ---- 3. Main 4 x 3 BMF analyses ---------------------------------
