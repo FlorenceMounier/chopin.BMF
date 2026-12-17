@@ -36,8 +36,10 @@ On 17 December 2026, the developer confirmed that the tests and
 R CMD check passed for version 0.2.0.9002. The exact test count and
 the updated manuscript render have not been independently recorded here.
 The archived versions 0.2.0.9000 and 0.2.0.9001 are regression references,
-not files to replace with the newest results. Version 0.2.0 is a proposed
-stable release, not a published release.
+not files to replace with the newest results. The stable version 0.2.0 consolidates the validated
+development versions. No methodological change was
+introduced during the transition from 0.2.0.9002
+to 0.2.0.
 
 # 1. Start a change on the existing Git checkout
 
@@ -81,7 +83,7 @@ rmarkdown::pandoc_version()
 ```
 
 For reproducibility, DESCRIPTION pins the Git commits of chopin.data
-and Btrait. Version 0.2.0.9002 requires the validated chopin.data 0.1.0.
+and Btrait. Version 0.2.0 requires the validated chopin.data 0.1.0.
 If using the exact validated local source of chopin.data instead of the
 pinned GitHub installation, install that source and set the environment
 variable below. A matching version number alone is not sufficient.
@@ -370,7 +372,7 @@ commit has been created.
 
 The validated environment is recorded in results/provenance/sessionInfo.txt
 and the remote dependency information in DESCRIPTION and the manifest.
-There is currently no renv.lock in chopin.BMF 0.2.0.9002. If adopting
+There is currently no renv.lock in chopin.BMF 0.2.0 If adopting
 renv later, initialise and validate it deliberately; snapshot only a
 successfully validated environment and commit the resulting lockfile.
 Do not invent a lockfile or reuse that of chopin.data.
@@ -380,7 +382,6 @@ Do not invent a lockfile or reuse that of chopin.data.
 Routine maintenance does not require a release. When the version,
 scientific results and manuscript are approved, set the intended
 version in DESCRIPTION and update NEWS.md and README.Rmd.
-For the proposed stable release, use 0.2.0 only after approval.
 A version change must precede the final rebuild and manifest.
 
 Re-run sections 4–7 after any change of version. Validate the complete

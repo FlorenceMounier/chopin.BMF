@@ -34,10 +34,11 @@ and dietary assumptions.
 [Validation](#validation-and-provenance) ·
 [Citation](#citation-and-availability)
 
-> **Development status — 0.2.0.9002.** The developer confirmed successful local
-> tests and R CMD check on 17 December 2026. A formal versioned publication
-> release and its DOI are still pending. For a source-only checkout, rebuild
-> the derived data before installing the package.
+> **Publication version — 0.2.0.**
+> This version consolidates the validated analytical
+> workflow associated with the CHOPIN biomagnification
+> study, including scientific validation, reproducibility
+> checks, publication figures and supplementary analyses.
 
 ## Overview
 
@@ -476,17 +477,38 @@ preparation are available in the
 
 ## Citation and availability
 
-| Resource | Current availability |
+| Resource | Availability |
 |:--|:--|
-| Analysis code and derived data | [chopin.BMF development repository](https://github.com/FlorenceMounier/chopin.BMF) |
-| Source observations | [chopin.data development repository](https://github.com/FlorenceMounier/chopin.data); validated version 0.1.0 |
-| Versioned analysis archive | Release tag and DOI to be assigned at formal deposit |
-| Version-specific source-data archive | DOI to be confirmed for the validated source |
+| Analysis code and derived data | [chopin.BMF GitHub repository](https://github.com/FlorenceMounier/chopin.BMF) |
+| CHOPIN observational datasets | [Recherche Data Gouv — DOI: 10.57745/BWBTQ1](https://doi.org/10.57745/BWBTQ1) |
+| Source-data R package | [chopin.data GitHub repository](https://github.com/FlorenceMounier/chopin.data); validated version 0.1.0 |
+| Analysis software release | Version 0.2.0 |
+| Permanent source-code archive | Software Heritage identifier (SWHID) to be added after archival |
+| Research software record | HAL INRAE identifier to be added after deposit |
 | Research article and data descriptor | Publication references to be completed when available |
 
-When citing or reproducing the study, use the exact versioned releases and DOIs
-once available, rather than a moving development branch. The source-data pin
-and provenance records identify the input version used for this analysis.
+### Citing the software
+
+If you use `chopin.BMF` in your research, please cite
+the software version used to generate your results.
+
+The recommended software citation can be obtained
+directly from R:
+
+```r
+citation("chopin.BMF")
+```
+
+Citation metadata are also provided in the
+[CITATION.cff](CITATION.cff) file.
+
+### Citing the source data
+
+The underlying CHOPIN observational datasets should
+be cited separately from the analytical software,
+using their persistent DOI:
+
+<https://doi.org/10.57745/BWBTQ1>
 
 ## License
 

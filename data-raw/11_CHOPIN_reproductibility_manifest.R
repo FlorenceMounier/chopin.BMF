@@ -27,7 +27,12 @@ writeLines(
 
 # Exact source file fingerprints
 files_to_hash <- sort(unique(c(
-  ".Rbuildignore", ".gitignore", ".gitattributes", "DESCRIPTION", "NAMESPACE", "NEWS.md", "MIGRATION_NOTES.md", "FINAL_REVIEW.md", "CODE_ORGANISATION.md", "README.Rmd", "README.md",
+  ".Rbuildignore", ".gitignore", ".gitattributes",
+  "DESCRIPTION", "NAMESPACE", "NEWS.md",
+  "CITATION.cff", "inst/CITATION", "LICENSE",
+  "MIGRATION_NOTES.md", "FINAL_REVIEW.md",
+  "CODE_ORGANISATION.md",
+  "README.Rmd", "README.md",
   "data-raw/source_checksums.csv",
   "data-raw/chopin_data_source_checksums.csv",
   list.files("tests", pattern = "\\.R$", recursive = TRUE, full.names = TRUE),
