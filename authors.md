@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/FlorenceMounier/chopin.BMF/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/FlorenceMounier/chopin.BMF/blob/v0.2.0/inst/CITATION)
 
 Mounier F (2026). *chopin.BMF: Field-Based Contaminant Biomagnification
 in the Seine Estuary*. R package version 0.2.0,
