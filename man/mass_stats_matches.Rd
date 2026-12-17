@@ -5,7 +5,7 @@
 \alias{mass_stats_matches}
 \title{Aggregated candidate prey-mass references by taxonomic match}
 \format{
-A data frame with 62 rows and 13 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 \item{\code{n_species}}{Number of candidate reference species selected at the most specific available shared taxonomic rank.}

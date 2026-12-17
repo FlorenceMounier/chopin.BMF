@@ -5,7 +5,7 @@
 \alias{sensitivity_hierarchy}
 \title{Hierarchical comparison of diet- and censoring-driven BMF sensitivity}
 \format{
-A data frame with 31 rows and 13 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}

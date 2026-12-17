@@ -3,6 +3,7 @@
 # Removing the only analysed species in a phylum drops that phylum, and
 # renormalises remaining dietary weights. Such removals are explicitly flagged.
 suppressPackageStartupMessages(library(tidyverse))
+source("R/bmf_numeric.R", local = TRUE)
 OUT <- 'results/reviewer_checks'; dir.create(OUT,recursive=TRUE,showWarnings=FALSE)
 prey <- readRDS('results/bmf_prey.rds') |>
   filter(scenario=='mle',is.finite(c_prey))
@@ -21,7 +22,7 @@ recalc_bmf <- function(species_table,sole) {
     summarise(c_phylum=mean(c_prey),.groups='drop') |>
     left_join(w,by='Phylum',relationship='many-to-one')
   if (!nrow(by_phylum) || any(!is.finite(by_phylum$weight))) return(NA_real_)
-  c_diet <- sum(by_phylum$c_phylum*by_phylum$weight)/sum(by_phylum$weight)
+  c_diet <- weighted_diet_mean(by_phylum$c_phylum, by_phylum$weight)
   if (!is.finite(c_diet) || c_diet<=0) NA_real_ else sole/c_diet
 }
 parts <- prey |> group_by(across(all_of(keys))) |> group_split()
@@ -41,7 +42,7 @@ res <- purrr::map_dfr(parts,function(d) {
            phylum_removed=n_in_phylum==1L,
            n_species_remaining=nrow(left),
            bmf_reference=b$bmf_reference,bmf_without_species=trial,
-           delta_pct=100*(trial/b$bmf_reference-1),
+           delta_pct=if_else(is.finite(b$bmf_reference) & b$bmf_reference > 0, 100*(trial/b$bmf_reference-1), NA_real_),
            threshold_change=is.finite(trial) & ((trial>1)!=(b$bmf_reference>1)))
   })
 })

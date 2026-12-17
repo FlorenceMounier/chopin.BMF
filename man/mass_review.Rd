@@ -5,7 +5,7 @@
 \alias{mass_review}
 \title{Stomach prey counts, imputed masses and reconstructed contributions}
 \format{
-A data frame with 26 rows and 19 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{observed_species}}{Scientific taxon identified in the juvenile-sole stomach-content dataset.}
 \item{\code{n_prey}}{Total counted stomach prey individuals across retained age-zero soles, or an aggregate of those counts.}

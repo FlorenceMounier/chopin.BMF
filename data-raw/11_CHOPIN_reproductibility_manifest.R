@@ -21,15 +21,19 @@ git_status_before <- git_output(c("status", "--porcelain",
 
 # R version and installed package versions
 writeLines(
-  capture.output(sessionInfo()),
+  sub("[ \t]+$", "", capture.output(sessionInfo())),
   "results/provenance/sessionInfo.txt"
 )
 
 # Exact source file fingerprints
 files_to_hash <- sort(unique(c(
-  "DESCRIPTION", "README.Rmd", "README.md",
+  ".Rbuildignore", ".gitignore", ".gitattributes", "DESCRIPTION", "NAMESPACE", "NEWS.md", "MIGRATION_NOTES.md", "FINAL_REVIEW.md", "CODE_ORGANISATION.md", "README.Rmd", "README.md",
   "data-raw/source_checksums.csv",
+  "data-raw/chopin_data_source_checksums.csv",
+  list.files("tests", pattern = "\\.R$", recursive = TRUE, full.names = TRUE),
   "inst/extdata/Gogina_data-2021-0002-01.xlsx",
+  "inst/extdata/fit_audit_dictionary.csv",
+  "inst/extdata/chemical_inventory_labels.csv",
   list.files("data-raw", pattern = "\\.R$", full.names = TRUE),
   list.files("R", pattern = "\\.R$", full.names = TRUE),
   "dev/01_CHOPIN_conceptual_diagrams.R",
@@ -41,7 +45,8 @@ files_to_hash <- sort(unique(c(
   "man/figures/scientific_framework_AI.png",
   "manuscript/Article.Rmd", "manuscript/Article_SI.Rmd",
   "manuscript/SI_crossrefs.R", "manuscript/references.bib",
-  "manuscript/aquatic-living-resources.csl",
+  "manuscript/elsevier-harvard.csl",
+  "manuscript/assets/map_seine_publication.png",
   "manuscript/author-info-blocks.lua",
   "manuscript/scholarly-metadata.lua",
   "manuscript/template.docx", "manuscript/template_SI.docx"
@@ -140,3 +145,14 @@ if (length(git_root) == 1L &&
   ), "results/provenance/git_provenance.csv")
   message("No Git repository detected; local Git provenance unavailable.")
 }
+
+# Generated output fingerprints, separate from source fingerprints.
+outfiles <- sort(unique(c(list.files("data", full.names = TRUE, recursive = TRUE),
+                          list.files("results", full.names = TRUE, recursive = TRUE),
+                          list.files("manuscript/figures", full.names = TRUE, recursive = TRUE),
+                          list.files("manuscript/tables", full.names = TRUE, recursive = TRUE))))
+outfiles <- outfiles[!grepl("results/provenance/output_hashes.csv$|results/BUILD_COMPLETE$", outfiles)]
+outfiles <- outfiles[!file.info(outfiles)$isdir]
+readr::write_csv(tibble::tibble(file = outfiles, sha256 = vapply(
+  outfiles, function(path) digest::digest(path, algo = "sha256", file = TRUE), character(1))),
+  "results/provenance/output_hashes.csv")

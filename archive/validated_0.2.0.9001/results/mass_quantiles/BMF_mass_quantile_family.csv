@@ -1,0 +1,4 @@
+family,n_compounds,median_fold_range,maximum_fold_range,n_crossing_unity,n_ranges_including_unity
+HBCDD,3,4.773412073345102,5.508712089667317,0,0
+PCB,19,1.1965154201658232,1.6955593504674316,1,1
+PFAS,10,1.550636346364357,2.114932087580126,2,2

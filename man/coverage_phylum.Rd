@@ -5,7 +5,7 @@
 \alias{coverage_phylum}
 \title{Coverage of stomach prey by chemically characterised taxa and phylum}
 \format{
-A data frame with 6 rows and 8 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 \item{\code{match_class}}{Type of stomach-prey versus chemical-prey taxon match: Direct, Genus-level proxy or No specific match.}

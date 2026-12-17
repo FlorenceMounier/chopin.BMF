@@ -5,7 +5,7 @@
 \alias{siphon_family}
 \title{Family-level summary of sensitivity to the bivalve siphon factor}
 \format{
-A data frame with 3 rows and 5 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{n_compounds}}{Number of compounds included in this aggregation (count).}

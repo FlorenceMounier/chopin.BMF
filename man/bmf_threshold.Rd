@@ -5,7 +5,7 @@
 \alias{bmf_threshold}
 \title{BMF classification stability across twelve methodological combinations}
 \format{
-A data frame with 32 rows and 9 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}

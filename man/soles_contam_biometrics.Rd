@@ -5,14 +5,18 @@
 \alias{soles_contam_biometrics}
 \title{Summary of autumn age-zero sole-pool biometrics}
 \format{
-A data frame with 1 rows and 6 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
-\item{\code{median_length}}{Median total length across autumn age-zero sole samples (cm).}
-\item{\code{min_length_68}}{Minimum over pools of length_TL_cm - length_TL_cm_sd (cm); descriptive source-value envelope, not a CI.}
-\item{\code{max_length_68}}{Maximum over pools of length_TL_cm + length_TL_cm_sd (cm).}
-\item{\code{median_ww}}{Median total wet mass across autumn age-zero sole pools (g wet weight).}
-\item{\code{min_ww_68}}{Minimum over pools of mass_tot_gww - mass_tot_gww_sd (g wet weight).}
-\item{\code{max_ww_68}}{Maximum over pools of mass_tot_gww + mass_tot_gww_sd (g wet weight).}
+\item{\code{n_pools}}{Number of selected chemical pools.}
+\item{\code{n_individuals}}{Number of individually measured fish forming those pools.}
+\item{\code{n_length}}{Number of finite positive lengths.}
+\item{\code{n_mass}}{Number of finite positive whole-fish wet masses.}
+\item{\code{median_length}}{Median individual total length (cm).}
+\item{\code{length_q16}}{Empirical 16th percentile of individual total lengths (cm; type 7).}
+\item{\code{length_q84}}{Empirical 84th percentile of individual total lengths (cm; type 7).}
+\item{\code{median_ww}}{Median individual whole-fish wet mass (g).}
+\item{\code{ww_q16}}{Empirical 16th percentile of individual wet masses (g; type 7).}
+\item{\code{ww_q84}}{Empirical 84th percentile of individual wet masses (g; type 7).}
 }
 }
 \source{
@@ -22,9 +26,9 @@ CHOPIN pipeline: \code{data-raw/02_CHOPIN_diet.R}; input biotic records in the \
 soles_contam_biometrics
 }
 \description{
-Single-row descriptive summary of total length and wet mass in autumn G0 chemical sole pools.
+Single-row summary of individual total length and whole-fish wet mass among fish in autumn G0 chemical sole pools.
 }
 \details{
-Length is in cm, wet mass in g. The middle columns are medians across pools, not averages across fish. Fields ending in 68 are extrema of source mean minus or plus a reported SD, and are not empirical quantiles or 68-percent confidence intervals.
+Descriptive statistics of individual fish matched to selected G0 autumn analytical pools. The central 16th-84th percentile span is descriptive, not a confidence interval. Chemistry remains pool-level.
 }
 \keyword{datasets}

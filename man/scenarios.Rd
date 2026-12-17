@@ -5,7 +5,7 @@
 \alias{scenarios}
 \title{Prepared concentrations under four censored-data scenarios}
 \format{
-A data frame with 1690 rows and 20 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{sample_id}}{Biological sample or pool identifier from the source chemical dataset.}
 \item{\code{compartment}}{Biological compartment, Sole or Prey.}
@@ -13,20 +13,43 @@ A data frame with 1690 rows and 20 columns.
 \item{\code{species}}{Scientific name/identifier of the chemically analysed organism (not necessarily an observed stomach-prey identification).}
 \item{\code{taxa}}{Broad source taxonomy grouping, used to assign prey phyla (Polychaetes, Crustaceans or Bivalves).}
 \item{\code{feeding_mode}}{Source ecological feeding-mode category when available; may be missing for soles.}
-\item{\code{dry_fraction}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
+\item{\code{dry_content_percent}}{Dry matter percentage from the source biometrics (source field named *_percent); recorded as provided, not assumed a 0-to-1 fraction.}
 \item{\code{lipid_fraction}}{Total lipid content in percent dry weight from the source field lip_dw_percent; despite the name, not assumed a 0-to-1 fraction.}
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound}}{Compound identifier combining chemical name and analytical mass-normalisation suffix.}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
-\item{\code{concentration}}{Measured or source-prepared concentration in the unit field; censored records follow the family-specific source encoding.}
+\item{\code{concentration}}{Positive concentration on the analysis unit basis; left-censored records have NA concentration and an applicable LOQ. Missing records are excluded from these analysis datasets.}
+\item{\code{matrix}}{Source sample matrix (sole or benthos).}
+\item{\code{sample_TAG}}{Source sample identifier.}
+\item{\code{sample_type}}{Analytical sample type (pool).}
+\item{\code{estimated}}{Logical flag for estimated positive observations.}
+\item{\code{observation_status}}{Explicit analytical status: positive, positive_estimated, left_censored or missing.}
+\item{\code{reported_value}}{Original reported analytical value.}
+\item{\code{reported_unit}}{Unit reported before normalisation.}
+\item{\code{concentration_source}}{Original positive concentration, before analysis normalisation.}
+\item{\code{source_unit}}{Original concentration unit.}
+\item{\code{loq_source_value}}{Original LOQ before analysis normalisation.}
+\item{\code{loq_source}}{Source of the limit of quantification.}
+\item{\code{source_sheet}}{Workbook source sheet.}
+\item{\code{source_row}}{Workbook source row.}
 \item{\code{censored}}{Logical flag: TRUE if the analytical observation is left-censored at its LOQ.}
-\item{\code{loq}}{Limit of quantification (same units as concentration), recorded as 0 for uncensored PCB and HBCDD in the preparation.}
+\item{\code{loq}}{Limit of quantification (same units as concentration), may be missing for uncensored observations.}
 \item{\code{imputation_method}}{Treatment of censored records under gamma fitting: observed, mle or loq_half_fallback.}
 \item{\code{value_zero}}{Concentration after replacing censored observations by zero (same units as concentration).}
 \item{\code{value_loq_half}}{Concentration after replacing censored observations by LOQ/2 (same units as concentration).}
 \item{\code{value_loq}}{Concentration after replacing censored observations by LOQ (same units as concentration).}
 \item{\code{value_mle}}{Concentration after gamma conditional-expectation imputation, using LOQ/2 when fitting fails (same units as concentration).}
+\item{\code{class}}{Sole age class; missing for benthos.}
+\item{\code{concentration_basis}}{Reference biological mass for sole concentration reporting; missing for benthos.}
+\item{\code{date}}{Sampling date reported for the analytical record.}
+\item{\code{lip_dw_percent}}{Measured lipid content as percent dry weight.}
+\item{\code{mass_mean_ind_gww}}{Mean individual whole-fish wet mass (g); missing for benthos.}
+\item{\code{mass_pool_eviscerated_gww}}{Combined eviscerated wet mass including liver (g); missing if incomplete or benthos.}
+\item{\code{mass_sum_fish_gww}}{Combined whole-fish wet mass (g); missing for benthos.}
+\item{\code{sample_preparation}}{Biological preparation of sole sample; missing for benthos.}
+\item{\code{season}}{Recorded sampling season.}
+\item{\code{sub_family}}{Source chemical sub-family.}
 }
 }
 \source{

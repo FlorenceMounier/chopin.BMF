@@ -11,9 +11,15 @@ secrets/
 
 .Rcheck/
 *.Rcheck/
-.Rproj.user/
-
 manuscript/*_cache/
 manuscript/*_files/
 .DS_Store
 .quarto
+
+archive/runs/
+
+README.html
+
+# Generated manuscript documents
+manuscript/Article.docx
+manuscript/Article_SI.docx

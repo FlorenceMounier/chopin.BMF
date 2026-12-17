@@ -92,7 +92,7 @@ loq,PFAS,PFNA,ng_gdw,numeric,15.384615384615385
 loq,PFAS,PFTeDA,ng_gdw,biomass,38.46153846153847
 loq,PFAS,PFTeDA,ng_gdw,equal,38.46153846153847
 loq,PFAS,PFTeDA,ng_gdw,numeric,38.46153846153847
-loq,PFAS,PFTrDA,ng_gdw,biomass,38.46153846153847
+loq,PFAS,PFTrDA,ng_gdw,biomass,30.76923076923077
 loq,PFAS,PFTrDA,ng_gdw,equal,38.46153846153847
 loq,PFAS,PFTrDA,ng_gdw,numeric,38.46153846153847
 loq_half,HBCDD,a.HBCDD,ng_glw,biomass,72.72727272727273

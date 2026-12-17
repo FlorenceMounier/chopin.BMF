@@ -5,16 +5,16 @@
 \alias{audit_final}
 \title{Detailed compound-level censoring and gamma-fit audit}
 \format{
-A data frame with 746 rows and 34 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 \item{\code{compartment}}{Biological compartment, Sole or Prey.}
 \item{\code{group}}{Chemical fitting stratum: sole group or chemically analysed prey species.}
-\item{\code{n}}{Number of analytical sample-compound records for a fitting stratum.}
+\item{\code{n_observations}}{Number of analytical sample-compound records for a fitting stratum.}
 \item{\code{n_censored}}{Number of censored analytical records.}
-\item{\code{n_uncensored}}{Number of uncensored analytical records.}
-\item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n.}
+\item{\code{n_positive_observations}}{Number of uncensored analytical records.}
+\item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n_observations.}
 \item{\code{loq_min}}{Minimum LOQ among censored records in the fitting group (same compound-specific concentration units).}
 \item{\code{loq_max}}{Maximum LOQ among censored records in the fitting group (same compound-specific concentration units).}
 \item{\code{n_compartments}}{Number of represented biological compartments (expected maximum: two).}
@@ -26,21 +26,23 @@ A data frame with 746 rows and 34 columns.
 \item{\code{exclusion_reason}}{Human-readable reason for exclusion or retention, including the HBCDD exception.}
 \item{\code{evidence_tier}}{Evidence designation: excluded, standard, or exploratory HBCDD retention due to censoring.}
 \item{\code{distribution}}{Fitted concentration distribution (gamma in the packaged fit_audit object).}
-\item{\code{fit_status}}{Status of likelihood optimisation: fitted, insufficient_data, failed or excluded, as appropriate.}
+\item{\code{fit_status}}{Status: fitted, not_needed (no censored observations), insufficient_data, failed or excluded, as appropriate.}
 \item{\code{fallback_method}}{Alternative imputation used when maximum-likelihood fitting is not available (LOQ/2).}
 \item{\code{fit_error}}{Diagnostic message explaining a failed/infeasible fit when applicable.}
 \item{\code{n_imputed}}{Number of censored records requiring imputation in the fitting group.}
 \item{\code{n_imputed_mle}}{Number of censored records imputed using successful gamma maximum-likelihood fitting.}
-\item{\code{n_imputed_fallback}}{Number of censored records assigned a fallback value (LOQ/2).}
+\item{\code{n_imputed_loq_half}}{Number of censored records assigned a fallback value (LOQ/2).}
 \item{\code{n_unresolved}}{Number of records with non-finite imputed concentrations.}
-\item{\code{imputed_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
-\item{\code{imputed_median}}{Median imputed censored concentration (same concentration units as the compound).}
-\item{\code{imputed_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_median}}{Median imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
 \item{\code{mle_distribution}}{Name of imputation distribution (gamma for included compounds).}
 \item{\code{gamma_shape}}{Estimated gamma shape parameter (dimensionless), when the gamma fit succeeds.}
 \item{\code{gamma_scale}}{Estimated gamma scale parameter (same units as compound concentration), when fitting succeeds.}
 \item{\code{unit}}{Concentration mass-normalisation: ng_glw means ng per g total lipid weight for PCB and HBCDD; ng_gdw means ng per g dry weight for PFAS. The audit table may instead spell out the full unit.}
 \item{\code{fallback_reason}}{Reason for an LOQ/2 fallback, such as insufficient data or fit failure.}
+\item{\code{log_likelihood}}{Maximised censored log-likelihood on original concentration axis (NA unless fitted).}
+\item{\code{AIC}}{Akaike information criterion, 4 minus twice log_likelihood for two parameters; compare only identical observation groups and units.}
 }
 }
 \source{

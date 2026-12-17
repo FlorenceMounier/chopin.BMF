@@ -1,515 +1,456 @@
 ---
-title: "Development actions history"
+title: "CHOPIN BMF package maintenance and release workflow"
 output: html_document
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
-All commands that you use to use when developing packages...
+# Purpose and source of truth
 
-# First time just after creating the project
+The package architecture, scientific framework, analytical conventions
+and reproducibility requirements are documented in the package
+[README](../README.md).
 
-- Fill the following chunk to create the DESCRIPTION of your package
+In particular, refer to the following sections:
 
-```{r description}
-# Describe your package
-fusen::fill_description(
-  pkg = here::here(),
-  fields = list(
-    Title = "Build A Package From Rmarkdown File",
-    Description = "Use Rmarkdown First method to build your package. Start your package with documentation. Everything can be set from a Rmarkdown file in your project.",
-    `Authors@R` = c(
-      person("John", "Doe", email = "john@email.me", role = c("aut", "cre"), comment = c(ORCID = "0000-0000-0000-0000"))
-    )
-  )
-)
-# Define License with use_*_license()
-usethis::use_mit_license("Florence Mounier")
+- [Scientific framework](../README.md#scientific-framework)
+- [Requirements and source data](../README.md#requirements-and-source-data)
+- [Full analytical rebuild](../README.md#full-analytical-rebuild)
+- [Methodological scope and interpretation](../README.md#methodological-scope-and-interpretation)
+- [Validation and provenance](../README.md#validation-and-provenance)
+- [Archival and release procedure](../README.md#archival-and-release-procedure)
+
+See also [CODE_ORGANISATION.md](../CODE_ORGANISATION.md) for the roles of
+the R functions, the execution order and the tests,
+[NEWS.md](../NEWS.md) for version history and
+[FINAL_REVIEW.md](../FINAL_REVIEW.md) for the migration and review findings.
+
+This file is an internal operational notebook containing the commands
+required for maintenance, validation and release preparation.
+It is not intended to be rendered. Execute only the relevant chunks
+from the project root (the directory containing DESCRIPTION).
+
+## Validation reference
+
+On 17 December 2026, the developer confirmed that the tests and
+R CMD check passed for version 0.2.0.9002. The exact test count and
+the updated manuscript render have not been independently recorded here.
+The archived versions 0.2.0.9000 and 0.2.0.9001 are regression references,
+not files to replace with the newest results. Version 0.2.0 is a proposed
+stable release, not a published release.
+
+# 1. Start a change on the existing Git checkout
+
+Use a clean working tree. In the RStudio Terminal (not the R console):
+
+```{bash git-start, eval=FALSE}
+git status
+git remote -v
+git branch --show-current
+# Replace main with the actual default branch if different.
+git switch main
+git pull --ff-only origin main
+git switch -c review/chopin-bmf-maintenance
 ```
 
-# Start using git
+If there are uncommitted changes, review and commit them on the
+appropriate branch before switching. If a development branch is already
+in use, continue on that branch instead. Never overwrite the existing
+.git directory with a ZIP archive. Preserve the validated regression
+snapshots in archive/.
 
-```{r, eval=FALSE}
-usethis::use_git()
-# Deal with classical files to ignore
-usethis::git_vaccinate()
-# Use main for primary branch
-usethis::git_default_branch_rename()
+# 2. Install development tools (once per environment)
+
+R >= 4.1 and dplyr >= 1.1.1 are required. Use the versions from the
+validated environment whenever possible. Do not reinstall or upgrade
+dependencies simply because a new source ZIP has been received.
+
+```{r install-tools, eval=FALSE}
+install.packages(c(
+  "devtools", "roxygen2", "testthat", "pkgdown", "pak"
+))
+
+# Install any missing declared dependencies, including Suggests.
+# Read pinned remote references from DESCRIPTION rather than hard-coding
+# a second set of dependency commits.
+pak::local_install_deps(dependencies = TRUE)
+
+R.version.string
+rmarkdown::pandoc_available()
+rmarkdown::pandoc_version()
 ```
 
-# Set extra sources of documentation
+For reproducibility, DESCRIPTION pins the Git commits of chopin.data
+and Btrait. Version 0.2.0.9002 requires the validated chopin.data 0.1.0.
+If using the exact validated local source of chopin.data instead of the
+pinned GitHub installation, install that source and set the environment
+variable below. A matching version number alone is not sufficient.
 
-```{r, eval=FALSE}
-# Install a first time
-remotes::install_local()
-# README
-usethis::use_readme_rmd()
-# Code of Conduct
-usethis::use_code_of_conduct("contact@fake.com")
+```{r source-dependency, eval=FALSE}
+packageVersion("chopin.data")
+find.package("chopin.data")
+packageDescription("chopin.data")[c("Version", "RemoteSha", "RemoteRef")]
+packageDescription("Btrait")[c("Version", "RemoteSha", "RemoteRef")]
+
+# Local validated source alternative: adapt this path to your computer.
+# The path must point to the extracted chopin.data project root.
+# devtools::install("C:/CHOPIN/chopin.data",
+#                   upgrade = "never", dependencies = FALSE,
+#                   build_vignettes = FALSE)
+# Restart R after installing, then set:
+# Sys.setenv(CHOPIN_DATA_SOURCE_DIR = "C:/CHOPIN/chopin.data")
+
+# For the pinned GitHub dependency instead:
+# Sys.unsetenv("CHOPIN_DATA_SOURCE_DIR")
 ```
 
-**From now, you will need to "inflate" your package at least once to be able to use the following commands. Let's go to your flat template, and come back here later if/when needed.**
+Do not edit checksum manifests just to make the preflight pass.
+A deliberate update of either source dependency or the Gogina reference
+workbook requires a new audit, documented source fingerprints,
+reviewed regression differences and complete validation.
 
+# 3. Edit the appropriate source files
 
-# Package development tools
-## Use once
+Unlike chopin.data, the current BMF package uses directly maintained
+R scripts, not fusen flat files. Do not run fusen::inflate_all() or
+the former automatic dataset-documentation generator.
 
-```{r, eval=FALSE}
-# Pipe
-usethis::use_pipe()
+- R/: reusable internal functions and roxygen2 dataset documentation.
+- data-raw/: numbered analytical stages and central configuration.
+- tests/testthat/: focused unit and integration tests.
+- inst/extdata/: reference workbook, chemical labels and audit dictionary.
+- manuscript/: article, supplementary information, templates and references.
+- README.Rmd: public documentation source; README.md is generated.
 
-# package-level documentation
-usethis::use_package_doc()
+The reference analysis uses autumn G0 soles only. G1/G2 and isotope
+data are not BMF inputs. Keep the existing script order and the central
+configuration in data-raw/00_CHOPIN_config.R. Do not duplicate analytical
+calculations inside the manuscripts.
 
-# GitHub
-# Add your credentials for GitHub
-usethis::create_github_token()
-gitcreds::gitcreds_set()
+Use a targeted test during development, after rebuilding if the test
+requires generated data:
 
-# Share your package and its documentation on GitHub
-fusen::init_share_on_github()
-
-# Set Continuous Integration
-# _GitHub (included in `init_share_on_github()`)
-usethis::use_github_action_check_standard()
-usethis::use_github_action("pkgdown")
-usethis::use_github_action("test-coverage")
+```{r targeted-tests, eval=FALSE}
+devtools::load_all()
+devtools::test(filter = "bmf-calculation")
 ```
 
-## Use everytime needed
+When changing the schema of generated datasets, update R/data.R with
+their real columns, definitions and units, then regenerate man/ and
+NAMESPACE with roxygen2. Do not overwrite the detailed documentation
+with a generic skeleton.
 
-```{r, eval=FALSE}
-# Simulate package installation
-pkgload::load_all()
+## Publication figures and editorial files
 
-# Generate documentation and deal with dependencies
-attachment::att_amend_desc()
+The manuscript is prepared for submission to
+Marine Pollution Bulletin as a Research Paper.
 
-# Check the package
-devtools::check()
+The publication workflow includes:
 
-# Add a new flat template
-fusen::add_flat_template("add")
+- Elsevier Harvard citation style.
+- A separate editable highlights document.
+- Vector PDF exports of the main analytical figures.
+- A reproducible graphical abstract generated from
+  the cross-sensitivity analysis.
+- An enhanced schematic map of the Seine estuary,
+  while preserving the original map in chopin.data.
+- A declaration of generative AI use.
 
-# Inflate all flat files at once
-fusen::inflate_all()
+The graphical abstract is generated by
+data-raw/14_CHOPIN_graphical_abstract.R, which
+must run after 13_CHOPIN_cross_sensitivity.R
+and before the reproducibility manifest.
 
-# Package structure (add this in a dev/Readme.md file)
-fusen::draw_package_structure()
+To regenerate the graphical abstract independently:
+
+```{r graphical-abstract, eval=FALSE}
+source("data-raw/14_CHOPIN_graphical_abstract.R")
 ```
 
-## Generate preliminary roxygen2 documentation for packaged datasets.
+Expected outputs:
 
-```{r, eval=FALSE}
-# Run once from the package root.
+- manuscript/figures/Graphical_abstract.pdf
+- manuscript/figures/Graphical_abstract.png
 
-dir.create("R", showWarnings = FALSE)
+Check the compound classification counts and
+inspect the graphical abstract before submission.
 
-rda_files <- list.files(
-  "data",
-  pattern = "\\.(rda|RData)$",
-  full.names = TRUE,
-  ignore.case = TRUE
-)
+Static manuscript assets must be stored in
+manuscript/assets/, outside the generated figures
+directory, because the latter is archived and
+recreated during a full analytical rebuild.
 
-stopifnot(length(rda_files) > 0)
+The current citation style and static publication
+assets must be included in the source fingerprint
+manifest.
 
-documentation <- character()
+Editorial and graphical changes do not modify
+the scientific calculations or the definition
+of the reference BMF scenario.
 
-for (path in rda_files) {
+# 4. Update the README and rebuild
 
-  env <- new.env(parent = emptyenv())
-  object_names <- load(path, envir = env)
+Whenever public documentation changes, edit README.Rmd and regenerate
+README.md **before** the analytical rebuild, since both files are
+fingerprinted. The README disables HTML preview.
 
-  for (object_name in object_names) {
-
-    x <- get(object_name, envir = env)
-
-    description <- if (is.data.frame(x)) {
-      sprintf(
-        "A data frame with %d observations and %d variables.",
-        nrow(x), ncol(x)
-      )
-    } else {
-      sprintf(
-        "An object of class %s.",
-        paste(class(x), collapse = ", ")
-      )
-    }
-
-    block <- c(
-      sprintf("#' Dataset: %s", object_name),
-      "#'",
-      "#' Intermediate or reference result generated by the",
-      "#' CHOPIN analytical pipeline.",
-      "#'",
-      sprintf("#' @format %s", description),
-      "#' @source CHOPIN analytical scripts in data-raw/.",
-      sprintf('"%s"', object_name),
-      ""
-    )
-
-    documentation <- c(documentation, block)
-  }
-}
-
-writeLines(
-  documentation,
-  "R/data.R"
-)
-
-devtools::document()
+```{r render-readme, eval=FALSE}
+rmarkdown::render("README.Rmd")
 ```
 
-# Documentation check
+Both README.Rmd and README.md must be committed to Git. README.html
+is not part of the package.
 
-```{r}
-files <- list.files(
-  "data", "\\.rda$", full.names = TRUE
-)
-
-documentation_check <- map_dfr(files, function(f) {
-
-  id <- tools::file_path_sans_ext(basename(f))
-
-  e <- new.env()
-  loaded <- load(f, envir = e)
-  obj <- e[[id]]
-
-  rd <- readLines(
-    file.path("man", paste0(id, ".Rd")),
-    warn = FALSE
-  )
-
-  # ---- Documented dimensions ----
-
-  fmt <- grep(
-    "A data frame with [0-9]+ rows? and [0-9]+ columns",
-    rd, value = TRUE
-  )
-
-  dims <- if (length(fmt) == 1L) {
-    as.integer(
-      sub(
-        ".*with ([0-9]+) rows? and ([0-9]+) columns.*",
-        "\\1 \\2", fmt
-      ) |>
-        strsplit(" ") |>
-        unlist()
-    )
-  } else {
-    c(NA_integer_, NA_integer_)
-  }
-
-  # ---- Documented columns ----
-
-  cols <- stringr::str_match_all(
-    paste(rd, collapse = "\n"),
-    r"(\\item\s*\{\s*\\code\s*\{([^}]+)\})"
-  )[[1]][, 2]
-
-  cols <- gsub("\\%", "%", cols, fixed = TRUE)
-  cols <- trimws(cols)
-
-  # ---- Compare data and documentation ----
-
-  tibble(
-    dataset = id,
-    rows_actual = nrow(obj),
-    rows_documented = dims[1],
-    cols_actual = ncol(obj),
-    cols_documented = dims[2],
-    missing_in_doc = paste(
-      setdiff(names(obj), cols),
-      collapse = ", "
-    ),
-    obsolete_in_doc = paste(
-      setdiff(cols, names(obj)),
-      collapse = ", "
-    ),
-    object_name_ok = identical(loaded, id),
-    dimensions_ok = identical(
-      as.integer(dim(obj)), dims
-    ),
-    columns_ok = setequal(names(obj), cols)
-  )
-}) |>
-  mutate(
-    status = if_else(
-      object_name_ok & dimensions_ok & columns_ok,
-      "OK",
-      "CHECK"
-    )
-  )
-
-# ---- Overall results ----
-
-documentation_check |>
-  count(status)
-
-# ---- Remaining discrepancies ----
-
-documentation_check |>
-  filter(status != "OK") |>
-  print(n = Inf, width = Inf)
-```
-
-# Check source fingerprints before updating the manifest.
-
-```{r}
-library(dplyr)
-library(readr)
-library(digest)
-
-# Read recorded source fingerprints
-h <- read_csv(
-  "results/provenance/source_hashes.csv",
-  show_col_types = FALSE
-)
-
-# Compare recorded and current fingerprints
-hash_check <- h |>
-  mutate(
-    exists = file.exists(file),
-    current_sha256 = vapply(
-      file,
-      function(f) {
-        if (file.exists(f)) {
-          digest::digest(f, algo = "sha256", file = TRUE)
-        } else {
-          NA_character_
-        }
-      },
-      character(1)
-    ),
-    status = case_when(
-      !exists ~ "MISSING",
-      is.na(sha256) ~ "INVALID",
-      sha256 == current_sha256 ~ "OK",
-      TRUE ~ "MODIFIED"
-    )
-  )
-
-# Summary
-hash_check |>
-  count(status)
-
-# Display modified or missing files
-hash_check |>
-  filter(status != "OK") |>
-  select(file, status) |>
-  print(n = Inf)
-```
-
-# Package maintenance and release workflow
-
-All commands must be executed from the project root.
-
-## 1. Routine package maintenance
-
-### Restart the R session
-
-Restart RStudio (Ctrl + Shift + F10) to ensure a clean R session before rebuilding the analyses.
-
-### Rebuild analytical outputs
-
-Required when analytical scripts, source data or analysis settings have changed.
+For source data, analytical code, analysis settings, dependency or
+reference-input changes (and for every release), restart R
+(Ctrl+Shift+F10). Do not attach chopin.BMF before rebuilding.
 
 ```{r rebuild, eval=FALSE}
+# If using the validated local source, set CHOPIN_DATA_SOURCE_DIR
+# again as needed after the restart (see section 2).
 source("data-raw/00_RUN_ALL_FROM_SCRATCH.R")
+readLines("results/BUILD_COMPLETE")
 ```
 
-### Document, check and install the package
+The launcher checks the installed source data, archives previous
+generated outputs, runs the analytical stages in the required order,
+performs post-run consistency checks and writes the reproducibility
+manifest. It does not render the manuscripts. Never run the numbered
+stages alphabetically: use the launcher.
+
+# 5. Validate scientific results and package documentation
+
+Check the post-run outputs and compare them against the archived
+validated versions. For the unchanged reference analysis, expected
+values are:
+
+| Indicator | Reference |
+|:--|--:|
+| Canonical / available chemical records | 3120 / 2790 |
+| Chemical inventory / retained / excluded compounds | 52 / 32 / 20 |
+| G0 pools / individual biometrics | 10 / 98 |
+| Retained diet observations / fish | 347 / 124 |
+| Reference BMF rows | 384 |
+| Sensitivity values | 1344 |
+| Paired AIC comparisons | 36 |
+| AIC favours gamma / lognormal | 33 / 3 |
+| Absolute AIC difference below 2 | 30 |
+| Always above 1 / always below 1 / scenario-dependent | 3 / 7 / 22 |
+
+```{r scientific-review, eval=FALSE}
+readr::read_csv("results/reviewer_checks/03_validation_summary.csv",
+                show_col_types = FALSE)
+readr::read_csv("results/gamma_vs_lognormal/aic_summary.csv",
+                show_col_types = FALSE)
+readr::read_csv("results/reviewer_checks/BMF_cross_sensitivity_summary.csv",
+                show_col_types = FALSE)
+readr::read_csv("results/reviewer_checks/BMF_validated_9001_vs_revision.csv",
+                show_col_types = FALSE)
+readr::read_csv(
+  "results/reviewer_checks/cross_sensitivity_validated_9001_vs_revision.csv",
+  show_col_types = FALSE
+)
+```
+
+The post-run script already checks the numerical non-regression of
+the reference analysis within its documented tolerance. Inspect diet
+weights, estimated mass coverage, fit statuses, chemical units and
+taxonomic exclusions as well. AIC preference is not proof of absolute
+fit; scenario ranges are not confidence intervals. An intentional
+scientific change requires justification and new validation, not
+silently replacing the reference files.
 
 ```{r validate-package, eval=FALSE}
 devtools::document()
-
+devtools::test()
 devtools::check(document = FALSE)
+```
 
+Expected: all tests pass, 0 errors, 0 warnings, 0 notes.
+The test count can increase as new tests are added. Dataset documentation
+must match the regenerated data (including column names and dimensions).
+
+For a documentation-only or manuscript-only edit, a full analytical
+rebuild is not normally required. Re-run the relevant documentation,
+tests, checks and renders; verify the source fingerprints as in section
+7. If changing this internal notebook alone, no analytical regeneration
+is required because dev/0-dev_history.Rmd is excluded from both the
+package build and the current source manifest.
+
+# 6. Install and render in a clean process
+
+Restart R, install the locally validated package without upgrading
+its dependencies, then restart R again to avoid stale Windows
+lazy-load databases.
+
+```{r install-package, eval=FALSE}
 devtools::install(
-  upgrade = FALSE,
+  upgrade = "never",
   dependencies = FALSE,
   build_vignettes = FALSE
 )
 ```
 
-Expected check results:
-0 errors, 0 warnings, 0 notes.
-
-### Render the README
-
-Required if README.Rmd has been modified.
-
-```{r render-readme, eval=FALSE}
-rmarkdown::render(
-  "README.Rmd",
-  output_format = "github_document"
-)
-```
-
-### Render the manuscripts
-
-Required if manuscript sources or analytical
-outputs have changed.
-
-Always render the Supplementary Information first.
-
 ```{r render-manuscripts, eval=FALSE}
+stopifnot(
+  as.character(packageVersion("chopin.BMF")) ==
+    read.dcf("DESCRIPTION", fields = "Version")[1, 1]
+)
+
+# Always render the Supplementary Information first.
 rmarkdown::render(
   "manuscript/Article_SI.Rmd",
   knit_root_dir = normalizePath("manuscript")
 )
-
 rmarkdown::render(
   "manuscript/Article.Rmd",
   knit_root_dir = normalizePath("manuscript")
 )
 ```
 
-Open both Word documents, update all fields
-(Ctrl+A, F9), check captions, cross-references,
-tables and figures, and save the documents.
+Open both Word files, update fields (Ctrl+A, F9), check captions,
+cross-references, tables, figure quality, page breaks, references
+and author affiliations. Review chemical names and CAS identifiers
+against the intended compound identities, data availability statements
+and all editorial placeholders. Save the documents. Do not submit a
+previous render after changing source files.
 
-### Generate the final reproducibility manifest
+# 7. Verify provenance and synchronise the environment
 
-Run after all source files have been finalised.
-
-```{r manifest, eval=FALSE}
-source("data-raw/11_CHOPIN_reproductibility_manifest.R")
-```
-
-### Verify source fingerprints
+The source and output fingerprints are recorded separately. Check them
+after documentation and rendering, and before committing a release.
 
 ```{r verify-hashes, eval=FALSE}
-h <- readr::read_csv(
-  "results/provenance/source_hashes.csv",
-  show_col_types = FALSE
-)
-
-stopifnot(
-  nrow(h) > 0L,
-  all(file.exists(h$file)),
-  !anyDuplicated(h$file),
-  !anyNA(h$sha256)
-)
-
-sha <- vapply(
-  h$file,
-  function(f) {
-    digest::digest(f, algo = "sha256", file = TRUE)
-  },
-  character(1)
-)
-
-stopifnot(all(unname(sha) == h$sha256))
-
-message(nrow(h), " source fingerprints verified.")
-
-print(
-  readr::read_csv(
-    "results/provenance/git_provenance.csv",
-    show_col_types = FALSE
+verify_hashes <- function(manifest) {
+  h <- readr::read_csv(manifest, show_col_types = FALSE)
+  stopifnot(
+    nrow(h) > 0L,
+    !anyNA(h$file), !anyNA(h$sha256),
+    !anyDuplicated(h$file),
+    all(file.exists(h$file))
   )
-)
+  sha <- vapply(h$file, function(f) {
+    digest::digest(f, algo = "sha256", file = TRUE)
+  }, character(1))
+  changed <- h$file[unname(sha) != h$sha256]
+  if (length(changed)) print(changed)
+  stopifnot(length(changed) == 0L)
+  message(nrow(h), " fingerprints verified: ", manifest)
+}
+
+verify_hashes("results/provenance/source_hashes.csv")
+verify_hashes("results/provenance/output_hashes.csv")
+
+readr::read_csv("results/provenance/chopin_data_version.csv",
+                show_col_types = FALSE)
+readr::read_csv("results/provenance/git_provenance.csv",
+                show_col_types = FALSE)
 ```
 
-The Git provenance records the repository state at
-the time of manifest generation. The subsequent
-commit may therefore have a different SHA.
+If an analytical input, script, dependency or version has changed since
+the last complete run, rebuild and validate again. If the differences
+are exclusively expected documentation changes or newly rendered
+publication graphics, review them and rerun the tests/checks and
+appropriate renders before refreshing the manifest:
 
-### Commit and push validated modifications
+```{r refresh-manifest, eval=FALSE}
+source("data-raw/11_CHOPIN_reproductibility_manifest.R",
+       local = new.env(parent = globalenv()))
+# Run the verification chunk above again.
+```
 
-Review all modified and untracked files before
-staging them.
+Never use this refresh to conceal an unexpected difference in results,
+dependencies or analytical source code. The BUILD_COMPLETE marker is
+created by the full launcher, not by a manifest-only refresh.
+
+The recorded Git SHA describes the state at manifest generation;
+the commit containing those generated records may legitimately have a
+different SHA. Do not regenerate the manifest solely because a new
+commit has been created.
+
+The validated environment is recorded in results/provenance/sessionInfo.txt
+and the remote dependency information in DESCRIPTION and the manifest.
+There is currently no renv.lock in chopin.BMF 0.2.0.9002. If adopting
+renv later, initialise and validate it deliberately; snapshot only a
+successfully validated environment and commit the resulting lockfile.
+Do not invent a lockfile or reuse that of chopin.data.
+
+# 8. Prepare an official release
+
+Routine maintenance does not require a release. When the version,
+scientific results and manuscript are approved, set the intended
+version in DESCRIPTION and update NEWS.md and README.Rmd.
+For the proposed stable release, use 0.2.0 only after approval.
+A version change must precede the final rebuild and manifest.
+
+Re-run sections 4–7 after any change of version. Validate the complete
+source repository, generated RDA data, reference inputs and manifests.
+
+```{r build-release, eval=FALSE}
+pkgdown::build_site()
+devtools::build(vignettes = FALSE)
+```
+
+Check the locally generated website. Do not confuse the installable
+package archive with the complete reproducibility archive: the former
+excludes the analytical scripts, archived baselines, results and
+manuscript sources through .Rbuildignore.
+
+# 9. Commit and update GitHub
+
+Review the complete diff before staging. Keep the validated source files,
+generated RDA data, required regression snapshots, source workbook,
+tests, documentation, reproducibility records and analytical outputs
+needed to reproduce the published results. Only distribute materials
+for which redistribution rights are clear.
+
+Do not commit credentials, RStudio caches, temporary build folders,
+local run backups (archive/runs/) or local compiled manuscripts.
+Keep the final Word documents separately for journal submission.
+If the repository already tracks local files that should be excluded,
+review and remove them from Git deliberately; .gitignore does not
+untrack existing files.
 
 ```{bash commit, eval=FALSE}
 git status --short
+git diff --check
 git diff --stat
+git diff
+# Stage deliberately after checking new files and deletions.
 git add -A
 git diff --cached --stat
-git commit -m "Describe validated modifications"
-git push
-git status
-git rev-parse HEAD
+git diff --cached --check
+git commit -m "Maintain and validate CHOPIN BMF analysis"
+# Substitute the actual development branch if different.
+git push -u origin review/chopin-bmf-maintenance
 ```
 
-Do not regenerate the manifest solely because a
-new Git commit has been created.
+Open a pull request against the actual default branch. Wait for
+R-CMD-check and pkgdown checks to succeed. Review the diff and run
+the analytical rebuild workflow where the validated source dependencies
+are accessible. Merge after approval.
 
-
-## 2. Official submission or publication release
-
-Run this section only when preparing an official
-archived version, not after routine modifications.
-
-### Final validation
-
-- Complete the full analytical rebuild.
-- Validate all scientific results.
-- Validate the package and dataset documentation.
-- Finalise the manuscript and SI.
-- Complete data availability statements.
-- Verify source fingerprints.
-- Commit and push all validated modifications.
-- Confirm that the Git working tree is clean.
-
-### Merge the validated development branch
-
-```{bash merge, eval=FALSE}
+```{bash release-tag, eval=FALSE}
 git switch main
-git pull --ff-only
-git merge --ff-only finalisation-mpb
-git status --short
-git push origin main
+git pull --ff-only origin main
+git status
+# Run only after approving version 0.2.0 and verifying DESCRIPTION.
+# git tag -a v0.2.0 -m "CHOPIN BMF release 0.2.0"
+# git push origin v0.2.0
+# git rev-parse "v0.2.0^{commit}"
+# git archive --format=zip --prefix=chopin.BMF/ \
+#   -o ../chopin.BMF-v0.2.0.zip v0.2.0
 ```
 
-If the fast-forward merge fails, investigate the
-branch history before proceeding.
+Use a tag matching DESCRIPTION; never overwrite a published tag.
+Create a GitHub Release from that tag and deposit the complete versioned
+source archive in Zenodo. Verify the archive contents, access and
+version-specific DOI. Record verified release identifiers and the
+applicable code/data licences in the manuscript and documentation;
+coordinate the DOI reservation and version finalisation before the
+final tag if necessary. Check the public pkgdown site and test an
+installation from the exact release tag in a fresh R session.
 
-### Create a versioned release tag
-
-The tag must match the package version declared
-in DESCRIPTION and must not already exist.
-
-```{bash tag, eval=FALSE}
-git tag -a v0.1.1 -m "CHOPIN submission version"
-git push origin v0.1.1
-git rev-parse "v0.1.1^{commit}"
-```
-
-### Create the source archive
-
-Archive the tagged release, preserving the
-original repository directory structure.
-
-```{bash archive, eval=FALSE}
-git archive --format=zip --prefix=chopin.BMF/ \
-  -o ../chopin.BMF-v0.1.1.zip v0.1.1
-```
-
-### Archive the release in Zenodo
-
-- Archive the tagged GitHub release or manually
-  deposit the corresponding source ZIP.
-- Verify the content of the archived repository.
-- Record the version-specific DOI.
-- Verify access to the archived files.
-- Cite the archived version in the manuscript.
-
-Submit the main manuscript, Supplementary
-Information and required editorial files separately
-to the journal.
-
-# Share the package
-
-```{r, eval=FALSE}
-# set and try pkgdown documentation website locally
-usethis::use_pkgdown()
-pkgdown::build_site()
-
-# build the tar.gz with vignettes to share with others
-devtools::build(vignettes = TRUE)
-
-
-```
-
+Do not publish until co-author review, redistribution rights and
+release metadata have been resolved. Submit the main manuscript,
+Supplementary Information and required editorial files separately.

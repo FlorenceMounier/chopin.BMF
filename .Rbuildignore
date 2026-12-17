@@ -10,3 +10,10 @@
 ^_pkgdown\.yml$
 ^manuscript$
 ^results$
+
+^archive$
+^MIGRATION_NOTES\.md$
+
+^FINAL_REVIEW\.md$
+^README\.html$
+^CODE_ORGANISATION\.md$

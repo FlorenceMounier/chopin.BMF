@@ -5,29 +5,34 @@
 \alias{fit_audit}
 \title{Gamma MLE fitting and fallback audit by analytical group}
 \format{
-A data frame with 480 rows and 21 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}
 \item{\code{compartment}}{Biological compartment, Sole or Prey.}
 \item{\code{group}}{Chemical fitting stratum: sole group or chemically analysed prey species.}
 \item{\code{distribution}}{Fitted concentration distribution (gamma in the packaged fit_audit object).}
-\item{\code{n}}{Number of analytical sample-compound records used for a compound-by-compartment-by-group gamma fit.}
+\item{\code{n_observations}}{Number of analytical sample-compound records used for a compound-by-compartment-by-group gamma fit.}
 \item{\code{n_censored}}{Number of censored analytical records.}
-\item{\code{n_uncensored}}{Number of uncensored analytical records.}
-\item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n.}
-\item{\code{fit_status}}{Status of likelihood optimisation: fitted, insufficient_data, failed or excluded, as appropriate.}
+\item{\code{n_positive_observations}}{Number of uncensored analytical records.}
+\item{\code{pct_censored}}{Percentage of censored analytical records, 100 times n_censored divided by n_observations.}
+\item{\code{fit_status}}{Status: fitted, not_needed (no censored observations), insufficient_data, failed or excluded, as appropriate.}
 \item{\code{fallback_method}}{Alternative imputation used when maximum-likelihood fitting is not available (LOQ/2).}
 \item{\code{fit_error}}{Diagnostic message explaining a failed/infeasible fit when applicable.}
-\item{\code{parameter_1}}{First distribution parameter: gamma shape for the gamma audit (dimensionless).}
-\item{\code{parameter_2}}{Second distribution parameter: gamma scale for the gamma audit (same units as concentration).}
 \item{\code{n_imputed}}{Number of censored records requiring imputation in the fitting group.}
 \item{\code{n_imputed_mle}}{Number of censored records imputed using successful gamma maximum-likelihood fitting.}
-\item{\code{n_imputed_fallback}}{Number of censored records assigned a fallback value (LOQ/2).}
+\item{\code{n_imputed_loq_half}}{Number of censored records assigned a fallback value (LOQ/2).}
 \item{\code{n_unresolved}}{Number of records with non-finite imputed concentrations.}
-\item{\code{imputed_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
-\item{\code{imputed_median}}{Median imputed censored concentration (same concentration units as the compound).}
-\item{\code{imputed_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_min}}{Minimum imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_median}}{Median imputed censored concentration (same concentration units as the compound).}
+\item{\code{imputed_concentration_max}}{Maximum imputed censored concentration (same concentration units as the compound).}
+\item{\code{unit}}{Analysis concentration unit.}
+\item{\code{gamma_shape}}{Gamma shape parameter (dimensionless).}
+\item{\code{gamma_scale}}{Gamma scale on original concentration axis.}
+\item{\code{lognormal_meanlog}}{Lognormal meanlog on original concentration axis (NA for gamma).}
+\item{\code{lognormal_sdlog}}{Lognormal sdlog (NA for gamma).}
+\item{\code{log_likelihood}}{Maximised censored log-likelihood on original concentration axis (NA unless fitted).}
+\item{\code{AIC}}{Akaike information criterion, 4 minus twice log_likelihood for two parameters; compare only identical observation groups and units.}
 }
 }
 \source{
@@ -40,6 +45,6 @@ fit_audit
 Fitting diagnostics for the gamma left-censoring model applied within each retained compound, compartment and biological group.
 }
 \details{
-A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Parameter_1 is gamma shape (dimensionless); parameter_2 is gamma scale with the same concentration units as the compound. imputed_min, imputed_median and imputed_max refer to imputed censored concentrations, not uncertainty limits.
+A gamma distribution is fitted by censored-data maximum likelihood where there are sufficient observations and uncensored values. Shape and scale are gamma parameters, not regression coefficients. For unsuccessful fits, censored observations receive LOQ/2. Gamma shape is dimensionless and gamma scale is on the original analysis concentration axis. Lognormal fields are NA in this gamma-only dataset. imputed_concentration_min, imputed_concentration_median and imputed_concentration_max refer to imputed censored concentrations, not uncertainty limits.
 }
 \keyword{datasets}

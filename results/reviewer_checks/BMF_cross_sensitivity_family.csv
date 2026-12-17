@@ -1,0 +1,7 @@
+family,classification,n
+HBCDD,Always < 1,3
+PCB,Always < 1,2
+PCB,Method-dependent,17
+PFAS,Always < 1,2
+PFAS,Always > 1,3
+PFAS,Method-dependent,5

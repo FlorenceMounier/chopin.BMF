@@ -5,7 +5,7 @@
 \alias{compound_decisions}
 \title{Current chemical compound eligibility and censoring decisions}
 \format{
-A data frame with 51 rows and 10 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{family}}{Chemical family (PCB, HBCDD or PFAS).}
 \item{\code{compound_name}}{Chemical identifier as used in the CHOPIN analytical pipeline.}

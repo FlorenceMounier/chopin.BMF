@@ -5,7 +5,7 @@
 \alias{diet_sensitivity}
 \title{Diet proportions under bivalve siphon mass assumptions}
 \format{
-A data frame with 32 rows and 8 columns.
+A data frame; dimensions depend on the regenerated analytical outputs.
 \describe{
 \item{\code{Phylum}}{Prey phylum (typically Annelida, Arthropoda or Mollusca).}
 \item{\code{p_numeric}}{Numerical proportion of all retained stomach prey counts assigned to the phylum (0-1).}
