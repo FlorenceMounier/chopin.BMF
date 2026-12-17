@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata provided in this file."
+type: software
+title: "chopin.BMF: Field-Based Contaminant Biomagnification in the Seine Estuary"
+
+authors:
+  - family-names: Mounier
+    given-names: Florence
+    orcid: "https://orcid.org/0000-0001-8916-7007"
+
+version: 0.2.0
+license: MIT
+
+repository-code: "https://github.com/FlorenceMounier/chopin.BMF"
+url: "https://github.com/FlorenceMounier/chopin.BMF"
+
+abstract: >
+  An R research package providing a reproducible framework
+  for estimating field-based biomagnification factors in
+  juvenile common sole from the Seine estuary and assessing
+  their sensitivity to dietary reconstruction, censored-data
+  treatment, prey mass assumptions and chemical prey coverage.
+
+keywords:
+  - biomagnification
+  - bioaccumulation
+  - ecotoxicology
+  - Seine estuary
+  - Solea solea
+  - censored data
+  - reproducible research
+  - R package
+  - CHOPIN

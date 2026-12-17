@@ -1,5 +1,9 @@
 # Final-review candidate 0.2.0.9002
 
+> Historical review report. The validated development
+> version 0.2.0.9002 was subsequently consolidated into
+> the stable publication version 0.2.0.
+
 The supplied 0.2.0.9001 package was rebuilt locally (50 passing expectations, R CMD check 0 errors / 0 warnings / 0 notes, Article and Article_SI both knitted). Prior to changes, all 240 output fingerprints were verified; only Article_SI.Rmd differed among the 50 tracked source files (the PFBA correction). The README.html ignore fix was applied after that manifest. The source and outputs are preserved under archive/validated_0.2.0.9001. The old 0.2.0.9000 reference remains intact.
 
 ## Independent result review (locally generated 0.2.0.9001)

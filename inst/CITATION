@@ -1,0 +1,19 @@
+# CHOPIN BMF | Software citation
+
+bibentry(
+  bibtype = "Manual",
+  title = paste(
+    "chopin.BMF: Field-Based Contaminant",
+    "Biomagnification in the Seine Estuary"
+  ),
+  author = person(
+    given = "Florence",
+    family = "Mounier"
+  ),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = paste0(
+    "https://github.com/FlorenceMounier/chopin.BMF/tree/v",
+    meta$Version
+  )
+)

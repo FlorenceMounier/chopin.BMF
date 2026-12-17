@@ -51,10 +51,37 @@ editor_options:
 ---
 
 ```{r setup, include=FALSE}
-if (!file.exists("../results/BUILD_COMPLETE") ||
-    !("version=0.2.0.9002" %in% readLines("../results/BUILD_COMPLETE")))
-  stop("Run the complete 0.2.0.9002 rebuild before rendering.")
-if (as.character(utils::packageVersion("chopin.BMF")) != "0.2.0.9002") stop("Install the regenerated local package before rendering.")
+# ---- Verify analytical build and installed package version ----
+
+expected_version <- read.dcf(
+  "../DESCRIPTION",
+  fields = "Version"
+)[1, 1]
+
+build_marker <- "../results/BUILD_COMPLETE"
+
+if (!file.exists(build_marker)) {
+  stop("Run the complete analytical rebuild before rendering.")
+}
+
+build_info <- readLines(build_marker)
+
+if (!paste0("version=", expected_version) %in% build_info ||
+    !"status=complete" %in% build_info) {
+  stop(
+    "Run the complete ", expected_version,
+    " rebuild before rendering."
+  )
+}
+
+if (as.character(utils::packageVersion("chopin.BMF")) !=
+    expected_version) {
+  stop(
+    "Install the regenerated local package version ",
+    expected_version,
+    " before rendering."
+  )
+}
 for (f in list.files("../data", pattern = "[.]rda$", full.names = TRUE)) {
   env <- new.env(parent = emptyenv())
   nm <- load(f, envir = env)

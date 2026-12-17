@@ -17,3 +17,5 @@
 ^FINAL_REVIEW\.md$
 ^README\.html$
 ^CODE_ORGANISATION\.md$
+
+^CITATION\.cff$
